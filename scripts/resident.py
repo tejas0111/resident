@@ -652,6 +652,31 @@ def _fenced_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
     return blocks
 
 
+ATOM_RE = re.compile(r"`([^`\n]{4,})`")
+
+
+def check_atoms(root: Path, text: str) -> list[dict]:
+    """Every backticked atom on a cited line must appear in the file that line cites."""
+    root = root.resolve()
+    rows: list[dict] = []
+    for answer_line, line in enumerate(text.splitlines(), 1):
+        cites = [(m.group(1), int(m.group(2))) for m in CITE_RE.finditer(line) if m.group(2)]
+        if len(cites) != 1:
+            continue
+        path, start = cites[0]
+        target = root / path
+        if not target.is_file():
+            continue
+        body = target.read_text(encoding="utf-8", errors="replace")
+        for atom in ATOM_RE.findall(line):
+            a = atom.strip()
+            if CITE_RE.fullmatch(a) or a.startswith(("http://", "https://")):
+                continue
+            rows.append({"answer_line": answer_line, "path": path, "line": start, "atom": a,
+                         "status": "supported" if a in body else "not-in-cited-file"})
+    return rows
+
+
 def check_admissibility(prompt: str, answer: str) -> list[dict]:
     """A citation can be valid (the line exists) and still inadmissible: the file was
     never resident in the request the model saw. Only the packed request can tell."""
@@ -967,6 +992,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
     lb_bad = [r for r in lb_rows if r["status"] != "unique"]
     adm_rows = check_admissibility(Path(args.prompt).read_text(encoding="utf-8", errors="replace"), text) if args.prompt else []
     adm_bad = [r for r in adm_rows if not r["resident"]]
+    atom_rows = check_atoms(root, text) if args.atoms else []
+    atom_bad = [r for r in atom_rows if r["status"] != "supported"]
     if args.sarif:
         print(json.dumps(to_sarif(bad), indent=2))
         return 0 if not bad else 1
@@ -997,8 +1024,12 @@ def cmd_verify(args: argparse.Namespace) -> int:
             for r in adm_bad:
                 print(f"[INADMISSIBLE] {r['path']}:{r['start']} -- not resident in the request")
             print(f"checked {len(adm_rows)} citations for admissibility: {len(adm_rows) - len(adm_bad)} resident, {len(adm_bad)} not")
+        if args.atoms:
+            for r in atom_bad:
+                print(f"[ATOM] {r['path']}:{r['line']} -- `{r['atom']}` is not in the cited file")
+            print(f"checked {len(atom_rows)} atoms: {len(atom_rows) - len(atom_bad)} supported, {len(atom_bad)} not in the cited file")
     return 0 if (not bad and not (args.strict_quotes and quote_bad) and not (args.strict_load_bearing and lb_bad)
-                 and not (args.strict_prompt and adm_bad)) else 1
+                 and not (args.strict_prompt and adm_bad) and not (args.strict_atoms and atom_bad)) else 1
 
 
 def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
@@ -1514,6 +1545,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--strict-load-bearing", action="store_true", help="fail when a quote is not unique")
     v.add_argument("--prompt", help="the packed request the answer came from: check that cited files were resident")
     v.add_argument("--strict-prompt", action="store_true", help="fail when a citation is inadmissible")
+    v.add_argument("--atoms", action="store_true", help="check that backticked atoms appear in the file they cite")
+    v.add_argument("--strict-atoms", action="store_true", help="fail when an atom is not in the cited file")
     v.set_defaults(func=cmd_verify)
 
     r = sub.add_parser("run", help="run an explicit command and log exit, time and failure tail")

@@ -263,6 +263,14 @@ class VerifyTests(unittest.TestCase):
                 ["ok", "line out of range (file has 2)", "missing", "outside root"],
             )
 
+    def test_atoms_must_appear_in_the_cited_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("sock_read = 1\n")
+            text = "At `a.py:1`: `sock_read` and `missing_atom`.\n"
+            rows = resident.check_atoms(root, text)
+            self.assertEqual([r["status"] for r in rows], ["supported", "not-in-cited-file"])
+
     def test_admissibility_checks_the_request_not_the_repo(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -341,7 +349,8 @@ class VerifyTests(unittest.TestCase):
                 args = SimpleNamespace(file=str(answer), root=str(root), quotes=True,
                                        strict_quotes=strict, json=False, sarif=False,
                                        load_bearing=False, strict_load_bearing=False,
-                                       prompt=None, strict_prompt=False, github=False)
+                                       prompt=None, strict_prompt=False, github=False,
+                                       atoms=False, strict_atoms=False)
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
                     code = resident.cmd_verify(args)
