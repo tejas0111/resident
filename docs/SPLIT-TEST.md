@@ -22,6 +22,13 @@ Strict recall requires a verbatim quote grounded in the cited file. At the same 
 task and key, the whole artifact recovers 15 of 16 facts; the budgeted conditions recover
 at most 3, and iterative retrieval recovers none.
 
+**Why strict is the headline.** Lexical scoring is kinder to the split arms: 200k keeps
+9/16, rag-iter 10/16, top-k 3/16. The difference is quote grounding -- rag-iter cites the
+right path for 10 facts but grounds none of them with a verbatim quote (10 `UNGROUNDED`),
+and 200k grounds 3 of its 9. The honest reading: at 200k the arms can still name some
+right files, but they cannot support the claims with evidence from those files; the whole
+request can. Strict is the lower bound, lexical the upper bound.
+
 ## Per-fact outcomes
 
 | # | path | fact | whole | 200k | rag-iter | top-k |
