@@ -1116,6 +1116,86 @@ def cmd_prefix(args: argparse.Namespace) -> int:
     return 1
 
 
+INV_RE = re.compile(r"^\s*-\s*(INV-\d+)\s*:\s*(.+)$", re.MULTILINE)
+VERDICT_RE = re.compile(r"^\s*(INV-\d+)\s*:\s*(PASS|FAIL|UNVERIFIED)\b(.*)$", re.MULTILINE)
+
+
+def parse_invariants(text: str) -> list[tuple[str, str]]:
+    return [(m.group(1), m.group(2).strip()) for m in INV_RE.finditer(text)]
+
+
+def cmd_fork_plan(args: argparse.Namespace) -> int:
+    """Partition a checkpoint's invariants into independent verifier briefs."""
+    path = Path(args.checkpoint)
+    if not path.is_file():
+        print(f"error: no such file: {path}", file=sys.stderr)
+        return 2
+    invs = parse_invariants(path.read_text(encoding="utf-8", errors="replace"))
+    if not invs:
+        print("error: no INV-n rows in the checkpoint", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    buckets: list[list[tuple[str, str]]] = [[] for _ in range(args.forks)]
+    for i, row in enumerate(invs):
+        buckets[i % args.forks].append(row)
+    for n, rows in enumerate(buckets, 1):
+        assigned = "\n".join(f"- {k}: {v}" for k, v in rows) or "- (none)"
+        (out / f"verifier-{n:02d}.md").write_text(
+            f"""# Verifier fork {n} of {args.forks}
+
+You verify. You do not fix, edit, or decide scope.
+
+## Assigned invariants
+
+{assigned}
+
+## Rules
+
+- Read the source and the diff yourself; never trust a surgeon's summary.
+- Never edit files. Never read another fork's verdict.
+- Write `VERDICT-{n:02d}.md` with exactly one line per assigned invariant:
+  `INV-1: PASS|FAIL|UNVERIFIED -- path:line and what you checked`
+- A verdict without `path:line` evidence is UNVERIFIED, not PASS.
+""",
+            encoding="utf-8",
+        )
+    print(f"wrote {args.forks} verifier briefs for {len(invs)} invariants -> {out}")
+    return 0
+
+
+def cmd_fork_merge(args: argparse.Namespace) -> int:
+    """Merge verifier verdicts into one matrix, flagging conflicts and gaps."""
+    d = Path(args.dir)
+    if not d.is_dir():
+        print(f"error: not a directory: {d}", file=sys.stderr)
+        return 2
+    files = sorted(d.glob("VERDICT-*.md"))
+    if not files:
+        print(f"error: no VERDICT-*.md in {d}", file=sys.stderr)
+        return 2
+    table: dict[str, dict[str, str]] = {}
+    for f in files:
+        for m in VERDICT_RE.finditer(f.read_text(encoding="utf-8", errors="replace")):
+            table.setdefault(m.group(1), {})[f.stem] = m.group(2)
+    rows = ["# Verdict matrix", "", "| INV | " + " | ".join(f.stem for f in files) + " | status |",
+            "| --- |" + " --- |" * len(files) + " --- |"]
+    conflicts = missing = 0
+    for inv in sorted(table, key=lambda x: int(x.split("-")[1])):
+        votes = table[inv]
+        vals = set(votes.values())
+        status = "CONFLICT" if len(vals) > 1 else ("MISSING" if len(votes) < len(files) else "AGREED")
+        conflicts += status == "CONFLICT"
+        missing += status == "MISSING"
+        cells = [votes.get(f.stem, "-") for f in files]
+        rows.append(f"| {inv} | " + " | ".join(cells) + f" | {status} |")
+    rows += ["", f"{len(table)} invariants, {conflicts} conflicts, {missing} with missing verdicts"]
+    text = "\n".join(rows)
+    (d / "VERDICTS.md").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 1 if conflicts else 0
+
+
 def cmd_key(args: argparse.Namespace) -> int:
     """Commit-reveal for answer keys: seal the hash before the run, verify it after."""
     path = Path(args.key)
@@ -1445,6 +1525,16 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    fp = sub.add_parser("fork-plan", help="split a checkpoint's invariants into independent verifier briefs")
+    fp.add_argument("--checkpoint", required=True)
+    fp.add_argument("--forks", type=int, default=3)
+    fp.add_argument("--out", required=True)
+    fp.set_defaults(func=cmd_fork_plan)
+
+    fm = sub.add_parser("fork-merge", help="merge verifier verdicts, flagging conflicts and gaps")
+    fm.add_argument("--dir", required=True)
+    fm.set_defaults(func=cmd_fork_merge)
 
     k = sub.add_parser("key", help="seal an answer key before a run, verify it after")
     k.add_argument("action", choices=["seal", "verify"])

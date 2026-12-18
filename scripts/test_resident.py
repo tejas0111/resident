@@ -448,6 +448,31 @@ class ReportTests(unittest.TestCase):
             self.assertIn("What this did not check", page)
 
 
+class ForkTests(unittest.TestCase):
+    def test_plan_partitions_and_merge_flags(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            cp = Path(td) / "CHECKPOINT.md"
+            cp.write_text("# C\n- Invariants:\n  - INV-1: every 429 has Retry-After\n  - INV-2: tenant from claim\n  - INV-3: order auth then quota\n")
+            out = Path(td) / "forks"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_fork_plan(SimpleNamespace(checkpoint=str(cp), forks=2, out=str(out))), 0)
+            self.assertIn("INV-1", (out / "verifier-01.md").read_text())
+            self.assertIn("INV-3", (out / "verifier-01.md").read_text())
+            self.assertIn("INV-2", (out / "verifier-02.md").read_text())
+
+            (out / "VERDICT-01.md").write_text("INV-1: PASS -- a.py:1 checked\nINV-2: FAIL -- b.py:2 broken\n")
+            (out / "VERDICT-02.md").write_text("INV-3: PASS -- c.py:3 checked\nINV-2: PASS -- b.py:2 fine\n")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_fork_merge(SimpleNamespace(dir=str(out))), 1)
+            matrix = (out / "VERDICTS.md").read_text()
+            self.assertIn("CONFLICT", matrix)
+            self.assertIn("MISSING", matrix)
+
+
 class KeySealTests(unittest.TestCase):
     def test_seal_and_verify(self):
         from types import SimpleNamespace
