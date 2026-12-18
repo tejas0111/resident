@@ -302,6 +302,20 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(rows[0]["kind"], "block")
 
 
+class SeamCliTests(unittest.TestCase):
+    def test_cli_wrapper_runs(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n")
+            ans = Path(td) / "a.md"
+            ans.write_text("See `a.py:1`.\n")
+            args = SimpleNamespace(answer=str(ans), root=str(root), parts="2", unit="paragraph", json=False)
+            self.assertEqual(resident.cmd_seam(args), 0)
+
+
 class ReportTests(unittest.TestCase):
     def test_report_budgets_and_citations(self):
         with tempfile.TemporaryDirectory() as td:

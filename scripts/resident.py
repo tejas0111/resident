@@ -1060,6 +1060,17 @@ def cmd_prefix(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_seam(args: argparse.Namespace) -> int:
+    """CLI entry for the seam test: what a split cannot see."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import seam_test
+
+    argv = ["--answer", args.answer, "--root", args.root, "--parts", args.parts, "--unit", args.unit]
+    if args.json:
+        argv.append("--json")
+    return seam_test.main(argv)
+
+
 # --------------------------------------------------------------------------- report
 
 
@@ -1300,6 +1311,14 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    sm = sub.add_parser("seam", help="what a split cannot see: per-claim analysis of an answer")
+    sm.add_argument("--answer", required=True)
+    sm.add_argument("--root", required=True)
+    sm.add_argument("--parts", default="2,4,8")
+    sm.add_argument("--unit", choices=["paragraph", "line"], default="paragraph")
+    sm.add_argument("--json", action="store_true")
+    sm.set_defaults(func=cmd_seam)
 
     rep = sub.add_parser("report", help="a report card for any repository (judge mode)")
     rep.add_argument("root")

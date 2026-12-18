@@ -206,7 +206,7 @@ def s4(t: float, dur: float) -> Image.Image:
         d.text((x, 622), n, font=F(MONO, 22), fill=ORANGE)
         d.text((x, 664), title, font=F(SANS_B, 52), fill=INK)
         d.text((x, 736), sub, font=F(MONO, 24), fill=MUTED)
-    d.text((120, 900), "MIT  ·  stdlib CLI  ·  54 tests", font=F(MONO, 20), fill=GRAY)
+    d.text((120, 900), "MIT  ·  stdlib CLI  ·  55 tests", font=F(MONO, 20), fill=GRAY)
     return img
 
 
