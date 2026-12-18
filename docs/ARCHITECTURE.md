@@ -38,7 +38,7 @@ flowchart TB
 | Eval builder | `run_eval.py` | `resident` / `resident-200k` / `rag-topk` prompts + coverage | Packer, Collector |
 | Checkpoint validator | `resident.py: check_checkpoint` | Required fields + occupancy parse | Budget |
 | API adapter | `resident.py: cmd_call` | POST a packed prompt to an OpenAI-compatible endpoint | urllib |
-| Tests | `scripts/test_resident.py` | 41 stdlib unittest cases | -- |
+| Tests | `scripts/test_resident.py` | 44 stdlib unittest cases | -- |
 
 ## Design decisions
 

@@ -25,7 +25,7 @@ the gap, retrieval has to become a long-context system itself.
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
 **Proof strip:** 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 87/87 line-anchored citations valid · 41 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 87/87 line-anchored citations valid · 44 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -117,7 +117,8 @@ resident/
 │   ├── resident.py           # manifest | pack | map | split | verify | zone | check | run | call
 │   ├── run_eval.py           # build eval prompts + coverage stats
 │   ├── score_run.py          # recall scoring against a sealed key
-│   └── test_resident.py      # stdlib unittest suite (41 cases)
+│   ├── seam_test.py          # what a split cannot see, measured on an answer
+│   └── test_resident.py      # stdlib unittest suite (44 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -135,7 +136,7 @@ resident/
 3. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
 4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
-6. `make test` -- 41 tests, stdlib, no key, no network.
+6. `make test` -- 44 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -171,7 +172,7 @@ Every number below comes from a command in this repo. Nothing is projected.
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Pre-registered run (key sealed first) | **13/14** lexical · **13/14** strict, quote-grounded | `docs/EVALUATION.md` |
-| Test suite | 41 tests | `scripts/test_resident.py` |
+| Test suite | 44 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 

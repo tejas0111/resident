@@ -26,6 +26,7 @@ resident = _load("resident", "resident.py")
 run_eval = _load("run_eval", "run_eval.py")
 score_run = _load("score_run", "score_run.py")
 set_repo_url = _load("set_repo_url", "set_repo_url.py")
+seam_test = _load("seam_test", "seam_test.py")
 
 
 class RepoUrlTests(unittest.TestCase):
@@ -299,6 +300,37 @@ class VerifyTests(unittest.TestCase):
 
             self.assertEqual([r["status"] for r in rows], ["ok"])
             self.assertEqual(rows[0]["kind"], "block")
+
+
+class SeamTests(unittest.TestCase):
+    def test_classify_and_straddle(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name in ("a.py", "b.py", "c.py", "d.py"):
+                (root / name).write_text("x = 1\n")
+            answer = "\n\n".join(
+                [
+                    "The value is set in `a.py:1`.",
+                    "The caller in `a.py:1` reads what `b.py:1` writes.",
+                    "There is no other caller of `c.py:1`.",
+                ]
+            )
+            claims = [c for c in (seam_test.classify(u, root) for u in seam_test.units(answer)) if c]
+            self.assertEqual([c["kind"] for c in claims], ["single", "cross", "exhaustive"])
+
+            parts = [{"a.py", "c.py"}, {"b.py", "d.py"}]
+            row = seam_test.evaluate(claims, parts)
+
+            self.assertEqual(row["straddled_cross"], 1)
+            self.assertEqual(row["exhaustive_unprovable"], 1)
+            self.assertEqual(row["visible"], 2)
+
+    def test_missing_citations_are_ignored(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("x = 1\n")
+            self.assertIsNone(seam_test.classify("See `nope.py:1` and `a.md`.", root))
+            self.assertEqual(seam_test.classify("See `a.py:1`.", root)["kind"], "single")
 
 
 class RunCommandTests(unittest.TestCase):
