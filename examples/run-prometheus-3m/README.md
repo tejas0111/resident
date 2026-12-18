@@ -27,8 +27,8 @@ metadata only):
 | --- | --- | --- | --- | --- |
 | **3,330,001 tokens** | 7,886 | 100,411 | 768 | $0 (free period) |
 
-**3,330,001 input tokens is 83.3% of the 4M window** -- a Red-zone request, accepted and
-answered in one call.
+**3,330,001 input tokens is 83.3% of a 4.0M window** (79.4% if the window is counted as
+4,194,304 tokens) -- a Red-zone request, accepted and answered in one call.
 
 ## The answer
 
