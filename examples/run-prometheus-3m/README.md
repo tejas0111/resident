@@ -58,12 +58,14 @@ dependency order (`run_eval.py --condition resident-200k --budget 200000`):
 | --- | --- | --- | --- |
 | whole, one request | 3,330,001 | 10/12 | **10/12** |
 | 200k truncation | 272,466 | 1/12 | **0/12** |
+| 1M truncation | 1,308,022 | 8/12 | **0/12** |
 
 Why it collapses: in that load order every key evidence file starts after 200k, and 11 of
-12 start after **1.84M** tokens. The facts live late in the artifact, so a budget below
-them cannot recover them. This is the case where a multi-million-token window is
-load-bearing -- unlike the aiohttp task, whose evidence all sits before 350k and which
-therefore saturates at 1M.
+12 start after **1.84M** tokens. At 1M the lexical score rises to 8/12 -- it can name
+paths -- but strict stays 0/12: it cannot ground the claims in quotes from files it never
+saw. The whole request is 10/12 strict. This is a concrete task where a 1M window fails
+and the whole-repo arm succeeds, unlike the aiohttp task, whose evidence all sits before
+350k and which therefore saturates at 1M.
 
 ## What this proves
 
