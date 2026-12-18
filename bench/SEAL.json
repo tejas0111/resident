@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "keys": {
+    "aiohttp-pool": {
+      "path": "bench/keys/aiohttp-pool.md",
+      "sha256": "cec6a3e402c9210f54477b05045c2af0b6f9aa212d707d9cb7e6995377364b22",
+      "sealed_utc": "2026-12-18T16:58:34Z"
+    },
+    "fhevm-acl": {
+      "path": "bench/keys/fhevm-acl.md",
+      "sha256": "9d60d6373344dfd9fa26d89e34e2081788e568bd9552beb7fa1a02352d8f07ef",
+      "sealed_utc": "2026-12-18T16:59:16Z"
+    },
+    "prometheus-tsdb": {
+      "path": "bench/keys/prometheus-tsdb.md",
+      "sha256": "a92d28864d34ba93cd1cbc16f01cb9601288bc1498d4705e7dd0ac5e465aa492",
+      "sealed_utc": "2026-12-18T17:00:16Z"
+    },
+    "fhevm-decrypt": {
+      "path": "bench/keys/fhevm-decrypt.md",
+      "sha256": "7daa5b7132f380df36e3e7e3f059ec1059c7e58cb53c32f173a02615fc3e3a3f",
+      "sealed_utc": "2026-12-18T17:37:03Z"
+    },
+    "aiohttp-http": {
+      "path": "bench/keys/aiohttp-http.md",
+      "sha256": "167e7be607cfc5ce9bc56d1ed29675b33ba6a700ec22a11eb69309e9762ff7dd",
+      "sealed_utc": "2026-12-18T17:38:28Z"
+    }
+  }
+}
