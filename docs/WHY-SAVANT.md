@@ -57,20 +57,21 @@ and forks, which is the opposite of a retrieval loop's economics.
 - **Resume** exists because a long run is a long-horizon run: the contract preserves what
   a compaction would evict.
 
-## What this harness can send
+## What this harness has actually sent
 
 The largest single request recorded here is 3,330,001 provider-reported input tokens,
-from a 9.98 MiB packed prompt. The OpenCode CLI refuses larger attachments:
+from a 9.98 MiB packed prompt. The CLI refuses any *single* attachment over 10 MiB:
 
 ```
 Cannot attach a directory, special file, or file larger than 10 MiB: prompt.md
 ```
 
-Piping the prompt on stdin is not a substitute: a 14 MiB prompt sent that way was consumed
-incrementally (107 steps, maximum context around 240k tokens), not as one request. So in
-this environment a single request is capped at roughly 10 MiB of prompt, and a larger
-single request (for example a 4.14M-token one) needs the SubQ API directly rather than the
-CLI.
+That is a per-file limit, not a per-request one: several `--file` flags merge into one
+user message, and the local HTTP API accepts an arbitrary prompt body. So a larger single
+request is technically possible. What is not possible is *predicting* its provider token
+count: the same `chars/4` estimate landed within 5% on aiohttp (1.31M -> 1.371M) and 27%
+low on prometheus (2.61M -> 3.33M). A request aimed just past 4.14M could as easily
+overshoot the 4.19M window as reach it, so we have not gambled a run on it.
 
 ## What we do not claim
 
