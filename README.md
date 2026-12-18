@@ -136,7 +136,7 @@ resident/
 ├── examples/                 # recorded runs (>1M and 781k, split arms), manifest output, walkthrough
 ├── demo/                     # reproducible demo renderers (workflow cut, brand film, 3D film)
 ├── integrations/opencode/    # OpenCode install + /resident-map, /resident-checkpoint, /resident-verify
-├── docs/                     # architecture, workflow, why long context/Savant, evaluation,
+├── docs/                     # architecture, workflow (a worked example), why long context/Savant, evaluation,
 │                             # claims ledger, seam/split/resume tests
 ```
 
