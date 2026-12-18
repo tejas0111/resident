@@ -58,6 +58,19 @@ A second key ([`key-b.md`](key-b.md)) was written independently -- the author ne
 key A or any answer -- and scores the same answer **15/16 in both modes**. Two keys that
 agree on the total are evidence that the score is not an artifact of one key.
 
+## Replay the verdict
+
+No model call is needed to re-check the score: the key, the answer and the scorer are all
+in the repository.
+
+```bash
+git clone https://github.com/aio-libs/aiohttp && cd aiohttp && git checkout cd2f26dd
+cd -
+python3 scripts/score_run.py --key examples/run-aiohttp-1m/key.md \
+  --answer examples/run-aiohttp-1m/answer.md --root ../aiohttp --strict-quotes
+# recall: 15/16 = 93.8%
+```
+
 ## What this proves
 
 - One request carried **1.37M provider-reported input tokens** -- more than a third of a
