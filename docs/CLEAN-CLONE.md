@@ -1,7 +1,7 @@
 # Clean-clone verification
 
 Run on 2026-12-18 in an empty directory, cloning from GitHub (not the working copy), at
-commit `56cbfca`.
+commit `ecc9b91`.
 
 - Environment: Linux, Python 3.13.5 (`uname -srm` and `python3 --version` are in the raw capture).
 - Raw capture: [`clean-clone-output.txt`](clean-clone-output.txt) (every command and its full output).
@@ -18,7 +18,7 @@ python3 scripts/resident.py dose . --task "where does pack enforce the repo root
 
 ```
 $ make test
-Ran 88 tests in 0.088s
+Ran 88 tests in 0.098s
 OK
 
 $ make judge

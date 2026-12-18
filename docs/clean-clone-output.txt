@@ -26,7 +26,7 @@ test_parse_budget (__main__.DoseTests.test_parse_budget) ... ok
 test_drift_reports_each_change (__main__.ForkAndDriftTests.test_drift_reports_each_change) ... ok
 test_fork_shares_one_prefix (__main__.ForkAndDriftTests.test_fork_shares_one_prefix) ... ok
 test_plan_partitions_and_merge_flags (__main__.ForkTests.test_plan_partitions_and_merge_flags) ... ok
-test_installs_skill_and_commands (__main__.InitTests.test_installs_skill_and_commands) ... error: /data/tmp/tmpdezw8gqz/.opencode/skills/resident exists; pass --force to overwrite
+test_installs_skill_and_commands (__main__.InitTests.test_installs_skill_and_commands) ... error: /data/tmp/tmpjuuya0d_/.opencode/skills/resident exists; pass --force to overwrite
 ok
 test_cli_accepts_the_new_key_and_dose_flags (__main__.KeySealTests.test_cli_accepts_the_new_key_and_dose_flags) ... ok
 test_gen_needs_a_task (__main__.KeySealTests.test_gen_needs_a_task) ... ok
@@ -38,6 +38,9 @@ test_split_balanced_and_complete (__main__.MapSplitTests.test_split_balanced_and
 test_compare_counts (__main__.McNemarTests.test_compare_counts) ... ok
 test_exact_p_values (__main__.McNemarTests.test_exact_p_values) ... ok
 test_parse_key_accepts_bare_fact_lines (__main__.McNemarTests.test_parse_key_accepts_bare_fact_lines) ... ok
+test_dose_returns_a_table_without_a_key (__main__.McpReadOnlyToolsTests.test_dose_returns_a_table_without_a_key) ... ok
+test_key_verify_matches_the_seal_then_flags_a_tampered_copy (__main__.McpReadOnlyToolsTests.test_key_verify_matches_the_seal_then_flags_a_tampered_copy) ... ok
+test_seam_returns_counts (__main__.McpReadOnlyToolsTests.test_seam_returns_counts) ... ok
 test_bench_tools (__main__.McpTests.test_bench_tools) ... ok
 test_manifest_tool_call (__main__.McpTests.test_manifest_tool_call) ... ok
 test_protocol_and_tools (__main__.McpTests.test_protocol_and_tools) ... ok
@@ -67,7 +70,7 @@ test_tail_zero_keeps_nothing (__main__.RunCommandTests.test_tail_zero_keeps_noth
 test_coverage_math (__main__.RunEvalTests.test_coverage_math) ... ok
 test_iterative_retrieval_beats_one_shot_on_unique_chunks (__main__.RunEvalTests.test_iterative_retrieval_beats_one_shot_on_unique_chunks) ... ok
 test_iterative_retrieval_respects_budget (__main__.RunEvalTests.test_iterative_retrieval_respects_budget) ... ok
-test_missing_task_file_exits_2 (__main__.RunEvalTests.test_missing_task_file_exits_2) ... error: no such file: /data/tmp/tmpkhzgu0vs/nope.md
+test_missing_task_file_exits_2 (__main__.RunEvalTests.test_missing_task_file_exits_2) ... error: no such file: /data/tmp/tmp2czzxab4/nope.md
 ok
 test_pack_line_numbers_are_opt_in (__main__.RunEvalTests.test_pack_line_numbers_are_opt_in) ... ok
 test_pack_total_budget (__main__.RunEvalTests.test_pack_total_budget) ... ok
@@ -77,7 +80,7 @@ test_rank_prefers_matching_chunk (__main__.RunEvalTests.test_rank_prefers_matchi
 test_bad_rows_become_sarif_results (__main__.SarifTests.test_bad_rows_become_sarif_results) ... ok
 test_key_fact_with_pipe_uses_last_separator (__main__.ScoreRunTests.test_key_fact_with_pipe_uses_last_separator) ... ok
 test_key_parse_and_full_recall (__main__.ScoreRunTests.test_key_parse_and_full_recall) ... ok
-test_missing_key_exits_2 (__main__.ScoreRunTests.test_missing_key_exits_2) ... error: no such file: /data/tmp/tmpmpkgitlw/nope.md
+test_missing_key_exits_2 (__main__.ScoreRunTests.test_missing_key_exits_2) ... error: no such file: /data/tmp/tmpigj39mcp/nope.md
 ok
 test_missing_path (__main__.ScoreRunTests.test_missing_path) ... ok
 test_strict_requires_grounded_quote (__main__.ScoreRunTests.test_strict_requires_grounded_quote) ... ok
@@ -100,7 +103,7 @@ test_boundaries (__main__.ZoneTests.test_boundaries) ... ok
 test_estimate (__main__.ZoneTests.test_estimate) ... ok
 
 ----------------------------------------------------------------------
-Ran 85 tests in 0.088s
+Ran 88 tests in 0.098s
 
 OK
 dry run: would POST (set SUBQ_BASE_URL)/chat/completions
@@ -108,20 +111,20 @@ dry run: would POST (set SUBQ_BASE_URL)/chat/completions
   prompt: 24000 chars, ~6000 tokens
   window: 0.1% of 4M (Green)
   cost:   ~$0.00 at $0.10 per million input tokens
-installed 38 files for opencode into /data/tmp/tmpdezw8gqz
-  skill:    /data/tmp/tmpdezw8gqz/.opencode/skills/resident
-  commands: /data/tmp/tmpdezw8gqz/.opencode/commands  (/resident-bench, /resident-checkpoint, /resident-map, /resident-verify)
-installed 38 files for opencode into /data/tmp/tmpdezw8gqz
-  skill:    /data/tmp/tmpdezw8gqz/.opencode/skills/resident
-  commands: /data/tmp/tmpdezw8gqz/.opencode/commands  (/resident-bench, /resident-checkpoint, /resident-map, /resident-verify)
-exit 0 in 0.001s -> /data/tmp/tmplmfmevft/ledger
+installed 39 files for opencode into /data/tmp/tmpjuuya0d_
+  skill:    /data/tmp/tmpjuuya0d_/.opencode/skills/resident
+  commands: /data/tmp/tmpjuuya0d_/.opencode/commands  (/resident-bench, /resident-checkpoint, /resident-map, /resident-verify)
+installed 39 files for opencode into /data/tmp/tmpjuuya0d_
+  skill:    /data/tmp/tmpjuuya0d_/.opencode/skills/resident
+  commands: /data/tmp/tmpjuuya0d_/.opencode/commands  (/resident-bench, /resident-checkpoint, /resident-map, /resident-verify)
+exit 0 in 0.0s -> /data/tmp/tmpg09klaqt/ledger
 seam test: 1 claims from a.md (single 1, cross 0, exhaustive 0)
 parts  strategy    visible  straddled  exh-uns provable
 exit 0
 
 $ make judge
 python3 scripts/judge.py
-[PASS] test suite                               85 tests, exit 0
+[PASS] test suite                               88 tests, exit 0
 [PASS] calibration: fixture-01 resident         6/6 (expected 6/6)
 [PASS] calibration: fixture-01 rag-iter         4/6 (expected 4/6)
 [PASS] calibration: fixture-01 resident strict  5/6 (expected 5/6)
@@ -132,7 +135,7 @@ python3 scripts/judge.py
 [PASS] calibration: fixture-02 rag-iter strict  4/9 (expected 4/9)
 [PASS] paired test (fixture-02)                 p = 0.5 (expected 0.5, descriptive only)
 [PASS] counted prose                            every test count matches
-[PASS] manifest                                 274 text files
+[PASS] manifest                                 297 text files
 [PASS] aiohttp receipt                          1,371,199 input tokens, prompt 5b2691993122
 [PASS] aiohttp score (lexical)                  score file 15/16, meta 15/16
 [PASS] aiohttp score (strict)                   score file 15/16, meta 15/16
@@ -151,9 +154,9 @@ python3 scripts/judge.py
 [PASS] split lexical (700k)                     15/16 (expected 15/16)
 [SKIP] split strict                             set AIOHTTP_ROOT to an aiohttp checkout
 [SKIP] citation verify                          set FHEVM_ROOT to a fhevm-solidity checkout
-[PASS] bench receipts                           11 live run(s), every key hash sealed
+[PASS] bench receipts                           13 live run(s), every key hash sealed
 [PASS] bench prompts                            2 packed prompt(s) match their recorded sha256
-[PASS] bench ledger                             22 record(s), chain head ff85bf20eb1f
+[PASS] bench ledger                             24 record(s), chain head 5f57017bb8a2
 
 30/30 checks passed, 3 skipped
 exit 0
@@ -170,7 +173,7 @@ exit 0
 
 $ make judge
 python3 scripts/judge.py
-[PASS] test suite                               85 tests, exit 0
+[PASS] test suite                               88 tests, exit 0
 [PASS] calibration: fixture-01 resident         6/6 (expected 6/6)
 [PASS] calibration: fixture-01 rag-iter         4/6 (expected 4/6)
 [PASS] calibration: fixture-01 resident strict  5/6 (expected 5/6)
@@ -181,7 +184,7 @@ python3 scripts/judge.py
 [PASS] calibration: fixture-02 rag-iter strict  4/9 (expected 4/9)
 [PASS] paired test (fixture-02)                 p = 0.5 (expected 0.5, descriptive only)
 [PASS] counted prose                            every test count matches
-[PASS] manifest                                 274 text files
+[PASS] manifest                                 297 text files
 [PASS] aiohttp receipt                          1,371,199 input tokens, prompt 5b2691993122
 [PASS] aiohttp score (lexical)                  score file 15/16, meta 15/16
 [PASS] aiohttp score (strict)                   score file 15/16, meta 15/16
@@ -207,9 +210,9 @@ python3 scripts/judge.py
 [PASS] split lexical (700k)                     15/16 (expected 15/16)
 [PASS] split strict (700k)                      15/16 (expected 15/16)
 [PASS] citation verify                          87 checked, 0 bad
-[PASS] bench receipts                           11 live run(s), every key hash sealed
+[PASS] bench receipts                           13 live run(s), every key hash sealed
 [PASS] bench prompts                            2 packed prompt(s) match their recorded sha256
-[PASS] bench ledger                             22 record(s), chain head ff85bf20eb1f
+[PASS] bench ledger                             24 record(s), chain head 5f57017bb8a2
 
 40/40 checks passed
 exit 0
@@ -219,12 +222,12 @@ $ python3 scripts/resident.py dose . --task 'where does pack enforce the repo ro
 
 | Budget | Files | ~Tokens | Coverage | Est. input | Est. cost |
 | --- | --- | --- | --- | --- | --- |
-| 100.0k | 66 | 100.0k | 18.8% | 101.7k | $0.010 |
-| 200.0k | 96 | 200.0k | 37.5% | 202.6k | $0.020 |
-| 400.0k | 250 | 400.0k | 75.1% | 406.8k | $0.041 |
-| 532.9k | 274 | 532.9k | 100.0% | 540.3k | $0.054 |
-| 700.0k | 274 | 532.9k | 100.0% | 540.3k | $0.054 |
+| 100.0k | 68 | 100.0k | 17.8% | 101.7k | $0.010 |
+| 200.0k | 95 | 200.0k | 35.7% | 202.5k | $0.020 |
+| 400.0k | 257 | 400.0k | 71.3% | 407.0k | $0.041 |
+| 560.8k | 297 | 560.8k | 100.0% | 568.8k | $0.057 |
+| 700.0k | 297 | 560.8k | 100.0% | 568.8k | $0.057 |
 
-Would run 5 budgets over up to 274 files (532.9k tokens); estimated input cost $0.179 at $0.10 per million input tokens.
+Would run 5 budgets over up to 297 files (560.8k tokens); estimated input cost $0.185 at $0.10 per million input tokens.
 Without --key this measures what each budget can see (coverage), not recall.
 exit 0
