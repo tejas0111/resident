@@ -6,7 +6,7 @@ optional clones.
 ```bash
 git clone https://github.com/tejas0111/resident && cd resident
 
-make test          # 55 tests, stdlib only
+make test          # 56 tests, stdlib only
 make judge         # every number that must agree: 13/13, 2 skipped
 ```
 
@@ -43,10 +43,10 @@ It clones aiohttp, checks out `cd2f26d`, packs the working set with
 
 ```
 $ make test
-Ran 55 tests ... OK
+Ran 56 tests ... OK
 
 $ make judge
-[PASS] test suite                               55 tests, exit 0
+[PASS] test suite                               56 tests, exit 0
 [PASS] calibration: fixture-01 resident         6/6 (expected 6/6)
 ...
 [SKIP] aiohttp citations                        set AIOHTTP_ROOT to an aiohttp checkout

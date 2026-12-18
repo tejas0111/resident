@@ -301,6 +301,31 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual([r["status"] for r in rows], ["ok"])
             self.assertEqual(rows[0]["kind"], "block")
 
+    def test_verify_reports_bad_quote_but_exits_zero_unless_strict(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n" * 40)
+            answer = Path(td) / "answer.md"
+            answer.write_text("At `a.py:1`: `THIS_QUOTE_IS_NOT_ANYWHERE_IN_A_PY`.\n")
+
+            def verify(strict: bool) -> tuple[int, str]:
+                args = SimpleNamespace(file=str(answer), root=str(root), quotes=True,
+                                       strict_quotes=strict, json=False, sarif=False)
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    code = resident.cmd_verify(args)
+                return code, out.getvalue()
+
+            code, out = verify(strict=False)
+            self.assertEqual(code, 0)  # heuristic quote miss is advisory by default
+            self.assertIn("[QUOTE]", out)
+            self.assertEqual(verify(strict=True)[0], 1)  # --strict-quotes makes it fail
+
 
 class SeamCliTests(unittest.TestCase):
     def test_cli_wrapper_runs(self):
