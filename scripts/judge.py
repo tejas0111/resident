@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""One command a judge can run: every check that must agree, and a non-zero exit if any does not.
+
+    make judge          # offline: tests, calibration cells, paired test, count lint, manifest
+    FHEVM_ROOT=... make judge   # also verifies the recorded answer's citations
+
+No network, no model, no key. Each row prints PASS/FAIL with the measured value.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PY = sys.executable
+ROWS: list[tuple[bool, str, str]] = []
+
+# Every calibration cell, with the value the README reports. A drift here is a FAIL.
+CELLS = [
+    ("fixture-01 resident", "calibration/keys/fixture-01.md", "calibration/runs/fixture-01/answer.md", [], "6/6"),
+    ("fixture-01 rag-iter", "calibration/keys/fixture-01.md", "calibration/runs/fixture-01-rag-iter/answer.md", [], "4/6"),
+    ("fixture-01 resident strict", "calibration/keys/fixture-01.md", "calibration/runs/fixture-01/answer.md", ["--strict-quotes", "--root", "calibration/fixture-01"], "5/6"),
+    ("fixture-01 rag-iter strict", "calibration/keys/fixture-01.md", "calibration/runs/fixture-01-rag-iter/answer.md", ["--strict-quotes", "--root", "calibration/fixture-01"], "4/6"),
+    ("fixture-02 resident", "calibration/keys/fixture-02.md", "calibration/runs/fixture-02-resident/answer.md", [], "9/9"),
+    ("fixture-02 rag-iter", "calibration/keys/fixture-02.md", "calibration/runs/fixture-02-rag-iter/answer.md", [], "7/9"),
+    ("fixture-02 resident strict", "calibration/keys/fixture-02.md", "calibration/runs/fixture-02-resident/answer.md", ["--strict-quotes", "--root", "calibration/fixture-02"], "6/9"),
+    ("fixture-02 rag-iter strict", "calibration/keys/fixture-02.md", "calibration/runs/fixture-02-rag-iter/answer.md", ["--strict-quotes", "--root", "calibration/fixture-02"], "4/9"),
+]
+
+# Counted prose is a credibility surface: every mention must equal the real number.
+COUNTED = re.compile(r"(\d+)\s+(?:stdlib unittest cases|passing tests|tests)|\((\d+) cases\)")
+COUNTED_FILES = ("README.md", "CHANGELOG.md", "SKILL.md", "docs", "demo", "scripts", "integrations", "references", "assets")
+
+
+def run(cmd: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+
+
+def add(ok: bool, name: str, detail: str) -> None:
+    ROWS.append((ok, name, detail))
+
+
+def check_tests() -> int:
+    r = run([PY, "scripts/test_resident.py"])
+    m = re.search(r"Ran (\d+) tests", r.stderr + r.stdout)
+    n = int(m.group(1)) if m else 0
+    add(r.returncode == 0 and n > 0, "test suite", f"{n} tests, exit {r.returncode}")
+    return n
+
+
+def check_cells() -> None:
+    for name, key, answer, extra, want in CELLS:
+        r = run([PY, "scripts/score_run.py", "--key", key, "--answer", answer, *extra])
+        m = re.search(r"recall: (\d+/\d+)", r.stdout)
+        got = m.group(1) if m else "none"
+        add(got == want, f"calibration: {name}", f"{got} (expected {want})")
+
+
+def check_paired() -> None:
+    r = run([PY, "scripts/score_run.py", "--key", "calibration/keys/fixture-02.md",
+             "--compare", "calibration/runs/fixture-02-resident/answer.md",
+             "calibration/runs/fixture-02-rag-iter/answer.md"])
+    m = re.search(r"exact McNemar p = ([0-9.]+)", r.stdout)
+    got = m.group(1) if m else "none"
+    add(got == "0.5", "paired test (fixture-02)", f"p = {got} (expected 0.5, descriptive only)")
+
+
+def check_counts(n: int) -> None:
+    bad = []
+    for entry in COUNTED_FILES:
+        base = ROOT / entry
+        paths = [base] if base.is_file() else (base.rglob("*") if base.is_dir() else [])
+        for p in paths:
+            if not p.is_file() or p.suffix not in {".md", ".py"} or ".git" in p.parts:
+                continue
+            for m in COUNTED.finditer(p.read_text(encoding="utf-8", errors="replace")):
+                num = int(m.group(1) or m.group(2))
+                if num != n:
+                    bad.append(f"{p.relative_to(ROOT)} says {num}")
+    add(not bad, "counted prose", "every test count matches" if not bad else f"{n} actual: " + ", ".join(bad[:6]))
+
+
+def check_manifest() -> None:
+    r = run([PY, "scripts/resident.py", "manifest", ".", "--window", "4000000"])
+    m = re.search(r"Files: (\d+) text files", r.stdout)
+    add(r.returncode == 0 and bool(m), "manifest", f"{m.group(1) if m else '?'} text files")
+
+
+def check_verify() -> None:
+    root = os.environ.get("FHEVM_ROOT")
+    if not root:
+        add(True, "citation verify", "skipped (set FHEVM_ROOT to a fhevm-solidity checkout)")
+        return
+    r = run([PY, "scripts/resident.py", "verify", "examples/run-T1-fhevm/answer.md", "--root", root])
+    m = re.search(r"checked (\d+) citations: (\d+) ok, (\d+) bad", r.stdout)
+    add(r.returncode == 0 and bool(m), "citation verify",
+        f"{m.group(1)} checked, {m.group(3)} bad" if m else f"exit {r.returncode}")
+
+
+def main() -> int:
+    n = check_tests()
+    check_cells()
+    check_paired()
+    check_counts(n)
+    check_manifest()
+    check_verify()
+
+    width = max(len(name) for _, name, _ in ROWS)
+    for ok, name, detail in ROWS:
+        print(f"[{'PASS' if ok else 'FAIL'}] {name.ljust(width)}  {detail}")
+    failed = [r for r in ROWS if not r[0]]
+    print(f"\n{len(ROWS) - len(failed)}/{len(ROWS)} checks passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
