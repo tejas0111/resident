@@ -116,6 +116,8 @@ def check_aiohttp() -> None:
     got = m.group(1) if m else "none"
     add(got == "15/16", "aiohttp key B", f"{got} (expected 15/16)")
     root = os.environ.get("AIOHTTP_ROOT")
+    if not root and (ROOT / ".checkouts/aiohttp").is_dir():
+        root = str(ROOT / ".checkouts/aiohttp")
     if not root:
         skip("aiohttp citations", "set AIOHTTP_ROOT to an aiohttp checkout")
         return
@@ -154,6 +156,8 @@ def check_split() -> None:
         ("700k", "examples/run-aiohttp-1m/dose/700k.answer.md", "15/16", "15/16"),
     ]
     root = os.environ.get("AIOHTTP_ROOT")
+    if not root and (ROOT / ".checkouts/aiohttp").is_dir():
+        root = str(ROOT / ".checkouts/aiohttp")
     for name, answer, want_lex, want_strict in arms:
         r = run([PY, "scripts/score_run.py", "--key", key, "--answer", answer])
         m = re.search(r"recall: (\d+/\d+)", r.stdout)
@@ -171,6 +175,8 @@ def check_split() -> None:
 
 def check_verify() -> None:
     root = os.environ.get("FHEVM_ROOT")
+    if not root and (ROOT / ".checkouts/fhevm").is_dir():
+        root = str(ROOT / ".checkouts/fhevm")
     if not root:
         skip("citation verify", "set FHEVM_ROOT to a fhevm-solidity checkout")
         return

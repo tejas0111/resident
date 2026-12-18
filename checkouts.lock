@@ -1,0 +1,6 @@
+# Pinned checkouts for the citation checks in `make judge`.
+# name  url  commit  local path
+# Fetch with: make fetch-checkouts   (network required)
+aiohttp    https://github.com/aio-libs/aiohttp      cd2f26dd9f9d6faed3095d5ed3220a1ae5d8d92c  .checkouts/aiohttp
+prometheus https://github.com/prometheus/prometheus e4a0707fa516e4a9f7d59ac6f5d167827ef6a86e  .checkouts/prometheus
+fhevm      https://github.com/zama-ai/fhevm-solidity 52d9d144dc7e9c27a920d3141398d60701486c9b  .checkouts/fhevm

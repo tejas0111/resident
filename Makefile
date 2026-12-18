@@ -1,10 +1,13 @@
-.PHONY: test judge manifest demo film checkpoint-demo set-repo-url zip clean
+.PHONY: test judge fetch-checkouts manifest demo film checkpoint-demo set-repo-url zip clean
 
 test:
 	python3 scripts/test_resident.py
 
 judge:
 	python3 scripts/judge.py
+
+fetch-checkouts:
+	python3 scripts/fetch_checkouts.py
 
 manifest:
 	python3 scripts/resident.py manifest . --window 4000000

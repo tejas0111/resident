@@ -39,9 +39,10 @@ tokens** for that single request on 2026-12-18T06:27Z.
 - Seam test ([`docs/SEAM-TEST.md`](docs/SEAM-TEST.md)): in the recorded answer, at four
   balanced parts, **10/10 cross-file claims are straddled** and **6/6 exhaustive or
   negative claims are unprovable from any proper slice** -- merging cannot recover them.
-- Same task and key, four conditions ([`docs/SPLIT-TEST.md`](docs/SPLIT-TEST.md)):
-  whole repo **15/16 strict**, 200k truncation **3/16**, iterative retrieval **0/16**,
-  top-k **0/16**.
+- Same task and key, four conditions ([`docs/SPLIT-TEST.md`](docs/SPLIT-TEST.md)),
+  strict (lexical): whole repo **15/16** (15/16), 200k truncation **3/16** (9/16),
+  iterative retrieval **0/16** (10/16), top-k **0/16** (3/16). Strict is the lower bound,
+  lexical the upper bound.
 
 ### 3. Someone actually using it?
 
@@ -68,7 +69,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 4 | Sealed-key recall 15/16 strict, twice | `key.md`, `key-b.md`, score files | `make judge` re-scores the four arms and both keys | supported |
 | 5 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
 | 6 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
-| 7 | 68 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
+| 7 | 71 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
 | 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | first run 9/10 in all three arms; at a budget wall 1M alone 0/12 -> 2/12 with checkpoint (whole 10/12) | partial |
 | 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
 | 10 | Near-window request: 3.33M input tokens, 10/12 strict | `examples/run-prometheus-3m/meta.json`, `session.json`, `key.md` | `make judge` asserts it | supported |

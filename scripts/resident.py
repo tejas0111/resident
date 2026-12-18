@@ -1129,6 +1129,8 @@ def cmd_call(args: argparse.Namespace) -> int:
     if not isinstance(content, str):
         print(json.dumps(data, indent=2))
         return 2
+    if args.usage_out:
+        Path(args.usage_out).write_text(json.dumps(data.get("usage", {}), indent=2) + "\n", encoding="utf-8")
     print(content)
     return 0
 
@@ -1442,6 +1444,22 @@ h1,h2{{font-weight:600}}code{{color:#ffe237}}</style></head><body>
 </body></html>"""
 
 
+def cmd_dose(args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import dose
+
+    argv = [args.root, "--budgets", args.budgets, "--window", str(args.window), "--out", args.out]
+    if args.task:
+        argv += ["--task", args.task]
+    if args.key:
+        argv += ["--key", args.key]
+    if args.dry_run:
+        argv.append("--dry-run")
+    if args.json:
+        argv.append("--json")
+    return dose.main(argv)
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     root = Path(args.root)
     if not root.is_dir():
@@ -1629,6 +1647,7 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--max-tokens", type=int, default=0)
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
+    call.add_argument("--usage-out", help="write the provider usage JSON here")
     call.set_defaults(func=cmd_call)
 
     fk = sub.add_parser("fork", help="N verifier prompts sharing one byte-identical prefix")
@@ -1666,6 +1685,17 @@ def build_parser() -> argparse.ArgumentParser:
     sm.add_argument("--unit", choices=["paragraph", "line"], default="paragraph")
     sm.add_argument("--json", action="store_true")
     sm.set_defaults(func=cmd_seam)
+
+    ds = sub.add_parser("dose", help="how much context one task needs, at several budgets")
+    ds.add_argument("root")
+    ds.add_argument("--task", default="")
+    ds.add_argument("--key", help="sealed key: enables recall and the knee")
+    ds.add_argument("--budgets", default="100k,200k,400k,700k,whole")
+    ds.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    ds.add_argument("--dry-run", action="store_true")
+    ds.add_argument("--out", default="dose-out")
+    ds.add_argument("--json", action="store_true")
+    ds.set_defaults(func=cmd_dose)
 
     rep = sub.add_parser("report", help="a report card for any repository (judge mode)")
     rep.add_argument("root")

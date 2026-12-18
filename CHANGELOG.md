@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/resident-checkpoint` and `/resident-verify` commands.
 - `examples/run-T1-fhevm/`: a recorded whole-repo run on a real 781k-token repository --
   156/168 files read in full, every line-anchored citation validated. A run, not a score.
-- `scripts/test_resident.py`: 68 stdlib unittest cases.
+- `scripts/test_resident.py`: 71 stdlib unittest cases.
 - `docs/`: architecture, workflow, why long context, evaluation, competitive analysis,
   submission kit.
 - `examples/`: real manifest output, packed prompt sample, validated checkpoint,

@@ -1,0 +1,35 @@
+{
+  "root": "/data/tmp/opencode/resident-skill/resident",
+  "files": 165,
+  "tokens": 267359,
+  "knee": null,
+  "rows": [
+    {
+      "budget": 100000,
+      "files": 100,
+      "tokens": 99996,
+      "coverage": 37.4,
+      "est_input_tokens": 102731,
+      "est_cost_usd": 0.01,
+      "prompt_sha256": "b1d7286d878cb79aa20c1c5df17ab4d9f4e7d63263d691c8ec96a60860d0ff91"
+    },
+    {
+      "budget": 200000,
+      "files": 154,
+      "tokens": 200000,
+      "coverage": 74.8,
+      "est_input_tokens": 204347,
+      "est_cost_usd": 0.02,
+      "prompt_sha256": "3f5b9e7d4ce00974bf52eae65da5eec81dcd06c73da137ddfc1da78a82a9e576"
+    },
+    {
+      "budget": 267359,
+      "files": 165,
+      "tokens": 267359,
+      "coverage": 100.0,
+      "est_input_tokens": 271974,
+      "est_cost_usd": 0.027,
+      "prompt_sha256": "2ca4f0fa7d9236d3830663480a2f3c005707f189e5c1d9ec2ad2393ea00a9d07"
+    }
+  ]
+}

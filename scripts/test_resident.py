@@ -30,6 +30,7 @@ seam_test = _load("seam_test", "seam_test.py")
 null_witness = _load("null_witness", "null_witness.py")
 resident_mcp = _load("resident_mcp", "resident_mcp.py")
 split_report = _load("split_report", "split_report.py")
+dose = _load("dose", "dose.py")
 
 
 class RepoUrlTests(unittest.TestCase):
@@ -434,6 +435,33 @@ class SeamCliTests(unittest.TestCase):
             ans.write_text("See `a.py:1`.\n")
             args = SimpleNamespace(answer=str(ans), root=str(root), parts="2", unit="paragraph", json=False)
             self.assertEqual(resident.cmd_seam(args), 0)
+
+
+class DoseTests(unittest.TestCase):
+    def test_parse_budget(self):
+        self.assertEqual(dose.parse_budget("100k", 1_234_567), 100_000)
+        self.assertEqual(dose.parse_budget("1m", 1_234_567), 1_000_000)
+        self.assertEqual(dose.parse_budget("whole", 1_234_567), 1_234_567)
+
+    def test_knee_rule(self):
+        self.assertEqual(dose.knee([(100, 0), (200, 3), (400, 13), (700, 15)], whole=15), 700)
+        self.assertIsNone(dose.knee([(100, 0), (200, 3)], whole=15))
+
+    def test_dry_run_needs_no_key(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n" * 50)
+            out = Path(td) / "out"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(dose.main([str(root), "--dry-run", "--budgets", "1k,whole", "--out", str(out)]), 0)
+            summary = json.loads((out / "dose.json").read_text())
+            self.assertEqual(len(summary["rows"]), 2)
+            self.assertIn("coverage", summary["rows"][0])
+            self.assertTrue((out / "dose.html").is_file())
 
 
 class ReportTests(unittest.TestCase):
