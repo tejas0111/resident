@@ -49,6 +49,7 @@
 <path d="M 416.9,253.0 C 461.7,230.5 641.3,140.5 686.2,118.0" fill="none" stroke="#6741d9" stroke-width="2.4" stroke-linecap="round"/>
 <circle cx="416.9" cy="253.0" r="5.2" fill="#6741d9" stroke="#fff" stroke-width="1.8"/>
 <circle cx="686.2" cy="118.0" r="5.2" fill="#6741d9" stroke="#fff" stroke-width="1.8"/>
+<circle cx="272.0" cy="118.0" r="5.2" fill="#5d6b7d" stroke="#fff" stroke-width="1.8"/>
 <circle cx="686.2" cy="388.0" r="5.2" fill="#c2255c" stroke="#fff" stroke-width="1.8"/>
 <circle cx="721.3" cy="118.0" r="5.2" fill="#5c940d" stroke="#fff" stroke-width="1.8"/>
 <path d="M 436.4,388.0 C 484.7,388.0 649.1,388.0 726.2,388.0 C 803.2,350.5 870.0,200.5 898.8,163.0 L 898.8,388.0 L 436.4,388.0 Z" fill="url(#fillB)"/>
@@ -59,6 +60,7 @@
 <path d="M 726.2,388.0 C 759.4,379.0 892.0,343.0 925.2,334.0" fill="none" stroke="#a61e4d" stroke-width="2.4" stroke-linecap="round"/>
 <circle cx="726.2" cy="388.0" r="5.2" fill="#a61e4d" stroke="#fff" stroke-width="1.8"/>
 <circle cx="925.2" cy="334.0" r="5.2" fill="#a61e4d" stroke="#fff" stroke-width="1.8"/>
+<circle cx="351.6" cy="172.0" r="5.2" fill="#5d6b7d" stroke="#fff" stroke-width="1.8"/>
 <line x1="410.2" y1="337.4" x2="506.6" y2="313.4" stroke="#0b6f8a" stroke-opacity="0.45" stroke-dasharray="2 3"/>
 <rect x="392.2" y="291.4" width="114.4" height="44" rx="7" fill="#fff" stroke="#0b6f8a" stroke-opacity="0.35" filter="url(#shadow)"/>
 <text x="403.2" y="311.4" font-size="11.5" font-weight="750" fill="#0b6f8a">200k arm: 3/16</text>
@@ -83,12 +85,16 @@
 <text x="308.2" y="444" font-size="10.5" fill="#5d6b7d">aiohttp-timeout</text>
 <circle cx="422.7" cy="440" r="4.5" fill="#6741d9"/>
 <text x="432.7" y="444" font-size="10.5" fill="#5d6b7d">fhevm-acl</text>
-<circle cx="509.4" cy="440" r="4.5" fill="#c2255c"/>
-<text x="519.4" y="444" font-size="10.5" fill="#5d6b7d">fhevm-decrypt</text>
-<circle cx="621.3" cy="440" r="4.5" fill="#5c940d"/>
-<text x="631.3" y="444" font-size="10.5" fill="#5d6b7d">fhevm-decrypt-ln</text>
-<circle cx="752.0999999999999" cy="440" r="4.5" fill="#c2410c"/>
-<text x="762.0999999999999" y="444" font-size="10.5" fill="#5d6b7d">prometheus-scrape</text>
-<circle cx="87" cy="456" r="4.5" fill="#a61e4d"/>
-<text x="97" y="460" font-size="10.5" fill="#5d6b7d">prometheus-tsdb</text>
+<circle cx="509.4" cy="440" r="4.5" fill="#5d6b7d"/>
+<text x="519.4" y="444" font-size="10.5" fill="#5d6b7d">fhevm-acl-oracle</text>
+<circle cx="640.2" cy="440" r="4.5" fill="#c2255c"/>
+<text x="650.2" y="444" font-size="10.5" fill="#5d6b7d">fhevm-decrypt</text>
+<circle cx="752.1" cy="440" r="4.5" fill="#5c940d"/>
+<text x="762.1" y="444" font-size="10.5" fill="#5d6b7d">fhevm-decrypt-ln</text>
+<circle cx="87" cy="456" r="4.5" fill="#c2410c"/>
+<text x="97" y="460" font-size="10.5" fill="#5d6b7d">prometheus-scrape</text>
+<circle cx="224.1" cy="456" r="4.5" fill="#a61e4d"/>
+<text x="234.1" y="460" font-size="10.5" fill="#5d6b7d">prometheus-tsdb</text>
+<circle cx="348.6" cy="456" r="4.5" fill="#5d6b7d"/>
+<text x="358.6" y="460" font-size="10.5" fill="#5d6b7d">prometheus-tsdb-oracle</text>
 </svg>

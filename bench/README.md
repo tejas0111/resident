@@ -1,8 +1,10 @@
 # The benchmark suite
 
 A scenario is a repository, a task and a sealed answer key. An arm is a context
-budget (`whole`, or a token cap such as `200k`). Every run is one OpenCode session
-against SubQ Savant, and every number comes from that session's provider usage.
+budget (`whole`, or a token cap such as `200k`). Every live run is one OpenCode session
+against SubQ Savant, and its numbers come from that session's provider usage.
+Re-scored rows imported from `examples/` are labelled `recorded` and reuse the shipped
+answers and usage files instead of a new session.
 
 The point is not a bigger number. It is that every row is a receipt: a session id,
 the provider's token count, a packed prompt hash, a sealed key hash, the answer,
@@ -38,6 +40,8 @@ bench/
    verbatim quote). `resident.py` checks every `path:line` citation.
 6. **Record everything, including failures.** A timeout or an empty answer is a
    row, not a deletion.
+7. **Chain the records.** `bench.py ledger` writes a hash-chained ledger over every
+   record; `make judge` verifies the chain and that no record changed after it.
 
 ## Commands
 
@@ -74,6 +78,9 @@ recall is 0/10. That gap is why strict leads every chart.
   made in the same session before that commit, so their ordering rests on local
   timestamps, not on public history.
 - n=1 per cell: one run per scenario and arm.
+- The per-request usage in a record is the step sum captured from the run stream;
+  OpenCode's session total is stored too and can be about 2x it when a run makes two
+  model calls over the same resident prompt. We quote the largest single request.
 - A truncated arm is dependency-order truncation, not an optimized retrieval
   agent; it bounds what a budget can see, not what the best retriever could do.
 - One model, one provider, one day.

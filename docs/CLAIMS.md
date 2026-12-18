@@ -39,3 +39,5 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Blind second key on fhevm-acl: 10/10 lexical and 10/10 strict | `bench/keys/fhevm-acl.key-b.md` | `bench/runs/fhevm-acl.whole.json` field `key_b`; written without seeing key A or any answer -- after the run, so content independence only | supported |
 | Packed prompts committed: 2 requests, gzipped, hash-checked | `bench/proofs/` | `make judge` decompresses each and compares its sha256 with the run record | supported |
 | Seal ordering: annotated tag on the seal commit | tag `bench-seal-2026-12-18` | `git tag -n1`; pushed to origin | supported from that commit onward |
+| Oracle-retrieval arm: fhevm 10/10 strict at 111,859 provider tokens; TSDB 8/10 strict at 172,180 | README, `bench/SUMMARY.md` | `bench/runs/fhevm-acl-oracle.whole.json`, `prometheus-tsdb-oracle.whole.json`; the pack is built with `--include-from` the key's own file list | supported (n=1) |
+| Bench record ledger: 22 records, hash chain verified | `bench/LEDGER.jsonl` | `make judge` recomputes the chain and every record hash | supported |

@@ -20,6 +20,7 @@ to provider tokens; it is not a billed amount.
 | aiohttp-timeout | top-k | recorded | 40,511 | $0.004 | 0/16 | 3/16 | -- | 21/21 | -- |
 | fhevm-acl | whole | live | 1,053,310 | $0.105 | 10/10 | 10/10 | 10/10 | 47/47 | ses_d75e7fb9cffetjMcJRsTwFpI22 |
 | fhevm-acl | 200k | live | 245,114 | $0.025 | 5/10 | 9/10 | 6/10 | 20/20 | ses_d75de5e48ffeSg27OZRtN1wZSk |
+| fhevm-acl-oracle | whole | live | 111,859 | $0.011 | 10/10 | 10/10 | 10/10 | 61/61 | ses_d756e2a5bfferr4FO1u7f3sRJh |
 | fhevm-decrypt | whole | live | 1,053,299 | $0.105 | 0/10 | 10/10 | 10/10 | 0/0 | ses_d75c550e0ffe0G1Ngu78YgbL53 |
 | fhevm-decrypt-ln | whole | live | 1,273,933 | $0.127 | 10/10 | 10/10 | 10/10 | 98/98 | ses_d75b72cf5ffe4674YJeT71I3S0 |
 | prometheus-scrape | whole | recorded | 3,330,001 | $0.333 | 10/12 | 10/12 | -- | 143/143 | ses_d77dd31ceffecn0LA4MJNGQwPk |
@@ -27,6 +28,7 @@ to provider tokens; it is not a billed amount.
 | prometheus-scrape | 1m | recorded | 1,308,022 | $0.131 | 0/12 | 8/12 | -- | 0/0 | -- |
 | prometheus-tsdb | whole | live | 3,841,033 | $0.384 | 2/10 | 9/10 | 10/10 | 40/40 | ses_d75e55898ffeHAvmur0w6ULPh0 |
 | prometheus-tsdb | 1m | live | 1,308,192 | $0.131 | 0/10 | 0/10 | 0/10 | 0/0 | ses_d75db2b00ffe0xqlUwoKCN5zf9 |
+| prometheus-tsdb-oracle | whole | live | 172,180 | $0.017 | 8/10 | 10/10 | 10/10 | 45/45 | ses_d756e2978ffet7ClvRWYA6PV90 |
 
 ## Whole repository vs. the best budgeted arm
 
@@ -50,6 +52,8 @@ to provider tokens; it is not a billed amount.
 | aiohttp-timeout | 1m | 15/16 | 70,960 | $0.007 |
 | fhevm-acl | whole | 10/10 | 105,331 | $0.011 |
 | fhevm-acl | 200k | 5/10 | 49,023 | $0.005 |
+| fhevm-acl-oracle | whole | 10/10 | 11,186 | $0.001 |
 | fhevm-decrypt-ln | whole | 10/10 | 127,393 | $0.013 |
 | prometheus-scrape | whole | 10/12 | 333,000 | $0.033 |
 | prometheus-tsdb | whole | 2/10 | 1,920,516 | $0.192 |
+| prometheus-tsdb-oracle | whole | 8/10 | 21,522 | $0.002 |

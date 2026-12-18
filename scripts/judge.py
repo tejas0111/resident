@@ -236,6 +236,33 @@ def check_bench_prompts() -> None:
     add(not bad, "bench prompts", f"{len(proofs)} packed prompt(s) match their recorded sha256" if not bad else ", ".join(bad))
 
 
+def check_bench_ledger() -> None:
+    """The bench ledger must cover every record, and its hash chain must verify."""
+    import hashlib
+
+    ledger = ROOT / "bench" / "LEDGER.jsonl"
+    runs = sorted((ROOT / "bench" / "runs").glob("*.json"))
+    if not ledger.exists() or not runs:
+        skip("bench ledger", "no ledger yet")
+        return
+    entries = [json.loads(ln) for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    by_file = {e["file"]: e for e in entries}
+    bad = []
+    prev = "0" * 64
+    for e in entries:
+        body = {"file": e["file"], "sha256": e["sha256"], "prev": e["prev"]}
+        want = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+        if e["prev"] != prev or e["hash"] != want:
+            bad.append(f"{e['file']}: chain broken")
+        prev = e["hash"]
+    for p in runs:
+        if p.name not in by_file:
+            bad.append(f"{p.name}: not in ledger")
+        elif hashlib.sha256(p.read_bytes()).hexdigest() != by_file[p.name]["sha256"]:
+            bad.append(f"{p.name}: changed since the ledger")
+    add(not bad, "bench ledger", f"{len(entries)} record(s), chain head {prev[:12]}" if not bad else ", ".join(bad[:4]))
+
+
 def main() -> int:
     n = check_tests()
     check_cells()
@@ -248,6 +275,7 @@ def main() -> int:
     check_verify()
     check_bench()
     check_bench_prompts()
+    check_bench_ledger()
 
     width = max(len(name) for _, name, _ in ROWS)
     for status, name, detail in ROWS:

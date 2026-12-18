@@ -870,6 +870,20 @@ def cmd_pack(args: argparse.Namespace) -> int:
         print(f"error: not a directory: {root}", file=sys.stderr)
         return 2
     files, skipped = collect_files(root, args.exclude)
+    include_from = getattr(args, "include_from", None)
+    if include_from:
+        wanted = {
+            ln.strip() for ln in Path(include_from).read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        }
+        present = {f.path for f in files}
+        files = [f for f in files if f.path in wanted]
+        missing = sorted(wanted - present)
+        print(
+            f"include-from: {len(files)} of {len(wanted)} requested file(s) selected"
+            + (f"; missing: {', '.join(missing[:5])}" + (" ..." if len(missing) > 5 else "") if missing else ""),
+            file=sys.stderr,
+        )
     if not files:
         print("error: no text files found", file=sys.stderr)
         return 2
@@ -1604,6 +1618,7 @@ def build_parser() -> argparse.ArgumentParser:
     pk.add_argument("--include-secrets", action="store_true", help="pack .env/keys/credentials too (off by default)")
     pk.add_argument("--focus", default="", help="a path or topic to cross-check against the whole working set")
     pk.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    pk.add_argument("--include-from", metavar="FILE", help="only pack files listed in FILE (one repo-relative path per line) -- an oracle-retrieval arm")
     pk.add_argument("--force", action="store_true", help="write even if over the window")
     pk.add_argument("--cache-order", action="store_true", help="stable working set first, mission last, for prefix reuse")
     pk.add_argument("--receipt", help="write a prefix receipt (per-file hashes, prefix hash, mission hash) here")

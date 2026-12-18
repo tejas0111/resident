@@ -78,6 +78,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 10 | Near-window request: 3.33M input tokens, 10/12 strict | `examples/run-prometheus-3m/meta.json`, `session.json`, `key.md` | `make judge` asserts it | supported |
 | 11 | Benchmark suite: every run is one recorded OpenCode session with a key sealed before it | `bench/`, `bench/SEAL.json` | `python3 scripts/bench_charts.py`; `make judge` checks the seals | supported |
 | 12 | Bench receipts beyond the seal: committed packed prompts and a blind second key | `bench/proofs/`, `bench/keys/fhevm-acl.key-b.md` | `make judge` re-hashes the prompts; the second key scores 10/10 on the existing answer | supported |
+| 13 | Oracle retrieval (key files only): fhevm 10/10, TSDB 8/10 strict | `bench/oracle/` | `bench/runs/*-oracle.whole.json`: 111,859 and 172,180 provider tokens | supported |
 
 ## What we do not claim
 

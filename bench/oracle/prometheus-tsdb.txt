@@ -1,0 +1,8 @@
+# Every file cited by the sealed key -- the perfect-retrieval (oracle) arm.
+tsdb/head_append.go
+scrape/scrape.go
+tsdb/wlog/wlog.go
+tsdb/wlog/checkpoint.go
+tsdb/head.go
+tsdb/head_wal.go
+tsdb/db.go

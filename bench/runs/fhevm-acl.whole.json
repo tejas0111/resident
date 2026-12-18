@@ -238,5 +238,12 @@
       "lib/FHE.sol",
       "examples/EncryptedERC20.sol"
     ]
+  },
+  "key_b": {
+    "path": "bench/keys/fhevm-acl.key-b.md",
+    "sha256": "47e8593112e6c27a5e26ffd158357ebf9462a6969ededfca7b7f448297d56129",
+    "lexical": "10/10 = 100.0%",
+    "strict": "10/10 = 100.0%",
+    "note": "Written blind to key A and to every answer, after this run; it proves content independence, not seal ordering."
   }
 }

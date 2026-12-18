@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "source": "live",
+  "scenario": "fhevm-acl-oracle",
+  "family": "access control, oracle retrieval",
+  "arm": "whole",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/fhevm",
+  "task": "bench/tasks/fhevm-acl.md",
+  "key": "bench/keys/fhevm-acl.md",
+  "key_sha256": "9d60d6373344dfd9fa26d89e34e2081788e568bd9552beb7fa1a02352d8f07ef",
+  "start_utc": "2026-12-18T19:12:22Z",
+  "duration_s": 756.3,
+  "outcome": "succeeded",
+  "error": "",
+  "pack": {
+    "files": 3,
+    "tokens_estimate": 87100,
+    "prompt_sha256": "2604bbd1cda2f5c0f32c6a3130c39342e926919fcad80e56005cce63d598f364",
+    "bytes": 348419,
+    "budget": 0,
+    "pack_log": "packed 3 files, ~87.1k tokens (2.2% of window, Green) -> /data/tmp/opencode/resident-skill/resident/bench/work/fhevm-acl-oracle.whole.pack.md"
+  },
+  "ceiling": {
+    "visible": 10,
+    "total": 10,
+    "ratio": 1.0,
+    "per_fact": [
+      "lib/Impl.sol",
+      "lib/Impl.sol",
+      "lib/Impl.sol",
+      "lib/Impl.sol",
+      "lib/Impl.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "examples/EncryptedERC20.sol"
+    ]
+  },
+  "session": {
+    "id": "ses_d756e2a5bfferr4FO1u7f3sRJh",
+    "title": "[redacted:session-title:ses_d756e2a5bfferr4FO1u7f3sRJh]",
+    "tokens": {
+      "input": 211472,
+      "output": 3546,
+      "reasoning": 56141,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "time": {
+      "created": 1797621142952,
+      "updated": 1797621898956,
+      "busy": 1797621143403,
+      "idle": 1797621898967,
+      "archived": 1797621142962
+    }
+  },
+  "usage": {
+    "input": 111859,
+    "output": 3538,
+    "reasoning": 56045,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "steps": [
+    {
+      "input": 111859,
+      "output": 3538,
+      "reasoning": 56045,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  ],
+  "usage_note": null,
+  "answer": "bench/runs/fhevm-acl-oracle.whole.answer.md",
+  "score": {
+    "facts": 10,
+    "lexical": "10/10",
+    "strict": "10/10",
+    "lexical_recall": 1.0,
+    "strict_recall": 1.0,
+    "lexical_rows": [
+      {
+        "claim": "In `function verify(bytes32 inputHandle`, an external handle is imported via `verifyCiphertext(inputHandle, msg.sender, inputProof, toType)` and then `allowTransient(result, msg.sender)` grants the importing contract transaction-scoped access to the verified handle.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8
+      },
+      {
+        "claim": "The `interface IACL` documents a privilege asymmetry, stating `The Coprocessor contract can always allowTransient()`, `contrarily to allow()`, so the coprocessor can bypass the caller-must-be-allowed rule.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75
+      },
+      {
+        "claim": "`function setCoprocessor(FHEVMConfigStruct memory fhevmConfig)` persists the ACL address with `$.ACLAddress = fhevmConfig.ACLAddress` into the fixed `FHEVMConfigLocation` storage slot, with no zero-address or code check.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73
+      },
+      {
+        "claim": "`function allow(bytes32 handle, address account)` is a thin forwarder to `IACL($.ACLAddress).allow(handle, account)`; the library keeps no allowance mapping, so allowed addresses are persisted only in the external ACL contract.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.89
+      },
+      {
+        "claim": "`function makePubliclyDecryptable(bytes32 handle)` wraps one handle in a new `bytes32[]` array and calls `IACL($.ACLAddress).allowForDecryption(handleArray)`, making the handle publicly decryptable.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.57
+      },
+      {
+        "claim": "`function fromExternal(externalEuint64 inputHandle, bytes memory inputProof)` returns `euint64.wrap(Impl.verify(externalEuint64.unwrap(inputHandle), inputProof, FheType.Uint64))`, so imported inputs reach `Impl.verify`, which grants transaction-scoped access to the caller.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.78
+      },
+      {
+        "claim": "`function requestDecryption(` calls `allowForDecryption(ctsHandles)` before `IDecryptionOracle($.DecryptionOracleAddress).requestDecryption(requestID, ctsHandles, callbackSelector)`, so requesting a decryption also makes every requested handle publicly decryptable.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65
+      },
+      {
+        "claim": "`function cleanTransientStorage()` calls `Impl.cleanTransientStorageACL()` and `Impl.cleanTransientStorageInputVerifier()`, wiping transaction-scoped ACL allowances and input proofs for Account Abstraction bundles.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73
+      },
+      {
+        "claim": "`function isSenderAllowed(euint64 value)` is a non-reverting view returning `return Impl.isAllowed(euint64.unwrap(value), msg.sender)`, so it reports access but does not enforce it.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8
+      },
+      {
+        "claim": "`function _approve(address owner, address spender, euint64 amount)` stores the allowance handle and persists access for the owner and spender with `FHE.allowThis(amount)`, `FHE.allow(amount, owner)` and `FHE.allow(amount, spender)`.",
+        "path": "examples/EncryptedERC20.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.86
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "In `function verify(bytes32 inputHandle`, an external handle is imported via `verifyCiphertext(inputHandle, msg.sender, inputProof, toType)` and then `allowTransient(result, msg.sender)` grants the importing contract transaction-scoped access to the verified handle.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8,
+        "grounded_quote": true
+      },
+      {
+        "claim": "The `interface IACL` documents a privilege asymmetry, stating `The Coprocessor contract can always allowTransient()`, `contrarily to allow()`, so the coprocessor can bypass the caller-must-be-allowed rule.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function setCoprocessor(FHEVMConfigStruct memory fhevmConfig)` persists the ACL address with `$.ACLAddress = fhevmConfig.ACLAddress` into the fixed `FHEVMConfigLocation` storage slot, with no zero-address or code check.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function allow(bytes32 handle, address account)` is a thin forwarder to `IACL($.ACLAddress).allow(handle, account)`; the library keeps no allowance mapping, so allowed addresses are persisted only in the external ACL contract.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.89,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function makePubliclyDecryptable(bytes32 handle)` wraps one handle in a new `bytes32[]` array and calls `IACL($.ACLAddress).allowForDecryption(handleArray)`, making the handle publicly decryptable.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.57,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function fromExternal(externalEuint64 inputHandle, bytes memory inputProof)` returns `euint64.wrap(Impl.verify(externalEuint64.unwrap(inputHandle), inputProof, FheType.Uint64))`, so imported inputs reach `Impl.verify`, which grants transaction-scoped access to the caller.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.78,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function requestDecryption(` calls `allowForDecryption(ctsHandles)` before `IDecryptionOracle($.DecryptionOracleAddress).requestDecryption(requestID, ctsHandles, callbackSelector)`, so requesting a decryption also makes every requested handle publicly decryptable.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function cleanTransientStorage()` calls `Impl.cleanTransientStorageACL()` and `Impl.cleanTransientStorageInputVerifier()`, wiping transaction-scoped ACL allowances and input proofs for Account Abstraction bundles.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function isSenderAllowed(euint64 value)` is a non-reverting view returning `return Impl.isAllowed(euint64.unwrap(value), msg.sender)`, so it reports access but does not enforce it.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8,
+        "grounded_quote": true
+      },
+      {
+        "claim": "`function _approve(address owner, address spender, euint64 amount)` stores the allowance handle and persists access for the owner and spender with `FHE.allowThis(amount)`, `FHE.allow(amount, owner)` and `FHE.allow(amount, spender)`.",
+        "path": "examples/EncryptedERC20.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.86,
+        "grounded_quote": true
+      }
+    ],
+    "citations": {
+      "checked": 61,
+      "ok": 61,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 58,
+      "ok": 54,
+      "bad": 4
+    }
+  }
+}

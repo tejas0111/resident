@@ -1,0 +1,4 @@
+# Every file cited by the sealed key -- the perfect-retrieval (oracle) arm.
+lib/Impl.sol
+lib/FHE.sol
+examples/EncryptedERC20.sol

@@ -511,6 +511,22 @@ def cmd_ceilings(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ledger(_: argparse.Namespace) -> int:
+    """A hash-chained ledger over every bench record, so a later edit breaks the chain."""
+    entries = []
+    prev = "0" * 64
+    for p in sorted(RUNS.glob("*.json")):
+        digest = sha256_file(p)
+        body = {"file": p.name, "sha256": digest, "prev": prev}
+        entry = dict(body)
+        entry["hash"] = sha256_bytes(json.dumps(body, sort_keys=True).encode())
+        entries.append(entry)
+        prev = entry["hash"]
+    (BENCH / "LEDGER.jsonl").write_text("\n".join(json.dumps(e) for e in entries) + "\n")
+    print(f"ledger: {len(entries)} record(s), head {prev[:16]}")
+    return 0
+
+
 def cmd_usage(_: argparse.Namespace) -> int:
     records = sorted(RUNS.glob("*.json")) if RUNS.exists() else []
     total = 0
@@ -550,6 +566,8 @@ def main() -> int:
     p.set_defaults(func=cmd_ceilings)
     p = sub.add_parser("usage", help="sum the provider input tokens in bench/runs")
     p.set_defaults(func=cmd_usage)
+    p = sub.add_parser("ledger", help="hash-chain every bench record into bench/LEDGER.jsonl")
+    p.set_defaults(func=cmd_ledger)
     args = ap.parse_args()
     return args.func(args)
 

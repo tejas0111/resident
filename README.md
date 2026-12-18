@@ -61,7 +61,8 @@ calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 78 tests · MIT
 
 One record per run, no hand-entered numbers: [`bench/`](bench/) packs a repository, sends
 it to Savant in one OpenCode session, scores the answer against a key sealed before the
-run, and records the provider's own token count together with the session id.
+run, and records the provider's own token count together with the session id. Rows
+labelled `recorded` are the shipped example runs re-scored, not new sessions.
 
 ![Strict sealed-key recall by scenario and context arm](bench/charts/bench-heatmap.svg)
 
@@ -110,8 +111,30 @@ carries:
 - the **ceiling**: how many of the key's files were even present in that budget's pack;
 - the **negative arms too**: truncation, retrieval, and every run that failed.
 
+The **oracle arm** makes the point sharpest: pack only the files the sealed key itself
+cites. That is 87k tokens for fhevm and 138k for TSDB, and strict recall is **10/10** and
+**8/10** -- better than the 200k/1M budget arms and, on TSDB, better than the whole 3.84M
+request (2/10). The window is not the only constraint; selection is. Resident maps before
+it truncates for exactly that reason.
+
 That is the differentiator: not a screenshot of a benchmark, but a receipt a judge can
 replay. `python3 scripts/bench_charts.py` regenerates every chart from those rows.
+
+## The web console
+
+The Resident Console is a zero-dependency, read-only web app over this repository's
+records -- the product surface, with the receipts inside it.
+
+```bash
+python3 web/server.py --port 8080   # open http://localhost:8080
+python3 web/test_server.py         # API + path-guard tests
+```
+
+A judge can read the Overview, filter benchmark runs and open each receipt drawer
+(session, sealed key, citations, answer), run the deterministic CLI on the bundled demo
+repositories (manifest for a budget, coverage-only dose, citation and quote verification),
+check `docs/CLAIMS.md` claims against their artifacts, and follow a number back to the
+recorded run that produced it. Deploy steps for Railway are in [`web/README.md`](web/README.md).
 
 ---
 

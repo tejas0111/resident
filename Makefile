@@ -31,6 +31,9 @@ bench-recorded:
 bench-charts:
 	python3 scripts/bench_charts.py
 
+bench-ledger:
+	python3 scripts/bench.py ledger
+
 bench:
 	python3 scripts/bench.py matrix --arms whole --jobs 2
 
