@@ -26,7 +26,7 @@ The only thing Resident summarizes is its own scratch work. Source truth stays.
 
 **Proof strip:** **1,371,199 input tokens in one request** · sealed-key **15/16 strict**
 (split arms: 0-3/16) · 89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 47 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 50 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -126,7 +126,7 @@ resident/
 │   ├── score_run.py          # recall scoring against a sealed key
 │   ├── seam_test.py          # what a split cannot see, measured on an answer
 │   ├── judge.py              # re-checks every number that must agree
-│   └── test_resident.py      # stdlib unittest suite (47 cases)
+│   └── test_resident.py      # stdlib unittest suite (50 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -144,7 +144,7 @@ resident/
 3. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
 4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
-6. `make test` -- 47 tests, stdlib, no key, no network.
+6. `make test` -- 50 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -156,11 +156,12 @@ resident/
 | `pack ROOT --task ...` | Emit one Markdown request: mission, repo map, every text file, task brief, output contract; `--focus PATH` adds a cross-check pass against the whole set |
 | `map ROOT` | Write a `REPO_MAP.md` skeleton: modules, entry points, invariant rows, risk hotspots, load order |
 | `split ROOT --parts N` | Partition a repo into token-balanced verifier slices |
-| `verify ANSWER --root ROOT` | Check every `path:line` citation in an answer against the repo: file exists, line in range; `--quotes` also checks backticked quotes near their citation |
+| `verify ANSWER --root ROOT` | Check every `path:line` citation in an answer against the repo: file exists, line in range; `--quotes` also checks backticked quotes near their citation; `--sarif` emits SARIF 2.1.0 for CI |
+| `init [TARGET]` | Install the skill into a project (`--harness opencode\|claude\|codex`); OpenCode also gets the three commands |
 | `run --cmd "..."` | Execute an explicit command and log exit code, duration and a bounded failure tail (repair ledger) |
 | `zone --tokens N` | Occupancy %, zone (Green/Amber/Red/Black), policy, headroom |
 | `check FILE` | Validate a checkpoint: occupancy line plus required resume fields |
-| `call --prompt FILE` | POST a packed prompt to an OpenAI-compatible SubQ endpoint (`SUBQ_BASE_URL`, `SUBQ_API_KEY`) |
+| `call --prompt FILE` | POST a packed prompt to an OpenAI-compatible SubQ endpoint (`SUBQ_BASE_URL`, `SUBQ_API_KEY`); `--dry-run` prints model, size, zone and list cost with no key |
 
 `scripts/score_run.py` scores an answer against a sealed key (`- FACT: claim | path` lines)
 so every condition is graded the same way; `--strict-quotes` also requires a grounded
@@ -181,7 +182,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
-| Test suite | 47 tests | `scripts/test_resident.py` |
+| Test suite | 50 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 

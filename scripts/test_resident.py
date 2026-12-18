@@ -302,6 +302,45 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(rows[0]["kind"], "block")
 
 
+class InitTests(unittest.TestCase):
+    def test_installs_skill_and_commands(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            args = SimpleNamespace(target=td, harness="opencode", force=False)
+            self.assertEqual(resident.cmd_init(args), 0)
+            self.assertTrue((Path(td) / ".opencode/skills/resident/SKILL.md").is_file())
+            self.assertTrue((Path(td) / ".opencode/commands/resident-map.md").is_file())
+            self.assertEqual(resident.cmd_init(args), 2)  # refuses to overwrite
+            args.force = True
+            self.assertEqual(resident.cmd_init(args), 0)
+
+
+class SarifTests(unittest.TestCase):
+    def test_bad_rows_become_sarif_results(self):
+        rows = [
+            {"path": "a.py", "start": 99, "end": None, "status": "line out of range"},
+            {"path": "b.py", "start": None, "end": None, "status": "missing"},
+        ]
+        sarif = resident.to_sarif(rows)
+        self.assertEqual(sarif["version"], "2.1.0")
+        results = sarif["runs"][0]["results"]
+        self.assertEqual(len(results), 2)
+        self.assertEqual(results[0]["locations"][0]["physicalLocation"]["region"]["startLine"], 99)
+        self.assertEqual(results[1]["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
+
+
+class CallDryRunTests(unittest.TestCase):
+    def test_dry_run_needs_no_key(self):
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            prompt = Path(td) / "p.md"
+            prompt.write_text("hello " * 4000, encoding="utf-8")
+            args = SimpleNamespace(prompt=str(prompt), model=None, base_url=None, max_tokens=0, timeout=10, dry_run=True)
+            self.assertEqual(resident.cmd_call(args), 0)
+
+
 class SeamTests(unittest.TestCase):
     def test_classify_and_straddle(self):
         with tempfile.TemporaryDirectory() as td:

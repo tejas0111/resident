@@ -18,6 +18,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -889,6 +890,9 @@ def cmd_verify(args: argparse.Namespace) -> int:
     bad = [r for r in rows if r["status"] != "ok"]
     quote_rows = check_quotes(root, text) if args.quotes else []
     quote_bad = [q for q in quote_rows if q["status"] != "ok"]
+    if args.sarif:
+        print(json.dumps(to_sarif(bad), indent=2))
+        return 0 if not bad else 1
     if args.json:
         payload = {"total": len(rows), "ok": len(rows) - len(bad), "bad": len(bad), "rows": rows}
         if args.quotes:
@@ -940,17 +944,28 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def cmd_call(args: argparse.Namespace) -> int:
+    prompt_path = Path(args.prompt)
+    if not prompt_path.is_file():
+        print(f"error: no such file: {prompt_path}", file=sys.stderr)
+        return 2
     base = args.base_url or os.environ.get("SUBQ_BASE_URL")
+    if args.dry_run:
+        text = prompt_path.read_text(encoding="utf-8")
+        tokens = estimate_tokens(text)
+        zone = zone_for(tokens, WINDOW_DEFAULT)
+        model = args.model or os.environ.get("SUBQ_MODEL", "subq-savant-1.4")
+        print(f"dry run: would POST {(base or '(set SUBQ_BASE_URL)').rstrip('/')}/chat/completions")
+        print(f"  model:  {model}")
+        print(f"  prompt: {len(text)} chars, ~{tokens} tokens")
+        print(f"  window: {zone.pct:.1f}% of 4M ({zone.name})")
+        print(f"  cost:   ~${tokens / 1_000_000 * 0.10:.2f} at $0.10 per million input tokens")
+        return 0
     key = os.environ.get("SUBQ_API_KEY")
     if not base:
         print("error: set SUBQ_BASE_URL or pass --base-url (OpenAI-compatible base, e.g. https://.../v1)", file=sys.stderr)
         return 2
     if not key:
         print("error: set SUBQ_API_KEY", file=sys.stderr)
-        return 2
-    prompt_path = Path(args.prompt)
-    if not prompt_path.is_file():
-        print(f"error: no such file: {prompt_path}", file=sys.stderr)
         return 2
 
     url = base.rstrip("/")
@@ -994,6 +1009,85 @@ def cmd_call(args: argparse.Namespace) -> int:
         return 2
     print(content)
     return 0
+
+
+# --------------------------------------------------------------------------- init
+
+HARNESS_PATHS = {
+    "opencode": (".opencode/skills/resident", ".opencode/commands"),
+    "claude": (".claude/skills/resident", ".claude/commands"),
+    "codex": (".codex/skills/resident", None),
+}
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    src = Path(__file__).resolve().parent.parent
+    target = Path(args.target).resolve()
+    skill_rel, cmd_rel = HARNESS_PATHS[args.harness]
+    skill_dir = target / skill_rel
+    if skill_dir.exists() and not args.force:
+        print(f"error: {skill_dir} exists; pass --force to overwrite", file=sys.stderr)
+        return 2
+    copied = 0
+    for item in ("SKILL.md", "references", "assets", "scripts"):
+        s = src / item
+        if not s.exists():
+            continue
+        if s.is_dir():
+            for f in sorted(s.rglob("*")):
+                if f.is_file() and "__pycache__" not in f.parts:
+                    out = skill_dir / item / f.relative_to(s)
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(f, out)
+                    copied += 1
+        else:
+            skill_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, skill_dir / item)
+            copied += 1
+    if cmd_rel:
+        dest = target / cmd_rel
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted((src / "integrations/opencode/commands").glob("*.md")):
+            shutil.copy2(f, dest / f.name)
+            copied += 1
+    print(f"installed {copied} files for {args.harness} into {target}")
+    print(f"  skill:    {skill_dir}")
+    if cmd_rel:
+        print(f"  commands: {target / cmd_rel}  (/resident-map, /resident-checkpoint, /resident-verify)")
+    return 0
+
+
+# --------------------------------------------------------------------------- verify sarif
+
+
+def to_sarif(rows: list[dict]) -> dict:
+    """Bad citation rows as SARIF 2.1.0, so a PR check can consume them."""
+    results = []
+    for r in rows:
+        start = r["start"] if r["start"] is not None else 1
+        results.append({
+            "ruleId": "resident/citation",
+            "level": "error",
+            "message": {"text": f"{r['status']}: {r['path']}:{start}"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": r["path"]},
+                    "region": {"startLine": start},
+                }
+            }],
+        })
+    return {
+        "version": "2.1.0",
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "resident",
+                "version": VERSION,
+                "rules": [{"id": "resident/citation", "shortDescription": {"text": "path:line citation does not resolve"}}],
+            }},
+            "results": results,
+        }],
+    }
 
 
 # --------------------------------------------------------------------------- cli
@@ -1052,6 +1146,7 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("file")
     v.add_argument("--root", default=".", help="repository the citations are relative to")
     v.add_argument("--json", action="store_true")
+    v.add_argument("--sarif", action="store_true", help="emit SARIF 2.1.0 for CI/PR annotations")
     v.add_argument("--quotes", action="store_true", help="also verify backticked quotes near their citation")
     v.add_argument("--strict-quotes", action="store_true", help="fail on quote mismatches too (heuristic)")
     v.set_defaults(func=cmd_verify)
@@ -1069,7 +1164,14 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--base-url", default=None)
     call.add_argument("--max-tokens", type=int, default=0)
     call.add_argument("--timeout", type=int, default=600)
+    call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    init = sub.add_parser("init", help="install the skill (and OpenCode commands) into a project")
+    init.add_argument("target", nargs="?", default=".", help="project directory (default: .)")
+    init.add_argument("--harness", choices=sorted(HARNESS_PATHS), default="opencode")
+    init.add_argument("--force", action="store_true", help="overwrite an existing install")
+    init.set_defaults(func=cmd_init)
 
     return p
 

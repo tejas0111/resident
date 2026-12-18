@@ -123,4 +123,7 @@ invariants. All roles share the same resident prefix so the prompt cache stays w
 - `zone --tokens N` -- occupancy, zone, policy, headroom.
 - `check CHECKPOINT.md` -- validate a checkpoint's occupancy and required fields.
 - `call --prompt FILE` -- send a packed prompt to an OpenAI-compatible SubQ endpoint
+  (`--dry-run` sizes it first).
+- `init [TARGET] [--harness opencode|claude|codex]` -- install the skill into a project;
+  OpenCode also gets the three commands.
   (needs `SUBQ_BASE_URL` and `SUBQ_API_KEY`).
