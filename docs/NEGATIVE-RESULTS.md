@@ -13,6 +13,7 @@ judge should not have to discover these in the footnotes.
 | 6 | **`k=400` coverage** ([`WHY-LONG-CONTEXT.md`](WHY-LONG-CONTEXT.md)) | 65% at k=400 | Reproduces only with a 4M budget; the default 200k budget caps the payload and gives ~23% | The 65% row is a statement about a 4M budget, and the doc now says so |
 | 7 | **Every scored cell is n=1** | -- | One repository, one task, one run per condition; keys were written by agents | No statistical claim is made. The paired tests are reported as descriptive |
 | 8 | **No external user** | -- | Only author-run sessions are recorded ([`../examples/session-savant-2026-12-18/`](../examples/session-savant-2026-12-18/)) | Usefulness is argued, not demonstrated by a third party |
+| 9 | **Scale ceiling** | One request above 4.14M provider tokens | Not attempted. The largest request is 3,330,001 provider tokens. The provider count of a packed prompt ran 5% above the estimate on aiohttp and 27% above on prometheus, and the 4,194,304-token window leaves only a ~45k band between 4.14M and the ceiling | We do not claim a 4M-class request. Hitting that band reliably needs the SubQ API with a real tokenizer, not a guess |
 
 ## Corrections made after review
 
