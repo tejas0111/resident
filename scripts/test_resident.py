@@ -302,6 +302,69 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(rows[0]["kind"], "block")
 
 
+class PrefixTests(unittest.TestCase):
+    def test_cache_order_puts_the_mission_last(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "app.py").write_text("x = 1\n")
+            files, _ = resident.collect_files(root)
+            prompt, _, _ = resident.build_pack(root, files, "Find it.", 4_000_000, cache_order=True)
+            self.assertLess(prompt.index("### `app.py`"), prompt.index("## Mission"))
+            self.assertLess(prompt.index("## Mission"), prompt.index("## Output contract"))
+
+    def test_receipt_prefix_is_shared_across_missions(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "app.py").write_text("x = 1\n")
+            (root / "b.py").write_text("y = 2\n")
+            receipts = []
+            for i, task in enumerate(("first mission", "second mission")):
+                out = Path(td) / f"r{i}.json"
+                args = SimpleNamespace(root=str(root), task=task, out=None, window=4_000_000,
+                                       max_file_tokens=0, max_total_tokens=0, include_secrets=False,
+                                       focus="", cache_order=True, receipt=str(out), exclude=[], force=False)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(resident.cmd_pack(args), 0)
+                receipts.append(json.loads(out.read_text()))
+            self.assertEqual(receipts[0]["prefix_sha256"], receipts[1]["prefix_sha256"])
+            self.assertNotEqual(receipts[0]["mission_sha256"], receipts[1]["mission_sha256"])
+            self.assertEqual(receipts[0]["prefix_tokens"], receipts[1]["prefix_tokens"])
+
+    def test_prefix_compare(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n")
+            (root / "b.py").write_text("y = 2\n")
+            made = []
+            for i in range(2):
+                out = Path(td) / f"{i}.json"
+                args = SimpleNamespace(root=str(root), task="same task", out=None, window=4_000_000,
+                                       max_file_tokens=0, max_total_tokens=0, include_secrets=False,
+                                       focus="", cache_order=True, receipt=str(out), exclude=[], force=False)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    resident.cmd_pack(args)
+                made.append(str(out))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_prefix(SimpleNamespace(receipt=made[0], compare=made[1])), 0)
+            (root / "b.py").write_text("y = 3\n")
+            args = SimpleNamespace(root=str(root), task="same task", out=None, window=4_000_000,
+                                   max_file_tokens=0, max_total_tokens=0, include_secrets=False,
+                                   focus="", cache_order=True, receipt=made[1], exclude=[], force=False)
+            with contextlib.redirect_stdout(io.StringIO()):
+                resident.cmd_pack(args)
+                self.assertEqual(resident.cmd_prefix(SimpleNamespace(receipt=made[0], compare=made[1])), 1)
+
+
 class InitTests(unittest.TestCase):
     def test_installs_skill_and_commands(self):
         from types import SimpleNamespace

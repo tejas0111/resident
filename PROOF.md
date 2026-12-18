@@ -60,7 +60,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 4 | Sealed-key recall 15/16 strict | `key.md`, score files | `make judge` re-scores the four arms | supported |
 | 5 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
 | 6 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
-| 7 | 50 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
+| 7 | 53 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
 | 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | 9/10 in all three arms | not discriminating |
 | 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
 

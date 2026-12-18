@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import os
 import re
@@ -443,6 +444,7 @@ def build_pack(
     max_total_tokens: int = 0,
     include_secrets: bool = False,
     focus: str = "",
+    cache_order: bool = False,
 ) -> tuple[str, list[FileInfo], list[FileInfo]]:
     order = suggest_load_order(files)
     included: list[FileInfo] = []
@@ -465,15 +467,18 @@ def build_pack(
 
     total = sum(f.tokens for f in included)
 
+    mission = [
+        "## Mission",
+        "",
+        task.strip() or "(no task given -- explore the working set and report what matters)",
+        "",
+    ]
     out: list[str] = [
         "# Resident request",
         "",
         "You are working on a whole artifact, not fragments of it. Everything below is the working set.",
         "",
-        "## Mission",
-        "",
-        task.strip() or "(no task given -- explore the working set and report what matters)",
-        "",
+    ] + ([] if cache_order else mission) + [
         "## Operating rules",
         "",
         "- The working set is already here. Do not ask for files that are present.",
@@ -536,6 +541,8 @@ def build_pack(
             "",
         ]
 
+    if cache_order:
+        out += mission
     out += OUTPUT_CONTRACT
     return "\n".join(out), included, secret_files
 
@@ -794,6 +801,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
         args.max_total_tokens,
         args.include_secrets,
         args.focus,
+        args.cache_order,
     )
     request_tokens = estimate_tokens(prompt)
     zone = zone_for(request_tokens, args.window)
@@ -820,6 +828,28 @@ def cmd_pack(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+
+    if args.receipt:
+        file_rows = []
+        for f in included:
+            data = (root / f.path).read_bytes()
+            file_rows.append({"path": f.path, "tokens": f.tokens, "sha256": hashlib.sha256(data).hexdigest()})
+        prefix_src = "\n".join(f"{r['path']}\0{r['sha256']}" for r in file_rows)
+        receipt = {
+            "schema": "resident-prefix-v1",
+            "prefix_sha256": hashlib.sha256(prefix_src.encode()).hexdigest(),
+            "prefix_tokens": sum(r["tokens"] for r in file_rows),
+            "mission_sha256": hashlib.sha256(args.task.encode()).hexdigest(),
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+            "prompt_tokens": request_tokens,
+            "cache_order": args.cache_order,
+            "window": args.window,
+            "zone": zone.name,
+            "files": file_rows,
+        }
+        rp = Path(args.receipt)
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -1011,6 +1041,25 @@ def cmd_call(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_prefix(args: argparse.Namespace) -> int:
+    a = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
+    print(f"prefix:  {a['prefix_sha256'][:16]}  {len(a['files'])} files  ~{fmt_tokens(a['prefix_tokens'])} tokens")
+    print(f"mission: {a['mission_sha256'][:16]}  prompt: {a['prompt_sha256'][:16]}  cache-order: {a.get('cache_order')}")
+    if not args.compare:
+        return 0
+    b = json.loads(Path(args.compare).read_text(encoding="utf-8"))
+    if a["prefix_sha256"] == b["prefix_sha256"]:
+        print("PREFIX MATCH: the two requests share a byte-identical working set")
+        return 0
+    by_path = {r["path"]: r["sha256"] for r in b["files"]}
+    for r in a["files"]:
+        if by_path.get(r["path"]) != r["sha256"]:
+            print(f"PREFIX DIFFERS: first change at {r['path']}")
+            return 1
+    print("PREFIX DIFFERS: file sets differ")
+    return 1
+
+
 # --------------------------------------------------------------------------- init
 
 HARNESS_PATHS = {
@@ -1116,6 +1165,8 @@ def build_parser() -> argparse.ArgumentParser:
     pk.add_argument("--focus", default="", help="a path or topic to cross-check against the whole working set")
     pk.add_argument("--exclude", action="append", default=[], metavar="GLOB")
     pk.add_argument("--force", action="store_true", help="write even if over the window")
+    pk.add_argument("--cache-order", action="store_true", help="stable working set first, mission last, for prefix reuse")
+    pk.add_argument("--receipt", help="write a prefix receipt (per-file hashes, prefix hash, mission hash) here")
     pk.set_defaults(func=cmd_pack)
 
     mp = sub.add_parser("map", help="write a REPO_MAP.md skeleton from the manifest")
@@ -1166,6 +1217,11 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    pre = sub.add_parser("prefix", help="summarize a pack receipt, or compare two prefixes")
+    pre.add_argument("--receipt", required=True)
+    pre.add_argument("--compare", help="another receipt: prove the working set is byte-identical")
+    pre.set_defaults(func=cmd_prefix)
 
     init = sub.add_parser("init", help="install the skill (and OpenCode commands) into a project")
     init.add_argument("target", nargs="?", default=".", help="project directory (default: .)")
