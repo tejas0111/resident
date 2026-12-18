@@ -51,6 +51,24 @@
       "key": "bench/keys/fhevm-decrypt.md",
       "pack_args": ["--line-numbers"],
       "arms": ["whole"]
+    },
+    {
+      "id": "fhevm-acl-oracle",
+      "family": "access control, oracle retrieval",
+      "repo": ".checkouts/fhevm",
+      "task": "bench/tasks/fhevm-acl.md",
+      "key": "bench/keys/fhevm-acl.md",
+      "pack_args": ["--include-from", "bench/oracle/fhevm-acl.txt", "--max-total-tokens", "200000"],
+      "arms": ["whole"]
+    },
+    {
+      "id": "prometheus-tsdb-oracle",
+      "family": "durability, oracle retrieval",
+      "repo": ".checkouts/prometheus",
+      "task": "bench/tasks/prometheus-tsdb.md",
+      "key": "bench/keys/prometheus-tsdb.md",
+      "pack_args": ["--include-from", "bench/oracle/prometheus-tsdb.txt", "--max-total-tokens", "1000000"],
+      "arms": ["whole"]
     }
   ]
 }

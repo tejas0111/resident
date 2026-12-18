@@ -1,0 +1,10 @@
+- FACT: After the FHEVMExecutor verifies an input ciphertext, verify() grants the caller transient access to the result handle: `IACL($.ACLAddress).allowTransient(result, msg.sender);` | lib/Impl.sol
+- FACT: The IACL interface documents that the Coprocessor contract can always grant transient access, unlike persistent access: `The Coprocessor contract can always allowTransient(), contrarily to allow().` | lib/Impl.sol
+- FACT: Impl.allow forwards a persistent grant to the ACL contract, and the interface says the caller must already be allowed or the call reverts: `IACL($.ACLAddress).allow(handle, account);` | lib/Impl.sol
+- FACT: FHE.allowThis persists access for the current contract: `Impl.allow(ebool.unwrap(value), address(this));` | lib/FHE.sol
+- FACT: FHE.isSenderAllowed checks the ACL for msg.sender: `return Impl.isAllowed(ebool.unwrap(value), msg.sender);` | lib/FHE.sol
+- FACT: FHE.cleanTransientStorage clears the ACL transient allowances as its first step: `Impl.cleanTransientStorageACL();` | lib/FHE.sol
+- FACT: FHE.requestDecryption marks all requested handles decryptable in the ACL before invoking the decryption oracle: `IACL($$.ACLAddress).allowForDecryption(ctsHandles);` | lib/FHE.sol
+- FACT: The ACL documentation says transient allowances are stored in transient storage to reduce gas costs: `Stored in transient storage, reducing gas costs.` | docs/smart_contracts/acl/README.md
+- FACT: The ACL examples say a value that needs reencryption must be explicitly authorized for both the user and the contract: `a value that needs to be reencrypted must be explicitly authorized for both the user and the contract` | docs/smart_contracts/acl/acl_examples.md
+- FACT: The test helper getClearText deliberately bypasses ACL checks and is marked as being only for testing or internal use: `// Decrypt any handle, bypassing ACL` | test/coprocessorUtils.ts

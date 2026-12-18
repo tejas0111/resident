@@ -30,6 +30,16 @@
       "path": "bench/keys/fhevm-decrypt.md",
       "sha256": "7daa5b7132f380df36e3e7e3f059ec1059c7e58cb53c32f173a02615fc3e3a3f",
       "sealed_utc": "2026-12-18T17:52:27Z"
+    },
+    "fhevm-acl-oracle": {
+      "path": "bench/keys/fhevm-acl.md",
+      "sha256": "9d60d6373344dfd9fa26d89e34e2081788e568bd9552beb7fa1a02352d8f07ef",
+      "sealed_utc": "2026-12-18T19:12:14Z"
+    },
+    "prometheus-tsdb-oracle": {
+      "path": "bench/keys/prometheus-tsdb.md",
+      "sha256": "a92d28864d34ba93cd1cbc16f01cb9601288bc1498d4705e7dd0ac5e465aa492",
+      "sealed_utc": "2026-12-18T19:12:14Z"
     }
   }
 }
