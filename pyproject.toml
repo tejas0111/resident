@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resident-context"
+version = "0.2.0"
+description = "Whole-repo agent workflow for long-context coding agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+resident = "resident:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+py-modules = ["resident", "score_run", "seam_test", "dose", "split_report", "null_witness", "run_eval", "resident_mcp", "fetch_checkouts"]

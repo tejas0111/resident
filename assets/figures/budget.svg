@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="What a budget can see: strict sealed-key recall against input tokens for aiohttp-timeout, prometheus-scrape and two oracle arms">
+<defs>
+<pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity="0.028"/></pattern>
+<radialGradient id="glow" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#39c0d6" stop-opacity="0.08"/><stop offset="1" stop-color="#39c0d6" stop-opacity="0"/></radialGradient>
+<linearGradient id="mintfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0b8" stop-opacity="0.14"/><stop offset="1" stop-color="#7ee0b8" stop-opacity="0.01"/></linearGradient>
+</defs>
+<rect width="1000" height="640" fill="#08111f"/>
+<rect width="1000" height="640" fill="url(#dots)"/>
+<rect width="1000" height="640" fill="url(#glow)"/>
+
+<text x="48" y="56" font-size="26" font-weight="750" fill="#eef6fb" letter-spacing="-0.4">What a budget can see</text>
+<text x="48" y="84" font-size="12.5" fill="#8aa0b5">Strict sealed-key recall against provider-reported input tokens. Same repos, same keys: the budget decides.</text>
+
+<rect x="64" y="108" width="900" height="408" rx="12" fill="#0b1828" stroke="#ffffff" stroke-opacity="0.07"/>
+
+<g stroke="#ffffff" stroke-opacity="0.06">
+<line x1="96" y1="140" x2="936" y2="140"/>
+<line x1="96" y1="227" x2="936" y2="227"/>
+<line x1="96" y1="314" x2="936" y2="314"/>
+<line x1="96" y1="401" x2="936" y2="401"/>
+</g>
+<line x1="96" y1="488" x2="936" y2="488" stroke="#ffffff" stroke-opacity="0.16"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#8aa0b5" text-anchor="end">
+<text x="86" y="143.5">100%</text>
+<text x="86" y="230.5">75%</text>
+<text x="86" y="317.5">50%</text>
+<text x="86" y="404.5">25%</text>
+<text x="86" y="491.5">0%</text>
+</g>
+<text x="96" y="126" font-size="9.5" fill="#8aa0b5">strict sealed-key recall</text>
+
+<g stroke="#ffffff" stroke-opacity="0.045">
+<line x1="227.4" y1="140" x2="227.4" y2="488"/>
+<line x1="358.8" y1="140" x2="358.8" y2="488"/>
+<line x1="490.2" y1="140" x2="490.2" y2="488"/>
+<line x1="596.3" y1="140" x2="596.3" y2="488"/>
+<line x1="663.9" y1="140" x2="663.9" y2="488"/>
+<line x1="795.3" y1="140" x2="795.3" y2="488"/>
+<line x1="926.7" y1="140" x2="926.7" y2="488"/>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#8aa0b5" text-anchor="middle">
+<text x="227.4" y="506">100k</text>
+<text x="358.8" y="506">200k</text>
+<text x="490.2" y="506">400k</text>
+<text x="596.3" y="506">700k</text>
+<text x="663.9" y="506">1M</text>
+<text x="795.3" y="506">2M</text>
+<text x="926.7" y="506">4M</text>
+</g>
+
+<path d="M227.4 488 L358.8 423 L490.2 205 L596.3 162 L663.9 162 L723.6 162 L723.6 488 Z" fill="url(#mintfade)"/>
+<path d="M227.4 488 L358.8 423 L490.2 205 L596.3 162 L663.9 162 L723.6 162" fill="none" stroke="#7ee0b8" stroke-opacity="0.12" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M227.4 488 L358.8 423 L490.2 205 L596.3 162 L663.9 162 L723.6 162" fill="none" stroke="#7ee0b8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M358.8 488 L663.9 488 L892 198" fill="none" stroke="#39c0d6" stroke-opacity="0.12" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M358.8 488 L663.9 488 L892 198" fill="none" stroke="#39c0d6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+
+<g fill="#7ee0b8" stroke="#08111f" stroke-width="1.6">
+<circle cx="227.4" cy="488" r="4.4"/>
+<circle cx="358.8" cy="423" r="4.4"/>
+<circle cx="490.2" cy="205" r="4.4"/>
+<circle cx="596.3" cy="162" r="4.4"/>
+<circle cx="663.9" cy="162" r="4.4"/>
+<circle cx="723.6" cy="162" r="4.4"/>
+</g>
+<g fill="#39c0d6" stroke="#08111f" stroke-width="1.6">
+<circle cx="358.8" cy="488" r="4.4"/>
+<circle cx="663.9" cy="488" r="4.4"/>
+<circle cx="892" cy="198" r="4.4"/>
+</g>
+
+<path d="M201 132 L209 140 L201 148 L193 140 Z" fill="#e8735a" stroke="#08111f" stroke-width="1.4"/>
+<circle cx="201" cy="140" r="9" fill="none" stroke="#e8735a" stroke-opacity="0.3"/>
+<path d="M288.5 201.6 L296.5 209.6 L288.5 217.6 L280.5 209.6 Z" fill="#e8735a" stroke="#08111f" stroke-width="1.4"/>
+<circle cx="288.5" cy="209.6" r="9" fill="none" stroke="#e8735a" stroke-opacity="0.3"/>
+
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" fill="#9fdcc4">
+<text x="219" y="474" text-anchor="end">0/16 · 100k</text>
+<text x="370" y="438">3/16 · 200k</text>
+<text x="500" y="224">13/16 · 400k</text>
+<text x="596" y="150" text-anchor="middle">15/16 · 700k</text>
+<text x="656" y="184" text-anchor="end">15/16 · 1M</text>
+<text x="732" y="184">15/16 · 1.37M</text>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" fill="#8fd4e2">
+<text x="370" y="478">0/12 · 200k</text>
+<text x="676" y="478">0/12 · 1M</text>
+<text x="892" y="172" text-anchor="end">10/12 · 3.33M</text>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.8" fill="#e8735a">
+<text x="212" y="136">fhevm · 10/10 · 87k</text>
+<text x="300" y="214">TSDB · 8/10 · 138k</text>
+</g>
+
+<path d="M227.4 522 v8 H596.3 v-8" fill="none" stroke="#7ee0b8" stroke-opacity="0.5" stroke-width="1.2"/>
+<text x="411.8" y="542" text-anchor="middle" font-size="10" fill="#7ee0b8">aiohttp-timeout: 0/16 → 15/16 over a 7× budget</text>
+<text x="516" y="568" text-anchor="middle" font-size="10.5" fill="#8aa0b5">provider-reported input tokens (log scale)</text>
+
+<line x1="96" y1="594" x2="120" y2="594" stroke="#7ee0b8" stroke-width="2.4"/>
+<circle cx="108" cy="594" r="3.6" fill="#7ee0b8"/>
+<text x="128" y="598" font-size="10.5" fill="#8aa0b5">aiohttp-timeout · strict n/16</text>
+<line x1="330" y1="594" x2="354" y2="594" stroke="#39c0d6" stroke-width="2.4"/>
+<circle cx="342" cy="594" r="3.6" fill="#39c0d6"/>
+<text x="362" y="598" font-size="10.5" fill="#8aa0b5">prometheus-scrape · strict n/12</text>
+<path d="M610 588 L616 594 L610 600 L604 594 Z" fill="#e8735a"/>
+<text x="624" y="598" font-size="10.5" fill="#8aa0b5">oracle · pack only the key&apos;s files</text>
+</svg>

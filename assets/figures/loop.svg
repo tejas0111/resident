@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The Resident loop: manifest, ingest, map with invariants, act, verify, checkpoint and resume, with verifier forks from the map and a budget zone gauge">
+<defs>
+<pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity="0.028"/></pattern>
+<radialGradient id="glow" cx="0.18" cy="0.2" r="0.7"><stop offset="0" stop-color="#7ee0b8" stop-opacity="0.075"/><stop offset="1" stop-color="#7ee0b8" stop-opacity="0"/></radialGradient>
+<marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8aa0b5"/></marker>
+<marker id="arwm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7ee0b8"/></marker>
+<clipPath id="gclip"><rect x="48" y="446" width="904" height="20" rx="10"/></clipPath>
+</defs>
+<rect width="1000" height="560" fill="#08111f"/>
+<rect width="1000" height="560" fill="url(#dots)"/>
+<rect width="1000" height="560" fill="url(#glow)"/>
+
+<text x="48" y="56" font-size="26" font-weight="750" fill="#eef6fb" letter-spacing="-0.4">The Resident loop</text>
+<text x="48" y="84" font-size="12.5" fill="#8aa0b5">Size it, load it, map it, act in small batches, verify against the whole, checkpoint the contract.</text>
+
+<path d="M893 172 V140 Q893 130 883 130 H589 Q579 130 579 140 V169" fill="none" stroke="#7ee0b8" stroke-opacity="0.7" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arwm)"/>
+<text x="736" y="120" text-anchor="middle" font-size="10" fill="#7ee0b8">resume · no transcript</text>
+
+<g>
+<rect x="44" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<text x="58" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">01</text>
+<text x="58" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">manifest</text>
+<text x="58" y="234" font-size="9.2" fill="#8aa0b5">size vs window</text>
+</g>
+<g>
+<rect x="201" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<text x="215" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">02</text>
+<text x="215" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">ingest</text>
+<text x="215" y="234" font-size="9.2" fill="#8aa0b5">dependency order</text>
+</g>
+<g>
+<rect x="358" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#7ee0b8" stroke-opacity="0.35"/>
+<text x="372" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">03</text>
+<text x="372" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">map</text>
+<text x="372" y="234" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.2" fill="#7ee0b8">INV-n · path:line</text>
+</g>
+<g>
+<rect x="515" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<text x="529" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">04</text>
+<text x="529" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">act</text>
+<text x="529" y="234" font-size="9.2" fill="#8aa0b5">small batches</text>
+</g>
+<g>
+<rect x="672" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<text x="686" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">05</text>
+<text x="686" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">verify</text>
+<text x="686" y="234" font-size="9.2" fill="#8aa0b5">whole, not diff</text>
+</g>
+<g>
+<rect x="829" y="172" width="128" height="80" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<text x="843" y="193" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" letter-spacing="1.2" fill="#39c0d6">06</text>
+<text x="843" y="217" font-size="14.5" font-weight="750" fill="#eef6fb">checkpoint</text>
+<text x="843" y="234" font-size="9.2" fill="#8aa0b5">resume contract</text>
+</g>
+
+<g stroke="#8aa0b5" stroke-opacity="0.55" stroke-width="1.3" marker-end="url(#arw)">
+<line x1="172" y1="212" x2="197" y2="212"/>
+<line x1="329" y1="212" x2="354" y2="212"/>
+<line x1="486" y1="212" x2="511" y2="212"/>
+<line x1="643" y1="212" x2="668" y2="212"/>
+<line x1="800" y1="212" x2="825" y2="212"/>
+</g>
+
+<path d="M422 252 C422 292 438 334 468 342" fill="none" stroke="#7ee0b8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arwm)"/>
+<g>
+<rect x="468" y="318" width="292" height="64" rx="10" fill="#0c1a2a" stroke="#7ee0b8" stroke-opacity="0.25"/>
+<text x="484" y="342" font-size="12" font-weight="750" fill="#7ee0b8">verifier forks</text>
+<text x="484" y="359" font-size="9.2" fill="#8aa0b5">shared prefix · INV-n · tests · citations</text>
+</g>
+<g fill="none" stroke="#7ee0b8" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#arwm)">
+<path d="M760 340 C740 300 700 290 700 254"/>
+<path d="M760 350 C750 300 736 290 736 254"/>
+<path d="M760 360 C760 300 772 290 772 254"/>
+</g>
+
+<text x="48" y="432" font-size="12" font-weight="750" fill="#eef6fb">Budget zone</text>
+<text x="952" y="432" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#8aa0b5">occupancy of the 4M window</text>
+<g clip-path="url(#gclip)">
+<rect x="48" y="446" width="361.6" height="20" fill="#7ee0b8" fill-opacity="0.85"/>
+<rect x="409.6" y="446" width="226" height="20" fill="#e6b45c" fill-opacity="0.85"/>
+<rect x="635.6" y="446" width="180.8" height="20" fill="#e8735a" fill-opacity="0.85"/>
+<rect x="816.4" y="446" width="135.6" height="20" fill="#e8735a" fill-opacity="0.18"/>
+</g>
+<rect x="48" y="446" width="904" height="20" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+
+<text x="228.8" y="486" text-anchor="middle" font-size="10" font-weight="650" fill="#7ee0b8">Green · &lt; 40%</text>
+<text x="228.8" y="500" text-anchor="middle" font-size="9" fill="#8aa0b5">load freely</text>
+<text x="522.6" y="486" text-anchor="middle" font-size="10" font-weight="650" fill="#e6b45c">Amber · 40–65%</text>
+<text x="522.6" y="500" text-anchor="middle" font-size="9" fill="#8aa0b5">batch reads</text>
+<text x="726" y="486" text-anchor="middle" font-size="10" font-weight="650" fill="#e8735a">Red · 65–85%</text>
+<text x="726" y="500" text-anchor="middle" font-size="9" fill="#8aa0b5">checkpoint now</text>
+<text x="884.2" y="486" text-anchor="middle" font-size="10" font-weight="650" fill="#e8735a" fill-opacity="0.8">Black · &gt; 85%</text>
+<text x="884.2" y="500" text-anchor="middle" font-size="9" fill="#8aa0b5">no new source</text>
+<text x="48" y="530" font-size="11" fill="#8aa0b5">On a 4M-token window, 40% is still 1.6M tokens: most repositories never leave Green.</text>
+</svg>

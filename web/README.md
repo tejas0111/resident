@@ -28,16 +28,20 @@ The tests cover the JSON API and the path guard (the demo-repo allowlist).
 
 ## Deploy to Railway
 
-The repository is one Railway service: `Procfile` starts the server with the
-`PORT` Railway provides, and `railway.json` sets the Nixpacks builder, the
-`/healthz` health check and restart-on-failure.
+The Railway project `resident-console`, the service `console` and the public domain
+`console-production-7553d36f.up.railway.app` already exist (created through Railway's
+GraphQL API with a workspace token). The domain answers 404 until the first deploy.
 
-```bash
-railway login        # or export RAILWAY_TOKEN=... for a non-interactive session
-railway init         # create the project/service for this repo
-railway up           # build and deploy from the repo root
-railway domain       # give the service a public URL
-```
+What is still needed: Railway's GitHub app must be installed and granted access to
+`tejas0111/resident`. Until it is, Railway refuses to create the deployment trigger
+("no one in the project has access to it").
 
-Railway credentials come from your environment or the login above; none are
-committed to the repo.
+Once the repo is authorized:
+
+- every push to `main` builds and deploys the service automatically;
+- or deploy from a logged-in CLI with `railway up`;
+- then check `GET https://console-production-7553d36f.up.railway.app/healthz`.
+
+The repository is one Railway service: `Procfile` starts the server with the `PORT`
+Railway provides, and `railway.json` sets the Nixpacks builder, the `/healthz` health
+check and restart-on-failure. No credentials are committed to the repo.

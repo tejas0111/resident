@@ -28,7 +28,7 @@ import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 WINDOW_DEFAULT = 4_000_000
 CHARS_PER_TOKEN = 4.0
 MAX_FILE_BYTES = 8 * 1024 * 1024
@@ -1524,6 +1524,13 @@ HARNESS_PATHS = {
 def cmd_init(args: argparse.Namespace) -> int:
     src = Path(__file__).resolve().parent.parent
     target = Path(args.target).resolve()
+    if not (src / "SKILL.md").is_file() or not (src / "references").is_dir():
+        print(
+            "error: init needs the Resident repository next to the CLI (SKILL.md and references/ "
+            "were not found). Run it from a clone, or install the skill from the repo.",
+            file=sys.stderr,
+        )
+        return 2
     skill_rel, cmd_rel = HARNESS_PATHS[args.harness]
     skill_dir = target / skill_rel
     if skill_dir.exists() and not args.force:

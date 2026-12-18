@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="720" viewBox="0 0 1000 720" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Anatomy of a benchmark receipt: a central record card fans out to labelled chips for session, usage, prompt hash, sealed key, score, citations and answer">
+<defs>
+<pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#ffffff" fill-opacity="0.028"/></pattern>
+<radialGradient id="glow" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#39c0d6" stop-opacity="0.10"/><stop offset="1" stop-color="#39c0d6" stop-opacity="0"/></radialGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ee0b8"/><stop offset="0.55" stop-color="#39c0d6"/><stop offset="1" stop-color="#7ee0b8"/></linearGradient>
+<linearGradient id="barcode" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ee0b8"/><stop offset="0.5" stop-color="#39c0d6"/><stop offset="1" stop-color="#cfe3ef"/></linearGradient>
+</defs>
+<rect width="1000" height="720" fill="#08111f"/>
+<rect width="1000" height="720" fill="url(#dots)"/>
+<rect width="1000" height="720" fill="url(#glow)"/>
+
+<text x="48" y="56" font-size="26" font-weight="750" fill="#eef6fb" letter-spacing="-0.4">Anatomy of a benchmark receipt</text>
+<text x="48" y="84" font-size="12.5" fill="#8aa0b5">Every row in <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#cfe3ef">bench/runs/</tspan> is a receipt a skeptic can replay: a session, a hash, a score, an answer.</text>
+
+<g fill="none" stroke-width="1.1" stroke-opacity="0.35">
+<path d="M300 179 C318 179 322 190 340 190" stroke="#39c0d6"/>
+<path d="M300 287 C318 287 322 285 340 285" stroke="#8aa0b5"/>
+<path d="M300 395 C318 395 322 380 340 380" stroke="#39c0d6"/>
+<path d="M300 503 C318 503 322 475 340 475" stroke="#e8735a"/>
+<path d="M660 225 C678 225 682 215 700 215" stroke="#7ee0b8"/>
+<path d="M660 335 C678 335 682 339 700 339" stroke="#7ee0b8"/>
+<path d="M660 445 C678 445 682 463 700 463" stroke="#8aa0b5"/>
+</g>
+<g fill="#39c0d6"><circle cx="340" cy="190" r="2.6"/><circle cx="340" cy="380" r="2.6"/></g>
+<circle cx="340" cy="285" r="2.6" fill="#8aa0b5"/>
+<circle cx="340" cy="475" r="2.6" fill="#e8735a"/>
+<circle cx="660" cy="225" r="2.6" fill="#7ee0b8"/>
+<circle cx="660" cy="335" r="2.6" fill="#7ee0b8"/>
+<circle cx="660" cy="445" r="2.6" fill="#8aa0b5"/>
+
+<rect x="340" y="120" width="320" height="480" rx="12" fill="#0b1929" stroke="#ffffff" stroke-opacity="0.09"/>
+<rect x="340" y="120" width="320" height="3" rx="1.5" fill="url(#accent)" opacity="0.9"/>
+
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<text x="360" y="152" font-size="9" letter-spacing="1.8" fill="#39c0d6">RECEIPT · v1</text>
+</g>
+<rect x="548" y="140" width="92" height="18" rx="9" fill="none" stroke="#e8735a" stroke-opacity="0.45"/>
+<text x="594" y="152.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" letter-spacing="0.8" text-anchor="middle" fill="#e8735a">SEALED FIRST</text>
+<text x="360" y="184" font-size="20" font-weight="750" fill="#eef6fb" letter-spacing="-0.2">aiohttp-timeout</text>
+<text x="360" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8aa0b5">arm 400k · recorded · <tspan fill="#7ee0b8">succeeded</tspan></text>
+<line x1="360" y1="220" x2="640" y2="220" stroke="#ffffff" stroke-opacity="0.07"/>
+
+<g font-size="9.3" fill="#8aa0b5">
+<text x="360" y="244">session</text>
+<text x="360" y="268">prompt sha256</text>
+<text x="360" y="292">key sha256</text>
+<text x="360" y="316">input tokens</text>
+<text x="360" y="340">output · reasoning</text>
+<text x="360" y="364">cache</text>
+<text x="360" y="388">ceiling</text>
+<text x="360" y="412">strict · lexical</text>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.3" fill="#dbe7f0" text-anchor="end">
+<text x="640" y="244">ses_d782a7e1…xDwwE2</text>
+<text x="640" y="268">c607cc32…4439837</text>
+<text x="640" y="292" fill="#e8735a">167e7be6…62ff7dd</text>
+<text x="640" y="316">427,386</text>
+<text x="640" y="340">2,041 · 1,802</text>
+<text x="640" y="364">0 read · 0 write</text>
+<text x="640" y="388">16/16 files</text>
+<text x="640" y="412" fill="#7ee0b8">13/16 · 13/16</text>
+</g>
+<line x1="360" y1="428" x2="640" y2="428" stroke="#ffffff" stroke-opacity="0.07"/>
+
+<path d="M360 442 h2 v22 h-2 z M365 442 h4 v22 h-4 z M372 442 h1.5 v22 h-1.5 z M376 442 h3 v22 h-3 z M382 442 h1 v22 h-1 z M386 442 h5 v22 h-5 z M394 442 h2 v22 h-2 z M399 442 h1.5 v22 h-1.5 z M404 442 h4 v22 h-4 z M411 442 h2 v22 h-2 z M416 442 h3 v22 h-3 z M422 442 h1 v22 h-1 z M426 442 h2.5 v22 h-2.5 z M432 442 h4 v22 h-4 z M439 442 h1.5 v22 h-1.5 z M443 442 h2 v22 h-2 z M448 442 h5 v22 h-5 z M456 442 h1 v22 h-1 z M460 442 h3 v22 h-3 z M466 442 h2 v22 h-2 z M471 442 h4 v22 h-4 z M478 442 h1.5 v22 h-1.5 z M482 442 h2 v22 h-2 z M487 442 h3 v22 h-3 z M493 442 h1 v22 h-1 z M497 442 h5 v22 h-5 z M505 442 h2 v22 h-2 z M510 442 h1.5 v22 h-1.5 z M515 442 h4 v22 h-4 z M522 442 h2 v22 h-2 z M527 442 h3 v22 h-3 z M533 442 h1 v22 h-1 z M537 442 h2.5 v22 h-2.5 z M543 442 h4 v22 h-4 z M550 442 h1.5 v22 h-1.5 z M554 442 h2 v22 h-2 z M559 442 h5 v22 h-5 z M567 442 h1 v22 h-1 z M571 442 h3 v22 h-3 z M577 442 h2 v22 h-2 z M582 442 h4 v22 h-4 z M589 442 h1.5 v22 h-1.5 z M593 442 h2 v22 h-2 z M598 442 h3 v22 h-3 z M604 442 h1 v22 h-1 z M608 442 h5 v22 h-5 z M616 442 h2 v22 h-2 z M621 442 h1.5 v22 h-1.5 z M625 442 h4 v22 h-4 z M632 442 h2 v22 h-2 z M637 442 h3 v22 h-3 z" fill="url(#barcode)" opacity="0.42"/>
+<text x="360" y="484" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" fill="#8aa0b5">sha256 chain · bench/LEDGER.jsonl</text>
+<text x="640" y="484" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.6" text-anchor="end" fill="#7ee0b8">verified</text>
+
+<circle cx="500" cy="538" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="6"/>
+<circle cx="500" cy="538" r="26" fill="none" stroke="#7ee0b8" stroke-width="6" stroke-linecap="round" stroke-dasharray="132.7 30.7" transform="rotate(-90 500 538)"/>
+<text x="500" y="542" font-size="12.5" font-weight="750" text-anchor="middle" fill="#eef6fb">13/16</text>
+<text x="500" y="580" font-size="8.6" text-anchor="middle" fill="#8aa0b5">strict</text>
+
+<g>
+<rect x="36" y="140" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="36" y="152" width="3" height="54" rx="1.5" fill="#39c0d6"/>
+<text x="52" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#39c0d6">SESSION</text>
+<text x="52" y="183" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">ses_d782a7e1…xDwwE2</text>
+<text x="52" y="200" font-size="9.3" fill="#8aa0b5">OpenCode session id</text>
+</g>
+<g>
+<rect x="36" y="248" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="36" y="260" width="3" height="54" rx="1.5" fill="#8aa0b5"/>
+<text x="52" y="272" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#8aa0b5">PROVIDER USAGE</text>
+<text x="52" y="291" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">427,386 in · 2,041 out</text>
+<text x="52" y="308" font-size="9.3" fill="#8aa0b5">input / output / reasoning / cache</text>
+</g>
+<g>
+<rect x="36" y="356" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="36" y="368" width="3" height="54" rx="1.5" fill="#39c0d6"/>
+<text x="52" y="380" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#39c0d6">PACKED PROMPT</text>
+<text x="52" y="399" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">sha256 c607cc32…</text>
+<text x="52" y="416" font-size="9.3" fill="#8aa0b5">the pack command reproduces it</text>
+</g>
+<g>
+<rect x="36" y="464" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="36" y="476" width="3" height="54" rx="1.5" fill="#e8735a"/>
+<text x="52" y="488" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#e8735a">SEALED KEY</text>
+<text x="52" y="507" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">sha256 167e7be6…</text>
+<text x="52" y="524" font-size="9.3" fill="#8aa0b5">committed before the run · SEAL.json</text>
+</g>
+
+<g>
+<rect x="700" y="176" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="700" y="188" width="3" height="54" rx="1.5" fill="#7ee0b8"/>
+<text x="716" y="200" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#7ee0b8">SCORE</text>
+<text x="716" y="219" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">strict 13/16 · lexical 13/16</text>
+<text x="716" y="236" font-size="9.3" fill="#8aa0b5">quote-grounded vs path + terms</text>
+</g>
+<g>
+<rect x="700" y="300" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="700" y="312" width="3" height="54" rx="1.5" fill="#7ee0b8"/>
+<text x="716" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#7ee0b8">CITATION CHECK</text>
+<text x="716" y="343" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">38/38 path:line valid</text>
+<text x="716" y="360" font-size="9.3" fill="#8aa0b5">every citation vs the pinned checkout</text>
+</g>
+<g>
+<rect x="700" y="424" width="264" height="78" rx="10" fill="#0c1a2a" stroke="#ffffff" stroke-opacity="0.08"/>
+<rect x="700" y="436" width="3" height="54" rx="1.5" fill="#8aa0b5"/>
+<text x="716" y="448" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.8" letter-spacing="1.3" fill="#8aa0b5">THE ANSWER</text>
+<text x="716" y="467" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#e8f2f8">aiohttp-timeout.400k.answer.md</text>
+<text x="716" y="484" font-size="9.3" fill="#8aa0b5">kept verbatim · re-scorable</text>
+</g>
+
+<text x="500" y="632" text-anchor="middle" font-size="10.5" fill="#8aa0b5">one record = one session + one pack + one key + one score + one answer</text>
+<line x1="36" y1="660" x2="964" y2="660" stroke="#ffffff" stroke-opacity="0.07"/>
+<text x="36" y="690" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8aa0b5">bench/runs/<tspan fill="#7ee0b8">&lt;scenario&gt;</tspan>.<tspan fill="#39c0d6">&lt;arm&gt;</tspan>.json</text>
+<text x="964" y="690" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#8aa0b5" fill-opacity="0.7">one JSON record + one answer per run</text>
+</svg>

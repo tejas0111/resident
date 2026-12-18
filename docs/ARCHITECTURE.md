@@ -40,7 +40,7 @@ flowchart TB
 | API adapter | `resident.py: cmd_call` | POST a packed prompt to an OpenAI-compatible endpoint | urllib |
 | Benchmark runner | `bench.py` | Scenario matrix over OpenCode sessions; records usage, session id, scores and the structural ceiling | Packer, Scorer |
 | Chart renderer | `bench_charts.py` | SVG charts, `SUMMARY.md` and the dashboard, all from the records | -- |
-| Tests | `scripts/test_resident.py` | 78 stdlib unittest cases | -- |
+| Tests | `scripts/test_resident.py` | 79 stdlib unittest cases | -- |
 
 ## Design decisions
 

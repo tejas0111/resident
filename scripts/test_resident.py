@@ -395,7 +395,21 @@ class McpTests(unittest.TestCase):
         self.assertIsNone(resident_mcp.handle({"method": "notifications/initialized"}))
         listed = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual([t["name"] for t in listed["result"]["tools"]],
-                         ["manifest", "pack", "verify", "check", "report"])
+                         ["manifest", "pack", "verify", "check", "bench_list", "bench_receipt", "report"])
+
+    def test_bench_tools(self):
+        listed = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                      "params": {"name": "bench_list", "arguments": {}}})
+        rows = json.loads(listed["result"]["content"][0]["text"])
+        self.assertTrue(any(r["id"] == "aiohttp-pool" for r in rows))
+        got = resident_mcp.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                                   "params": {"name": "bench_receipt", "arguments": {"scenario": "aiohttp-pool", "arm": "whole"}}})
+        receipt = json.loads(got["result"]["content"][0]["text"])
+        self.assertEqual(receipt["scenario"], "aiohttp-pool")
+        self.assertIn("usage", receipt)
+        bad = resident_mcp.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                                   "params": {"name": "bench_receipt", "arguments": {"scenario": "../../etc", "arm": "whole"}}})
+        self.assertTrue(bad["result"]["isError"])
 
     def test_manifest_tool_call(self):
         with tempfile.TemporaryDirectory() as td:

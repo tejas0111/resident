@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<meta name="description" content="Resident Console: a context-window instrument for auditing whole repositories with SubQ Savant. Recorded runs, sealed-key recall, receipts and the proof ledger.">
+<title>Resident -- the whole-repo context instrument</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2308111f'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%237ee0b8' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ============================================================== COVER -->
+<div class="page page-cover" id="page-cover">
+<a class="skip" href="#cover-main">Skip to content</a>
+
+<header class="masthead">
+  <a class="identity" href="/" aria-label="Resident Console, cover">
+    <svg class="mark" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="markCover" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#39c0d6"/><stop offset="1" stop-color="#7ee0b8"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="#08111f" stroke="#1e3550" stroke-width="1.5"/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="#1e3550" stroke-width="5"/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="url(#markCover)" stroke-width="5" stroke-linecap="round" stroke-dasharray="86.71 94.25" transform="rotate(-90 32 32)"/>
+      <circle cx="24.8" cy="18.9" r="3.1" fill="#7ee0b8" stroke="#08111f" stroke-width="1.4"/>
+    </svg>
+    <span class="identity-name">Resident</span>
+    <span class="identity-sub">Console</span>
+  </a>
+  <p class="session">SubQ Savant 1.4 <span class="session-dot" aria-hidden="true">&middot;</span> 4,194,304-token window</p>
+</header>
+
+<main class="cover-main" id="cover-main">
+
+  <section class="thesis" aria-labelledby="thesis-title">
+    <h1 class="thesis-title" id="thesis-title">The whole repository, read in one request.</h1>
+    <p class="thesis-lede">Resident is the whole-repo workflow for SubQ Savant: keep the source resident, map the invariants, checkpoint a resume contract, verify every claim against the whole artifact. The console is its record, and every figure in it drills down to the run, session and sealed key behind it.</p>
+    <p class="thesis-actions">
+      <a class="action" href="/console">Enter the console</a>
+      <a class="action action-quiet" href="/console?tab=ledger">Read the ledger</a>
+    </p>
+  </section>
+
+  <figure class="ruler" aria-labelledby="ruler-caption">
+    <div class="ruler-mount" id="ruler-mount">
+      <p class="figure-status">drawing the window</p>
+    </div>
+    <figcaption class="figure-caption" id="ruler-caption">
+      <span class="figure-label">The window</span>
+      <span class="figure-note">Every recorded request against 4,194,304 tokens. One request holds the whole repository; the longest recorded run uses 91.6% of it.</span>
+    </figcaption>
+  </figure>
+
+  <figure class="figure" aria-labelledby="cliff-caption">
+    <div class="figure-mount" id="cliff-mount">
+      <p class="figure-status">plotting the record</p>
+    </div>
+    <figcaption class="figure-caption" id="cliff-caption">
+      <span class="figure-label">Fig. 1 -- the budget cliff</span>
+      <span class="figure-note">aiohttp-timeout, one sealed 16-fact key: strict recall against the provider's input tokens for each arm. Hollow marks are retrieval arms at the same budget.</span>
+    </figcaption>
+  </figure>
+
+  <section class="measured" aria-labelledby="measured-title">
+    <h2 class="section-title" id="measured-title">What is measured</h2>
+    <dl class="measures">
+      <div class="measure">
+        <dt>provider input tokens</dt>
+        <dd class="measure-what">What the provider reports for the request, not our estimate of it.</dd>
+        <dd class="measure-unit">exact</dd>
+      </div>
+      <div class="measure">
+        <dt>strict recall</dt>
+        <dd class="measure-what">Sealed-key facts covered by a grounded, verbatim quote at the cited path.</dd>
+        <dd class="measure-unit">n / 16</dd>
+      </div>
+      <div class="measure">
+        <dt>lexical recall</dt>
+        <dd class="measure-what">The same key scored on wording alone: an upper bound, not proof.</dd>
+        <dd class="measure-unit">n / 16</dd>
+      </div>
+      <div class="measure">
+        <dt>ceiling</dt>
+        <dd class="measure-what">How many key facts the packed prompt could even make visible.</dd>
+        <dd class="measure-unit">n / 10</dd>
+      </div>
+      <div class="measure">
+        <dt>dose coverage</dt>
+        <dd class="measure-what">What a budget can see of a repository, with no key and no model.</dd>
+        <dd class="measure-unit">percent</dd>
+      </div>
+      <div class="measure">
+        <dt>citations, quotes</dt>
+        <dd class="measure-what">Every cited path resolved; every quote found near the line it names.</dd>
+        <dd class="measure-unit">ok / checked</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="receipts" aria-labelledby="receipts-title">
+    <div class="section-head">
+      <h2 class="section-title" id="receipts-title">Three receipts</h2>
+      <p class="section-note">Real runs, pulled from the record. Each opens its receipt in the console.</p>
+    </div>
+    <ul class="receipt-list">
+      <li>
+        <a class="receipt" href="/console?tab=benchmark&amp;run=aiohttp-pool%2Fwhole">
+          <span class="mark mark-signal" aria-hidden="true"></span>
+          <span class="receipt-run">aiohttp-pool</span>
+          <span class="receipt-arm">whole</span>
+          <span class="receipt-num receipt-tokens">1,376,624 in</span>
+          <span class="receipt-num receipt-strict">9/10 strict</span>
+          <span class="receipt-note">citations 74/74</span>
+        </a>
+      </li>
+      <li>
+        <a class="receipt" href="/console?tab=benchmark&amp;run=aiohttp-timeout%2F200k">
+          <span class="mark mark-hold" aria-hidden="true"></span>
+          <span class="receipt-run">aiohttp-timeout</span>
+          <span class="receipt-arm">200k</span>
+          <span class="receipt-num receipt-tokens">236,434 in</span>
+          <span class="receipt-num receipt-strict">3/16 strict</span>
+          <span class="receipt-note">the cliff, well before the window</span>
+        </a>
+      </li>
+      <li>
+        <a class="receipt" href="/console?tab=benchmark&amp;run=prometheus-tsdb%2Fwhole">
+          <span class="mark mark-alarm" aria-hidden="true"></span>
+          <span class="receipt-run">prometheus-tsdb</span>
+          <span class="receipt-arm">whole</span>
+          <span class="receipt-num receipt-tokens">3,841,033 in</span>
+          <span class="receipt-num receipt-strict">2/10 strict</span>
+          <span class="receipt-note">ceiling 10/10: visible is not recalled</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="cover-foot">
+  <p>Resident Console -- read-only over recorded runs -- MIT</p>
+  <p class="health" id="cover-health"><span class="health-mark" aria-hidden="true"></span><span id="cover-health-label">checking API</span></p>
+</footer>
+</div>
+
+<!-- ============================================================ CONSOLE -->
+<div class="page page-console" id="page-console" hidden>
+<a class="skip" href="#console-main">Skip to content</a>
+
+<header class="console-bar">
+  <a class="identity identity-compact" href="/" aria-label="Resident Console, cover">
+    <svg class="mark" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="markConsole" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#39c0d6"/><stop offset="1" stop-color="#7ee0b8"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="62" height="62" rx="15" fill="#08111f" stroke="#1e3550" stroke-width="1.5"/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="#1e3550" stroke-width="5"/>
+      <circle cx="32" cy="32" r="15" fill="none" stroke="url(#markConsole)" stroke-width="5" stroke-linecap="round" stroke-dasharray="86.71 94.25" transform="rotate(-90 32 32)"/>
+      <circle cx="24.8" cy="18.9" r="3.1" fill="#7ee0b8" stroke="#08111f" stroke-width="1.4"/>
+    </svg>
+    <span class="identity-name">Resident</span>
+    <span class="identity-sub">Console</span>
+  </a>
+  <p class="session">SubQ Savant 1.4 <span class="session-dot" aria-hidden="true">&middot;</span> 4,194,304-token window</p>
+  <a class="cover-link" href="/">Cover</a>
+</header>
+
+<div class="console-grid">
+
+  <aside class="rail" aria-label="Console contents">
+    <p class="rail-title">Contents</p>
+    <nav class="rail-nav" aria-label="Console sections">
+      <a class="rail-link" data-tab="benchmark" href="/console?tab=benchmark">Benchmark</a>
+      <a class="rail-link" data-tab="try" href="/console?tab=try">Try it</a>
+      <a class="rail-link" data-tab="verify" href="/console?tab=verify">Verify</a>
+      <a class="rail-link" data-tab="ledger" href="/console?tab=ledger">Ledger</a>
+    </nav>
+    <div class="rail-foot">
+      <p>read-only over recorded runs</p>
+      <p class="health" id="rail-health"><span class="health-mark" aria-hidden="true"></span><span id="rail-health-label">checking API</span></p>
+    </div>
+  </aside>
+
+  <main class="console-main" id="console-main">
+
+    <!-- ------------------------------------------------------ benchmark -->
+    <section class="pane" id="pane-benchmark" data-pane="benchmark" aria-labelledby="bench-title">
+      <header class="pane-head">
+        <h1 id="bench-title">The recorded matrix</h1>
+        <p class="pane-lede">Every run in the record, with the provider's own token count, sealed-key recall, and a receipt behind each row.</p>
+      </header>
+
+      <form class="filter-bar" id="bench-filters" role="search" aria-label="Filter runs">
+        <label class="filter" for="filter-scenario">
+          <span class="filter-label">Scenario</span>
+          <select id="filter-scenario"><option value="">All scenarios</option></select>
+        </label>
+        <label class="filter" for="filter-source">
+          <span class="filter-label">Source</span>
+          <select id="filter-source"><option value="">All sources</option></select>
+        </label>
+        <label class="filter filter-grow" for="filter-text">
+          <span class="filter-label">Text</span>
+          <input id="filter-text" type="search" placeholder="scenario, arm, session" autocomplete="off">
+        </label>
+        <button class="text-btn" id="filter-reset" type="button">Reset</button>
+      </form>
+
+      <div class="table-meta">
+        <p class="meta-counts" id="bench-counts"></p>
+        <p class="meta-shown" id="bench-shown" aria-live="polite"></p>
+      </div>
+      <p class="status-line" id="bench-status" role="status"></p>
+
+      <div class="table-scroll">
+        <table class="matrix" id="bench-table" aria-describedby="bench-shown">
+          <thead>
+            <tr>
+              <th scope="col"><button type="button" class="sort" data-sort="scenario">Run <span class="sort-mark" aria-hidden="true"></span></button></th>
+              <th scope="col"><button type="button" class="sort" data-sort="source">Source <span class="sort-mark" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" class="sort" data-sort="input_tokens">Input tokens <span class="sort-mark" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" class="sort" data-sort="strict">Strict <span class="sort-mark" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" class="sort" data-sort="ceiling">Ceiling <span class="sort-mark" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num"><button type="button" class="sort" data-sort="citations">Citations <span class="sort-mark" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="bench-rows"></tbody>
+        </table>
+      </div>
+      <p class="pane-note">Rows open the receipt: provider tokens, session id, sealed-key rows and the answer text.</p>
+    </section>
+
+    <!-- ------------------------------------------------------------ try -->
+    <section class="pane" id="pane-try" data-pane="try" aria-labelledby="try-title" hidden>
+      <header class="pane-head">
+        <h1 id="try-title">Manifest and dose</h1>
+        <p class="pane-lede">The deterministic CLI over the bundled demo repositories. No model call, no key: pack a repo at a budget, or ask what a task can still see.</p>
+      </header>
+
+      <p class="status-line" id="try-status" role="status"></p>
+
+      <div class="workbench">
+        <form class="controls" id="try-form" aria-label="Run the Resident CLI">
+          <label class="field" for="try-repo">
+            <span class="field-label">Repository</span>
+            <select id="try-repo" disabled><option value="">Loading repositories</option></select>
+            <span class="field-hint" id="try-repo-hint"></span>
+          </label>
+          <label class="field" for="try-budget">
+            <span class="field-label">Budget</span>
+            <select id="try-budget">
+              <option value="200000">200k tokens</option>
+              <option value="1000000">1M tokens</option>
+              <option value="whole">Whole repository</option>
+            </select>
+            <span class="field-hint">Whole sends no cap; the server resolves it to the repository size.</span>
+          </label>
+          <label class="field" for="try-task">
+            <span class="field-label">Task <span class="field-note">needed for dose</span></span>
+            <textarea id="try-task" rows="3" placeholder="where does the pack enforce the repo root?"></textarea>
+            <span class="field-error" id="try-task-error" hidden>Add a task before running dose.</span>
+          </label>
+          <div class="control-actions">
+            <button class="btn" id="try-manifest" type="button" disabled>Manifest</button>
+            <button class="btn btn-signal" id="try-dose" type="button" disabled>Dose coverage</button>
+          </div>
+        </form>
+
+        <section class="recorder" aria-labelledby="recorder-title">
+          <header class="recorder-head">
+            <span class="recorder-title" id="recorder-title">resident &middot; idle</span>
+            <button class="text-btn" id="try-copy" type="button" disabled>Copy</button>
+          </header>
+          <pre class="recorder-out is-idle" id="try-output" tabindex="0">No run yet.
+Choose a repository, then run Manifest or Dose coverage. The CLI output appears here verbatim.</pre>
+        </section>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------- verify -->
+    <section class="pane" id="pane-verify" data-pane="verify" aria-labelledby="verify-title" hidden>
+      <header class="pane-head">
+        <h1 id="verify-title">Citations and quotes, checked</h1>
+        <p class="pane-lede">Paste an answer: every cited path is resolved against the repository and every quoted line is checked for proximity. Deterministic, no model call.</p>
+      </header>
+
+      <p class="status-line" id="verify-status" role="status"></p>
+
+      <form class="controls controls-wide" id="verify-form" aria-label="Verify an answer">
+        <label class="field" for="verify-repo">
+          <span class="field-label">Repository</span>
+          <select id="verify-repo" disabled><option value="">Loading repositories</option></select>
+          <span class="field-hint" id="verify-repo-hint"></span>
+        </label>
+        <label class="field" for="verify-answer">
+          <span class="field-label">Answer</span>
+          <textarea id="verify-answer" rows="8" spellcheck="false" placeholder="Paste an answer that cites files like path/to/file.py:42 and quotes evidence in backticks."></textarea>
+          <span class="field-error" id="verify-answer-error" hidden>Paste an answer to verify.</span>
+        </label>
+        <div class="control-actions">
+          <button class="btn btn-signal" id="verify-run" type="submit" disabled>Verify</button>
+          <span class="field-hint">Resolves citations, then checks quote proximity.</span>
+        </div>
+      </form>
+
+      <div id="verify-result" class="verify-result" aria-live="polite" aria-busy="false"></div>
+    </section>
+
+    <!-- --------------------------------------------------------- ledger -->
+    <section class="pane" id="pane-ledger" data-pane="ledger" aria-labelledby="ledger-title" hidden>
+      <header class="pane-head">
+        <h1 id="ledger-title">The proof ledger</h1>
+        <p class="pane-lede">Each headline claim, the artifact behind it, and whether it can be checked from here.</p>
+      </header>
+
+      <div class="filter-bar">
+        <label class="filter filter-grow" for="ledger-search">
+          <span class="filter-label">Search</span>
+          <input id="ledger-search" type="search" placeholder="claim, artifact or status" autocomplete="off">
+        </label>
+        <p class="meta-shown" id="ledger-count"></p>
+      </div>
+      <p class="status-line" id="ledger-status" role="status"></p>
+      <ol class="ledger" id="ledger-list" aria-label="Claims ledger"></ol>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<div id="drawer-root"></div>
+<div id="live-region" class="sr-only" aria-live="polite"></div>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>

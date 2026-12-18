@@ -416,6 +416,52 @@ def window_chart(runs: list[dict], out: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
+# Oracle: perfect retrieval at a fraction of the window
+# --------------------------------------------------------------------------- #
+
+def oracle_chart(runs: list[dict], out: Path) -> None:
+    rows = []
+    for base in sorted({r["scenario"] for r in runs if r["scenario"].endswith("-oracle")}):
+        stem = base[: -len("-oracle")]
+        fam = [r for r in runs if r["scenario"] == stem and succeeded(r)]
+        orc = next((r for r in runs if r["scenario"] == base and succeeded(r)), None)
+        whole = next((r for r in fam if r["arm"] == "whole"), None)
+        budgets = [r for r in fam if r["arm"] != "whole"]
+        best = max(budgets, key=strict) if budgets else None
+        if orc and whole:
+            rows.append((stem, whole, best, orc))
+    if not rows:
+        return
+    w = 1000
+    row_h, top, left, right = 76, 118, 250, 180
+    h = top + row_h * len(rows) + 56
+    pw = w - left - right
+    s = card(w, h, "Perfect retrieval at a fraction of the window",
+             "Packing only the files the sealed key cites (oracle) vs the whole repository vs its best budget arm.")
+    for i, (stem, whole, best, orc) in enumerate(rows):
+        y = top + i * row_h
+        s.append(f'<text x="36" y="{y + 12}" font-size="13" font-weight="700" fill="{INK}">{esc(stem)}</text>')
+        arms = [
+            ("whole repo", whole, ACCENT, "#d7ecef"),
+            (f"best budget ({best['arm']})" if best else "best budget", best, "#dd8a2e", "#fbeedd"),
+            ("oracle retrieval", orc, "#2f9e5f", "#dcefe2"),
+        ]
+        for j, (label, r, color, bg) in enumerate(arms):
+            if not r:
+                continue
+            yy = y + 26 + j * 15
+            v = strict(r)
+            s.append(f'<text x="36" y="{yy + 9}" font-size="9.8" fill="{MUTED}">{esc(label)}</text>')
+            s.append(f'<rect x="{left}" y="{yy}" width="{pw}" height="11" rx="5.5" fill="{bg}"/>')
+            s.append(f'<rect x="{left}" y="{yy}" width="{max(pw * v, 3):.1f}" height="11" rx="5.5" fill="{color}"/>')
+            s.append(f'<text x="{left + pw + 10}" y="{yy + 9}" font-size="9.8" font-weight="700" fill="{color}">{v * 100:.0f}%</text>')
+            s.append(f'<text x="{left + pw + 48}" y="{yy + 9}" font-size="9" fill="{MUTED}">{fmt_tokens(input_tokens(r))} in</text>')
+    s.append(f'<text x="36" y="{h - 18}" font-size="9.8" fill="{MUTED}">The oracle pack is built with `pack --include-from` the key\'s own file list. It answers whether a miss was the budget or the selection.</text>')
+    s.append(close())
+    out.write_text("\n".join(s))
+
+
+# --------------------------------------------------------------------------- #
 # Summary table + HTML dashboard
 # --------------------------------------------------------------------------- #
 
@@ -480,6 +526,7 @@ def html_report(runs: list[dict], out: Path, charts: Path) -> None:
     scale = (charts / "bench-scale.svg").read_text()
     cov = (charts / "bench-coverage.svg").read_text()
     window = (charts / "bench-window.svg").read_text()
+    orc = (charts / "bench-oracle.svg").read_text() if (charts / "bench-oracle.svg").exists() else ""
     rows = []
     for r in sorted(runs, key=lambda d: (d["scenario"], arm_rank(d["arm"]))):
         c = (r.get("score") or {}).get("citations") or {}
@@ -519,6 +566,8 @@ $0.10/M input list price applied to provider-reported input tokens; they are not
 {heat}
 <h2>Every request against the window</h2>
 {window}
+<h2>Perfect retrieval at a fraction of the window</h2>
+{orc}
 <h2>What a budget can see</h2>
 {cov}
 <h2>Every recorded run</h2>
@@ -543,10 +592,11 @@ def main() -> int:
     ladder(runs, out / "bench-heatmap.svg")
     coverage(out / "bench-coverage.svg")
     window_chart(runs, out / "bench-window.svg")
+    oracle_chart(runs, out / "bench-oracle.svg")
     hero(ROOT / "assets" / "hero.svg")
     summary(runs, ROOT / "bench" / "SUMMARY.md")
     html_report(runs, ROOT / "bench" / "report.html", out)
-    print(f"{len(runs)} run(s) -> {out.relative_to(ROOT)}/ (4 charts), assets/hero.svg, bench/SUMMARY.md, bench/report.html")
+    print(f"{len(runs)} run(s) -> {out.relative_to(ROOT)}/ (5 charts), assets/hero.svg, bench/SUMMARY.md, bench/report.html")
     return 0
 
 

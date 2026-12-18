@@ -32,8 +32,9 @@ python3 scripts/resident.py dose . --task "where does pack enforce the repo root
 ```
 
 **What this does not show.** That a 4M window is required for every task -- the aiohttp
-task saturates at 700k. It is n=1 per cell, the keys were written by agents, and there is
-no external user; [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) lists all of it.
+task saturates at 700k, and with oracle retrieval a 138k pack beats the whole TSDB request.
+It is n=1 per cell, the keys were written by agents, and there is no external user;
+[`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) lists all of it.
 
 Why the long window is the point: the questions it is built for quantify over the
 artifact -- "every place a token is trusted without validation", "nothing else calls
@@ -51,9 +52,11 @@ transcript. The only thing it summarizes is its own scratch work -- source truth
 
 **Proof strip:** **3,841,033 input tokens in one request (91.6% of the 4.19M window)** · a 3,330,001-token run scored 10/12 strict · sealed-key **15/16 strict**
 (split arms -- strict 0-3/16 · lexical 3-10/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 78 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 79 tests · MIT
 
 **Category:** Best Agent Workflow.
+
+**Contents:** [The benchmark](#the-benchmark) · [The problem](#the-problem) · [The idea](#the-idea) · [Quickstart](#quickstart) · [The workflow](#the-workflow) · [What's in the box](#whats-in-the-box) · [The differentiator](#the-differentiator-measure-what-a-budget-can-see) · [The field, feature by feature](#the-field-feature-by-feature) · [For judges](#for-judges-the-60-second-path) · [The CLI](#the-cli) · [MCP](#use-it-from-an-agent-mcp) · [Measured so far](#measured-so-far) · [Documentation](#documentation) · [Built with SubQ Savant](#built-with-subq-savant) · [Competition](#competition)
 
 ---
 
@@ -112,10 +115,13 @@ carries:
 - the **negative arms too**: truncation, retrieval, and every run that failed.
 
 The **oracle arm** makes the point sharpest: pack only the files the sealed key itself
-cites. That is 87k tokens for fhevm and 138k for TSDB, and strict recall is **10/10** and
-**8/10** -- better than the 200k/1M budget arms and, on TSDB, better than the whole 3.84M
-request (2/10). The window is not the only constraint; selection is. Resident maps before
-it truncates for exactly that reason.
+cites. That is 87k packed tokens for fhevm and 138k for TSDB (111,859 and 172,180
+provider tokens), and strict recall is **10/10** and **8/10** -- better than the 200k/1M
+budget arms and, on TSDB, better than the whole 3.84M request (2/10). The window is not
+the only constraint; selection is. Resident maps before it truncates for exactly that
+reason.
+
+![Perfect retrieval at a fraction of the window: oracle vs whole vs best budget arm](bench/charts/bench-oracle.svg)
 
 That is the differentiator: not a screenshot of a benchmark, but a receipt a judge can
 replay. `python3 scripts/bench_charts.py` regenerates every chart from those rows.
@@ -167,6 +173,9 @@ Full workflow: [`SKILL.md`](SKILL.md). The reasoning behind it: [`docs/WHY-LONG-
 
 ```bash
 git clone https://github.com/tejas0111/resident resident && cd resident
+
+# optional: put the `resident` command on your PATH
+python3 -m pip install --user -e .
 
 # 1. Size a repository against a 4M-token window and get a load plan
 python3 scripts/resident.py manifest /path/to/repo --window 4000000
@@ -221,6 +230,7 @@ flowchart LR
 
 ```
 resident/
+├── pyproject.toml            # `pip install -e .` exposes the `resident` command
 ├── PROOF.md                  # the claim ladder: what is claimed and what backs it
 ├── REPRO.md                  # every command a judge can run
 ├── SKILL.md                  # entry point (progressive disclosure)
@@ -233,11 +243,11 @@ resident/
 │   ├── seam_test.py          # what a split cannot see, measured on an answer
 │   ├── null_witness.py       # receipt for a negative claim, falsified by a plant
 │   ├── split_report.py       # per-fact HTML: what each window could recover
-│   ├── resident_mcp.py       # the CLI as five MCP tools over stdio
+│   ├── resident_mcp.py       # the CLI and the benchmark as seven MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
 │   ├── bench.py              # scenario matrix over OpenCode sessions
 │   ├── bench_charts.py       # SVG charts + SUMMARY.md + report.html from the records
-│   └── test_resident.py      # stdlib unittest suite (78 cases)
+│   └── test_resident.py      # stdlib unittest suite (79 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -281,7 +291,7 @@ stands. No competitor is named; the point is coverage, not comparison.
 | --- | --- |
 | Runnable CLI, no service required | yes -- stdlib-only `scripts/resident.py` |
 | Agent skill with progressive disclosure | yes -- `SKILL.md` + `references/` |
-| MCP server | yes -- `scripts/resident_mcp.py`, five tools |
+| MCP server | yes -- `scripts/resident_mcp.py`, seven tools |
 | Harness integration | yes -- OpenCode skill, four slash commands |
 | CI action | yes -- `action.yml` |
 | SARIF output for code scanning | yes -- `verify --sarif` |
@@ -305,7 +315,7 @@ stands. No competitor is named; the point is coverage, not comparison.
 5. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 6. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
 7. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-8. `make test` -- 78 tests, stdlib, no key, no network.
+8. `make test` -- 79 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -344,8 +354,8 @@ Tests: `python3 scripts/test_resident.py` (or `make test`).
 
 ## Use it from an agent (MCP)
 
-`scripts/resident_mcp.py` exposes the CLI as MCP tools (`manifest`, `pack`, `verify`,
-`check`, `report`) over stdio, stdlib only:
+`scripts/resident_mcp.py` exposes the CLI and the benchmark as MCP tools (`manifest`,
+`pack`, `verify`, `check`, `report`, `bench_list`, `bench_receipt`) over stdio, stdlib only:
 
 ```json
 {"mcpServers": {"resident": {"command": "python3", "args": ["/path/to/resident/scripts/resident_mcp.py"]}}}
@@ -362,6 +372,8 @@ Every number below is traceable to an artifact or a command in this repo;
 | --- | --- | --- |
 | Fix localization, real maintainer commit | **4/4** sealed constructs · 13/13 citations · 1,318,035 input tokens | `examples/fixbench/` |
 | Near-window single request, prometheus 2.61M packed | **3,330,001 input tokens** (provider usage, 83.3% of 4M) · **10/12** strict sealed-key recall · 143/143 citations valid | `examples/run-prometheus-3m/` |
+| Largest recorded request, TSDB 3.04M packed | **3,841,033 input tokens** (provider usage, 91.6% of the 4.19M window) · 9/10 lexical · 2/10 strict · 40/40 citations valid | `bench/runs/prometheus-tsdb.whole.json` |
+| Oracle-retrieval arm, key files only | fhevm **10/10** strict at 111,859 provider tokens · TSDB **8/10** strict at 172,180 (whole 3.84M: 2/10, 1M: 0/10) | `bench/` |
 | Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **strict 0-3/16 · lexical 3-10/16** · 89/89 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
@@ -369,7 +381,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Multi-scenario benchmark, sealed keys | one receipt per run: scenario, arm, provider tokens, session id, strict/lexical recall, citation check | `bench/` |
-| Test suite | 78 tests | `scripts/test_resident.py` |
+| Test suite | 79 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
@@ -379,9 +391,32 @@ What these do -- and do not -- show:
   The lexical score is an upper bound; the strict quote-grounded score is a lower bound.
   They show the pipeline can measure a gap, not that Resident is generally better.
 - **The recorded run is a run, not a scored benchmark.** One repository, one task.
+- **The oracle arm is a diagnostic, not a policy.** Packing exactly the key's files is
+  cheating by construction: it measures whether the model can use the evidence when it is
+  present, not what a real selector can find. It says a budget miss is not always a
+  window miss.
 
 The full protocol -- tasks, baselines, ablations, metrics -- is in
 [`docs/EVALUATION.md`](docs/EVALUATION.md), so a skeptic can rerun it.
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [`SKILL.md`](SKILL.md) | the workflow in one page: contract, zones, roles |
+| [`PROOF.md`](PROOF.md) | the claim ladder: every claim, its artifact and its status |
+| [`REPRO.md`](REPRO.md) | every command a judge can run, in order |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | how the CLI and its scripts fit together |
+| [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | a worked example of a Resident session |
+| [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) | the coverage argument, with the retrieval numbers |
+| [`docs/WHY-SAVANT.md`](docs/WHY-SAVANT.md) | the window and cost argument for SubQ Savant |
+| [`docs/EVALUATION.md`](docs/EVALUATION.md) | tasks, baselines, ablations and metrics |
+| [`docs/SPLIT-TEST.md`](docs/SPLIT-TEST.md) | the four-arm split comparison and the dose curve |
+| [`docs/SEAM-TEST.md`](docs/SEAM-TEST.md) | what a split can never see, measured on an answer |
+| [`docs/RESUME-TEST.md`](docs/RESUME-TEST.md) | the checkpoint contract, including the flat result |
+| [`docs/CLAIMS.md`](docs/CLAIMS.md) | every headline number with its artifact and status |
+| [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) | every null, retraction and limit, in one place |
+| [`bench/README.md`](bench/README.md) | the sealed-key benchmark protocol |
 
 ## Built with SubQ Savant
 

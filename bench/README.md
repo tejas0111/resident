@@ -70,6 +70,13 @@ knowledge) and still match a key claim. On `aiohttp-pool/200k` the ceiling is 0/
 lexical recall is 3/10 -- three plausible paths that were not in the pack -- and strict
 recall is 0/10. That gap is why strict leads every chart.
 
+## The oracle arm
+
+`pack --include-from FILE` packs only the files listed in FILE. The suite uses it with a
+key's own file list to build a **perfect-retrieval** arm: if the oracle scores high at a
+small budget, the budget arm's miss was a selection miss, not a window miss. It is a
+diagnostic, not a policy -- a real selector does not get the key.
+
 ## What this benchmark does not show
 
 - The keys are written by agents, not by independent maintainers.

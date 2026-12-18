@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""MCP server for Resident: the CLI as five tools an agent can call.
+"""MCP server for Resident: the CLI and the benchmark as seven tools an agent can call.
 
     python3 scripts/resident_mcp.py
 
 Speaks the Model Context Protocol over stdio (newline-delimited JSON-RPC 2.0). Tools:
-`manifest`, `pack`, `verify`, `check`, `report`. Stdlib only, no network.
+`manifest`, `pack`, `verify`, `check`, `report`, `bench_list`, `bench_receipt`. Stdlib only,
+no network.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -70,6 +72,23 @@ TOOLS = [
         },
     },
     {
+        "name": "bench_list",
+        "description": "List the sealed-key benchmark scenarios, their arms, seal state and recorded runs.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "bench_receipt",
+        "description": "One benchmark receipt: provider usage, OpenCode session id, structural ceiling and sealed-key score for a scenario/arm.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "scenario": {"type": "string", "description": "scenario id, e.g. aiohttp-pool"},
+                "arm": {"type": "string", "description": "arm, e.g. whole or 200k"},
+            },
+            "required": ["scenario", "arm"],
+        },
+    },
+    {
         "name": "report",
         "description": "A report card for any repository: what fits at 1M/2M/4M, what a budget can see, citation validity, and what it did not check.",
         "inputSchema": {
@@ -87,6 +106,44 @@ TOOLS = [
 
 def _text(s: str, is_error: bool = False) -> dict:
     return {"content": [{"type": "text", "text": s}], "isError": is_error}
+
+
+BENCH = HERE.parent / "bench"
+
+
+def _bench_list() -> list[dict]:
+    scenarios = json.loads((BENCH / "scenarios.json").read_text(encoding="utf-8")).get("scenarios", [])
+    seal = {}
+    if (BENCH / "SEAL.json").is_file():
+        seal = json.loads((BENCH / "SEAL.json").read_text(encoding="utf-8")).get("keys", {})
+    runs: dict[str, list[str]] = {}
+    for p in sorted((BENCH / "runs").glob("*.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        runs.setdefault(d.get("scenario", ""), []).append(d.get("arm", ""))
+    return [
+        {
+            "id": s["id"],
+            "family": s.get("family", ""),
+            "arms_planned": s.get("arms", ["whole"]),
+            "sealed": bool(seal.get(s["id"])),
+            "runs": runs.get(s["id"], []),
+        }
+        for s in scenarios
+    ]
+
+
+def _bench_receipt(scenario: str, arm: str) -> dict:
+    safe = re.compile(r"[A-Za-z0-9._-]+")
+    if not safe.fullmatch(scenario) or not safe.fullmatch(arm):
+        return _text("invalid scenario or arm", is_error=True)
+    path = BENCH / "runs" / f"{scenario}.{arm}.json"
+    if not path.is_file():
+        return _text(f"no receipt for {scenario}/{arm}", is_error=True)
+    d = json.loads(path.read_text(encoding="utf-8"))
+    keep = {k: d.get(k) for k in ("scenario", "arm", "source", "model", "outcome", "duration_s", "usage", "ceiling", "session", "key_sha256")}
+    keep["pack"] = {k: (d.get("pack") or {}).get(k) for k in ("files", "tokens_estimate", "prompt_sha256", "budget")}
+    keep["score"] = {k: (d.get("score") or {}).get(k) for k in ("facts", "strict", "lexical", "strict_recall", "lexical_recall", "citations", "quotes")}
+    return _text(json.dumps(keep, indent=2))
 
 
 def call_tool(name: str, a: dict) -> dict:
@@ -117,6 +174,10 @@ def call_tool(name: str, a: dict) -> dict:
             ok = not missing and occupancy is not None
             return _text(json.dumps({"missing": missing, "present": present,
                                      "occupancy": occupancy, "pass": ok}, indent=2), is_error=not ok)
+        if name == "bench_list":
+            return _text(json.dumps(_bench_list(), indent=2))
+        if name == "bench_receipt":
+            return _bench_receipt(str(a.get("scenario", "")), str(a.get("arm", "")))
         if name == "report":
             task = a.get("task", "")
             if task and Path(task).is_file():

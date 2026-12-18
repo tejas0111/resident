@@ -6,7 +6,7 @@ optional clones.
 ```bash
 git clone https://github.com/tejas0111/resident && cd resident
 
-make test          # 78 tests, stdlib only
+make test          # 79 tests, stdlib only
 make judge         # every number that must agree: 29/29, 3 skipped
 ```
 
@@ -58,10 +58,10 @@ python3 scripts/bench.py run --scenario aiohttp-pool --arm whole
 
 ```
 $ make test
-Ran 78 tests ... OK
+Ran 79 tests ... OK
 
 $ make judge
-[PASS] test suite                               78 tests, exit 0
+[PASS] test suite                               79 tests, exit 0
 [PASS] calibration: fixture-01 resident         6/6 (expected 6/6)
 ...
 [SKIP] aiohttp citations                        set AIOHTTP_ROOT to an aiohttp checkout
