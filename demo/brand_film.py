@@ -206,7 +206,7 @@ def s4(t: float, dur: float) -> Image.Image:
         d.text((x, 622), n, font=F(MONO, 22), fill=ORANGE)
         d.text((x, 664), title, font=F(SANS_B, 52), fill=INK)
         d.text((x, 736), sub, font=F(MONO, 24), fill=MUTED)
-    d.text((120, 900), "MIT  ·  stdlib CLI  ·  14 tests", font=F(MONO, 20), fill=GRAY)
+    d.text((120, 900), "MIT  ·  stdlib CLI  ·  37 tests", font=F(MONO, 20), fill=GRAY)
     return img
 
 
@@ -313,7 +313,7 @@ def s7(t: float, dur: float) -> Image.Image:
     if k > 0:
         d.text(
             (120, 850),
-            "recorded run: 156/168 files read in full  ·  124 citations  ·  0 invalid",
+            "recorded run: 156/168 files read in full  ·  87 line citations  ·  0 invalid",
             font=F(MONO, 22),
             fill=lerp(CREAM, MUTED, k),
         )
@@ -359,7 +359,7 @@ SCENES = [
     Scene("04 / product", "Resident is the workflow that spends the window instead of rationing it. Load the whole artifact. Map it. Number its invariants. Keep the source.", 11.0, s4, False),
     Scene("05 / loop", "Size the repo. Load it once. Map the modules and the invariants. Then edit in small batches and verify against the whole -- never against the diff alone.", 11.0, s5, False),
     Scene("06 / checkpoint", "When the run gets long, you don't compact the truth away. You checkpoint -- mission, decisions, invariants, evidence, one next action -- and resume without the transcript.", 11.0, s6, False),
-    Scene("07 / proof", "On a real seven-hundred-eighty-one-thousand-token repo, retrieval sees one point eight percent. A two-hundred-kay window sees a quarter. Savant sees all of it. A recorded run read a hundred and fifty-six files in full and checked a hundred and twenty-four citations -- zero invalid.", 11.0, s7, False),
+    Scene("07 / proof", "On a real seven-hundred-eighty-one-thousand-token repo, retrieval sees one point eight percent. A two-hundred-kay window sees a quarter. Savant sees all of it. A recorded run read a hundred and fifty-six files in full and checked eighty-seven line-anchored citations -- zero invalid.", 11.0, s7, False),
     Scene("08 / close", "SubQ gave agents a four-million-token memory. Resident is how you use it. Stop retrieving. Start residing.", 10.0, s8, True),
 ]
 

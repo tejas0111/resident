@@ -11,9 +11,9 @@
 - **Source read:** ~270k tokens of ~781k. The generated test files are the bulk of the
   repo and were checked mechanically instead of line by line.
 - **Output:** [`answer.md`](answer.md) (202 lines), [`meta.json`](meta.json)
-- **Citation check:** 124 unique line-anchored `path:line` citations extracted and
-  checked against the target repo -- every one resolves to an existing file and line
-  (0 invalid).
+- **Citation check:** 124 unique citations extracted, 87 of them line-anchored
+  `path:line`; every line-anchored citation resolves to an existing file and line
+  (87/87, 0 invalid).
 
 ## What this proves
 

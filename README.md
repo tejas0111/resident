@@ -99,10 +99,10 @@ resident/
 ├── references/               # residency, budget, checkpointing, roles, evals, anti-patterns
 ├── assets/                   # repo map, checkpoint and task brief templates
 ├── scripts/
-│   ├── resident.py           # manifest | pack | map | split | zone | check | call
+│   ├── resident.py           # manifest | pack | map | split | verify | zone | check | run | call
 │   ├── run_eval.py           # build eval prompts + coverage stats
 │   ├── score_run.py          # recall scoring against a sealed key
-│   └── test_resident.py      # stdlib unittest suite (19 cases)
+│   └── test_resident.py      # stdlib unittest suite (37 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # planted-defect fixture, sealed key, blind run
@@ -153,10 +153,10 @@ Every number below comes from a command in this repo. Nothing is projected.
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
-| Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict quote-grounded 4/9) | `calibration/` |
+| Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Pre-registered run (key sealed first) | **13/14** lexical · **13/14** strict, quote-grounded | `docs/EVALUATION.md` |
-| Test suite | 30 tests | `scripts/test_resident.py` |
+| Test suite | 37 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
