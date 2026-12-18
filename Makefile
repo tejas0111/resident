@@ -1,4 +1,4 @@
-.PHONY: test judge fetch-checkouts manifest demo film checkpoint-demo set-repo-url zip clean bench bench-recorded bench-charts
+.PHONY: test judge fetch-checkouts manifest demo film checkpoint-demo set-repo-url zip clean bench bench-recorded bench-charts web web-test
 
 test:
 	python3 scripts/test_resident.py
@@ -33,6 +33,12 @@ bench-charts:
 
 bench:
 	python3 scripts/bench.py matrix --arms whole --jobs 2
+
+web:
+	python3 web/server.py --port 8080
+
+web-test:
+	python3 web/test_server.py
 
 zip:
 	git archive --format=zip --prefix=resident/ -o ../resident-skill.zip HEAD

@@ -436,6 +436,9 @@ def summary(runs: list[dict], out: Path) -> None:
         tok = input_tokens(r)
         ceil = (r.get("ceiling") or {})
         ceil_s = f"{ceil['visible']}/{ceil['total']}" if ceil.get("total") else "--"
+        facts = (r.get("score") or {}).get("facts") or 0
+        hit = round((r.get("score") or {}).get("strict_recall", 0) * facts) if facts else 0
+        per_fact = f"{tok / hit:,.0f}" if hit else "--"
         lines.append(
             f"| {r['scenario']} | {r['arm']} | {r.get('source', '?')} | {tok:,} | ${tok * 0.10 / 1_000_000:.3f} | "
             f"{(r.get('score') or {}).get('strict', '--')} | {(r.get('score') or {}).get('lexical', '--')} | "
@@ -457,6 +460,18 @@ def summary(runs: list[dict], out: Path) -> None:
             f"| {sc} | {strict(whole) * 100:.0f}% | {strict(best) * 100:.0f}% | {best['arm']} | "
             f"{(strict(whole) - strict(best)) * 100:+.0f} pts | {ceil_s} |"
         )
+    lines += ["", "## Tokens and list dollars per strict fact recovered", "",
+              "| Scenario | Arm | Strict facts | Tokens / fact | List $ / fact |",
+              "| --- | --- | ---: | ---: | ---: |"]
+    for r in sorted(runs, key=lambda d: (d["scenario"], arm_rank(d["arm"]))):
+        if not succeeded(r):
+            continue
+        facts = (r.get("score") or {}).get("facts") or 0
+        hit = round(strict(r) * facts)
+        tok = input_tokens(r)
+        if not hit:
+            continue
+        lines.append(f"| {r['scenario']} | {r['arm']} | {hit}/{facts} | {tok / hit:,.0f} | ${tok * 0.10 / 1_000_000 / hit:.3f} |")
     out.write_text("\n".join(lines) + "\n")
 
 

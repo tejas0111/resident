@@ -198,15 +198,22 @@ def run_opencode(pack_path: Path, model: str, timeout: int) -> dict:
                 pass
     session_id = next((e.get("sessionID") for e in events if e.get("sessionID")), "")
     usage = {"input": 0, "output": 0, "reasoning": 0, "cache": {"read": 0, "write": 0}}
+    steps = []
     texts = []
     for e in events:
         part = e.get("part", {})
         if e.get("type") == "step_finish":
             tok = part.get("tokens", {})
+            cache = tok.get("cache", {})
+            steps.append({
+                "input": int(tok.get("input", 0)),
+                "output": int(tok.get("output", 0)),
+                "reasoning": int(tok.get("reasoning", 0)),
+                "cache": {"read": int(cache.get("read", 0)), "write": int(cache.get("write", 0))},
+            })
             usage["input"] += int(tok.get("input", 0))
             usage["output"] += int(tok.get("output", 0))
             usage["reasoning"] += int(tok.get("reasoning", 0))
-            cache = tok.get("cache", {})
             usage["cache"]["read"] += int(cache.get("read", 0))
             usage["cache"]["write"] += int(cache.get("write", 0))
         if e.get("type") == "text" and part.get("text"):
@@ -217,6 +224,7 @@ def run_opencode(pack_path: Path, model: str, timeout: int) -> dict:
         "duration_s": duration,
         "session_id": session_id,
         "usage": usage,
+        "steps": steps,
         "answer": "\n".join(texts),
         "events": events,
         "returncode": proc.returncode,
@@ -360,6 +368,7 @@ def run_one(sid: str, arm: str, model: str, timeout: int, force: bool) -> dict:
         "ceiling": ceiling(pk["path"], ROOT / scenario["key"]),
         "session": session,
         "usage": res.get("usage", {}),
+        "steps": res.get("steps", []),
         "usage_note": usage_note,
         "answer": str(answer_path.relative_to(ROOT)),
         "score": sc,

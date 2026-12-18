@@ -36,3 +36,6 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | TSDB scenario: 3,841,033 provider input tokens (91.6% of the 4.19M window) | README, `bench/SUMMARY.md` | `bench/runs/prometheus-tsdb.whole.json`; regenerate with `python3 scripts/bench_charts.py` | supported (n=1) |
 | TSDB scenario: 2/10 strict vs 9/10 lexical | `bench/SUMMARY.md` | the answer cites 40/40 paths but few quotes are grounded near the cited range; strict requires that | supported -- a limit, not a win |
 | Line-numbered pack: 0/10 -> 10/10 strict on the decrypt task | README, `bench/SUMMARY.md` | `bench/runs/fhevm-decrypt.whole.json` vs `fhevm-decrypt-ln.whole.json`: same task, key, repo and model; the pack adds line numbers (+11% tokens); 98/98 citations | supported (n=1) |
+| Blind second key on fhevm-acl: 10/10 lexical and 10/10 strict | `bench/keys/fhevm-acl.key-b.md` | `bench/runs/fhevm-acl.whole.json` field `key_b`; written without seeing key A or any answer -- after the run, so content independence only | supported |
+| Packed prompts committed: 2 requests, gzipped, hash-checked | `bench/proofs/` | `make judge` decompresses each and compares its sha256 with the run record | supported |
+| Seal ordering: annotated tag on the seal commit | tag `bench-seal-2026-12-18` | `git tag -n1`; pushed to origin | supported from that commit onward |

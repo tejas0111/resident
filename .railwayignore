@@ -1,0 +1,7 @@
+# Large local artifacts that the console does not need to serve.
+.checkouts/
+bench/work/
+demo/
+*.mp4
+.git/
+__pycache__/

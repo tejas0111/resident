@@ -7,7 +7,7 @@ optional clones.
 git clone https://github.com/tejas0111/resident && cd resident
 
 make test          # 78 tests, stdlib only
-make judge         # every number that must agree: 35/35, 3 skipped
+make judge         # every number that must agree: 29/29, 3 skipped
 ```
 
 The skipped rows are the citation checks, which need a checkout of the recorded targets:
@@ -20,7 +20,7 @@ AIOHTTP_ROOT=/path/to/aiohttp-at-cd2f26d make judge
 FHEVM_ROOT=/path/to/fhevm-solidity make judge
 
 # both
-AIOHTTP_ROOT=... FHEVM_ROOT=... make judge      # 38/38 checks passed
+AIOHTTP_ROOT=... FHEVM_ROOT=... make judge      # 39/39 checks passed
 ```
 
 What `make judge` checks: the test suite and its count, all eight calibration cells
@@ -66,7 +66,7 @@ $ make judge
 ...
 [SKIP] aiohttp citations                        set AIOHTTP_ROOT to an aiohttp checkout
 [SKIP] citation verify                          set FHEVM_ROOT to a fhevm-solidity checkout
-35/35 checks passed, 3 skipped
+29/29 checks passed, 3 skipped
 ```
 
 ## Troubleshooting

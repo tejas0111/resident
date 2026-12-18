@@ -37,3 +37,19 @@ to provider tokens; it is not a billed amount.
 | fhevm-acl | 100% | 50% | 200k | +50 pts | 6/10 |
 | prometheus-scrape | 83% | 0% | 1m | +83 pts | -- |
 | prometheus-tsdb | 20% | 0% | 1m | +20 pts | 0/10 |
+
+## Tokens and list dollars per strict fact recovered
+
+| Scenario | Arm | Strict facts | Tokens / fact | List $ / fact |
+| --- | --- | ---: | ---: | ---: |
+| aiohttp-pool | whole | 9/10 | 152,958 | $0.015 |
+| aiohttp-timeout | whole | 15/16 | 91,413 | $0.009 |
+| aiohttp-timeout | 200k | 3/16 | 78,811 | $0.008 |
+| aiohttp-timeout | 400k | 13/16 | 32,876 | $0.003 |
+| aiohttp-timeout | 700k | 15/16 | 49,273 | $0.005 |
+| aiohttp-timeout | 1m | 15/16 | 70,960 | $0.007 |
+| fhevm-acl | whole | 10/10 | 105,331 | $0.011 |
+| fhevm-acl | 200k | 5/10 | 49,023 | $0.005 |
+| fhevm-decrypt-ln | whole | 10/10 | 127,393 | $0.013 |
+| prometheus-scrape | whole | 10/12 | 333,000 | $0.033 |
+| prometheus-tsdb | whole | 2/10 | 1,920,516 | $0.192 |

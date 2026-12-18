@@ -214,6 +214,28 @@ def check_bench() -> None:
     add(not bad, "bench receipts", f"{live} live run(s), every key hash sealed" if not bad else ", ".join(bad[:4]))
 
 
+def check_bench_prompts() -> None:
+    """A committed packed prompt must decompress to the hash its run record quotes."""
+    import gzip
+    import hashlib
+
+    proofs = sorted((ROOT / "bench" / "proofs").glob("*.pack.md.gz"))
+    if not proofs:
+        skip("bench prompts", "no packed prompt proofs committed")
+        return
+    bad = []
+    for p in proofs:
+        rec = ROOT / "bench" / "runs" / (p.name.replace(".pack.md.gz", ".json"))
+        if not rec.exists():
+            bad.append(f"{p.name}: no run record")
+            continue
+        want = json.loads(rec.read_text(encoding="utf-8")).get("pack", {}).get("prompt_sha256")
+        got = hashlib.sha256(gzip.decompress(p.read_bytes())).hexdigest()
+        if not want or got != want:
+            bad.append(f"{p.name}: hash mismatch")
+    add(not bad, "bench prompts", f"{len(proofs)} packed prompt(s) match their recorded sha256" if not bad else ", ".join(bad))
+
+
 def main() -> int:
     n = check_tests()
     check_cells()
@@ -225,6 +247,7 @@ def main() -> int:
     check_split()
     check_verify()
     check_bench()
+    check_bench_prompts()
 
     width = max(len(name) for _, name, _ in ROWS)
     for status, name, detail in ROWS:
