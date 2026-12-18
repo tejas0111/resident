@@ -57,6 +57,21 @@ and forks, which is the opposite of a retrieval loop's economics.
 - **Resume** exists because a long run is a long-horizon run: the contract preserves what
   a compaction would evict.
 
+## What this harness can send
+
+The largest single request recorded here is 3,330,001 provider-reported input tokens,
+from a 9.98 MiB packed prompt. The OpenCode CLI refuses larger attachments:
+
+```
+Cannot attach a directory, special file, or file larger than 10 MiB: prompt.md
+```
+
+Piping the prompt on stdin is not a substitute: a 14 MiB prompt sent that way was consumed
+incrementally (107 steps, maximum context around 240k tokens), not as one request. So in
+this environment a single request is capped at roughly 10 MiB of prompt, and a larger
+single request (for example a 4.14M-token one) needs the SubQ API directly rather than the
+CLI.
+
 ## What we do not claim
 
 - Not that Savant is better than any other model at reasoning. The claim is narrower: for
