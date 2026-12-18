@@ -149,6 +149,8 @@ def check_split() -> None:
         ("rag-iter", "examples/run-aiohttp-1m/split/rag-iter-200k.answer.md", "10/16", "0/16"),
         ("rag-topk", "examples/run-aiohttp-1m/split/rag-topk.answer.md", "3/16", "0/16"),
         ("1M", "examples/run-aiohttp-1m/split/1m-context.answer.md", "15/16", "15/16"),
+        ("100k", "examples/run-aiohttp-1m/dose/100k.answer.md", "8/16", "0/16"),
+        ("400k", "examples/run-aiohttp-1m/dose/400k.answer.md", "13/16", "13/16"),
     ]
     root = os.environ.get("AIOHTTP_ROOT")
     for name, answer, want_lex, want_strict in arms:

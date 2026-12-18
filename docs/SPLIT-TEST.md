@@ -36,6 +36,25 @@ and 200k grounds 3 of its 9. The honest reading: at 200k the arms can still name
 right files, but they cannot support the claims with evidence from those files; the whole
 request can. Strict is the lower bound, lexical the upper bound.
 
+## Dose curve
+
+Same task, same key, same model; only the budget changes (`run_eval.py --condition
+resident-200k --budget B`, then one request per arm):
+
+| Budget | Provider input | Lexical | Strict |
+| --- | --- | --- | --- |
+| 100k | 122,511 | 8/16 | **0/16** |
+| 200k | 236,434 | 9/16 | **3/16** |
+| 400k | 427,386 | 13/16 | **13/16** |
+| 700k | pending | -- | -- |
+| 1M | 1,064,394 | 15/16 | **15/16** |
+| 1.37M (whole) | 1,371,199 | 15/16 | **15/16** |
+
+Strict recall rises 0 -> 3 -> 13 -> 15, and the knee is between 200k and 400k. The task
+saturates at 1M: this measures the threshold for this task and key, not that 4M is
+required for it. The 1.37M request still cannot fit a 1M window -- that is arithmetic (see
+[`WHY-SAVANT.md`](WHY-SAVANT.md)) -- but its answer does not need every token.
+
 ## Per-fact outcomes
 
 | # | path | fact | whole | 200k | rag-iter | top-k |
