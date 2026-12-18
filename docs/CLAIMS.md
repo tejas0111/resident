@@ -26,6 +26,6 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Recorded run: 156/168 files read in full | README, `examples/run-T1-fhevm/README.md` | `meta.json` only; no per-file read log. The run README says ~270k of 781k tokens were read | self-reported |
 | Recorded run: 87/87 line-anchored citations valid | README | `resident.py verify examples/run-T1-fhevm/answer.md --root <fhevm@v0.7.0-4>` (124 unique citations, 87 line-anchored) | supported |
 | Pre-registered run: 13/14 lexical · 13/14 strict | README, `docs/EVALUATION.md` | no key, answer, score or dated ordering is shipped | unsupported |
-| Test suite: 56 tests | README | `python3 scripts/test_resident.py` | supported |
+| Test suite: 58 tests | README | `python3 scripts/test_resident.py` | supported |
 | Demo durations: 83s workflow cut · 91.5s brand film · 61s project film | `demo/README.md` | scripted durations; rendered files are not committed | estimate |
 | Token counts throughout the CLI | `docs/ARCHITECTURE.md` | `estimate_tokens` = characters / 4; planning only, never a billing number | estimate |

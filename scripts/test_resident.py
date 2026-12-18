@@ -27,6 +27,7 @@ run_eval = _load("run_eval", "run_eval.py")
 score_run = _load("score_run", "score_run.py")
 set_repo_url = _load("set_repo_url", "set_repo_url.py")
 seam_test = _load("seam_test", "seam_test.py")
+null_witness = _load("null_witness", "null_witness.py")
 
 
 class RepoUrlTests(unittest.TestCase):
@@ -325,6 +326,22 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(code, 0)  # heuristic quote miss is advisory by default
             self.assertIn("[QUOTE]", out)
             self.assertEqual(verify(strict=True)[0], 1)  # --strict-quotes makes it fail
+
+
+class NullWitnessTests(unittest.TestCase):
+    def test_patterns_expand_dotted_names(self):
+        self.assertEqual(null_witness.claim_patterns("no other caller of Impl.verify"), ["Impl", "verify"])
+
+    def test_planted_counterexample_is_found(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("x = 1\n")
+            self.assertEqual(null_witness.witness(root, "no place accepts raw_handle")["verdict"], "NOT_FOUND")
+            (root / "b.py").write_text("raw_handle = 1\n")
+            rep = null_witness.witness(root, "no place accepts raw_handle")
+            self.assertEqual(rep["verdict"], "FOUND")
+            self.assertEqual(rep["hits"][0]["path"], "b.py")
+            self.assertIn("artifact_manifest_sha256", rep)
 
 
 class SeamCliTests(unittest.TestCase):
