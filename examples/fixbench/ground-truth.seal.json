@@ -1,0 +1,21 @@
+{
+  "constructs": [
+    "BaseConnector.__init__",
+    "BaseConnector._cleanup",
+    "BaseConnector._get"
+  ],
+  "created_utc": "2026-12-18T15:44:22Z",
+  "failing_expression_line_at_parent": 772,
+  "fix_commit": "48f7b3d20cd663a09d22305e55d1ce9f8833a9a1",
+  "parent_commit": "45520f0c4a4fcc1abbde2c37550059481f724d52",
+  "repo": "aio-libs/aiohttp",
+  "schema": "fixbench-ground-truth-v1",
+  "source_files": [
+    "aiohttp/connector.py"
+  ],
+  "symptom": "TypeError: '<=' not supported between instances of 'float' and 'NoneType' when BaseConnector(keepalive_timeout=None) reuses a connection",
+  "test_names": [
+    "test_get_never_expires_with_keepalive_timeout_none",
+    "test_release_with_keepalive_timeout_none_schedules_no_cleanup"
+  ]
+}

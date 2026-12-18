@@ -207,6 +207,7 @@ Every number below is traceable to an artifact or a command in this repo;
 
 | What | Result | Where |
 | --- | --- | --- |
+| Fix localization, real maintainer commit | **4/4** sealed constructs · 13/13 citations · 1,318,035 input tokens | `examples/fixbench/` |
 | Near-window single request, prometheus 2.61M packed | **3,330,001 input tokens** (provider usage, 83.3% of 4M) · **10/12** strict sealed-key recall · 143/143 citations valid | `examples/run-prometheus-3m/` |
 | Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **strict 0-3/16 · lexical 3-10/16** · 89/89 and 143/143 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |

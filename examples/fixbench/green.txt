@@ -1,0 +1,1 @@
+OK: a never-expiring connection was reused with keepalive_timeout=None

@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/data/tmp/opencode/fixbench/aiohttp/../repro.py", line 37, in <module>
+    sys.exit(asyncio.run(main()))
+             ~~~~~~~~~~~^^^^^^^^
+  File "/usr/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 725, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/data/tmp/opencode/fixbench/aiohttp/../repro.py", line 24, in main
+    connection = await conn._get(key, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/tmp/opencode/fixbench/aiohttp/aiohttp/connector.py", line 772, in _get
+    if proto.is_connected() and t1 - t0 <= self._keepalive_timeout:
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'float' and 'NoneType'

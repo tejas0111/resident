@@ -1,0 +1,20 @@
+{
+  "ground_truth_seal_sha256": "9797bc1e004a2f166843f4633246f5c73fd05c6ae3657a65ae4ef8adbcf33303",
+  "sealed_constructs": {
+    "BaseConnector.__init__": true,
+    "BaseConnector._cleanup": true,
+    "BaseConnector._get": true
+  },
+  "mechanical_score": "4/4",
+  "citations": {
+    "checked": 13,
+    "bad": 0
+  },
+  "provider_usage": {
+    "input": 1318035,
+    "output": 1561,
+    "reasoning": 29699
+  },
+  "red_at_parent_exit": 1,
+  "green_at_fix_exit": 0
+}
