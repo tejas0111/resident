@@ -94,7 +94,7 @@ Fill `[REPO]` and `[HANDLE]`. Attach the brand film to post 1.
 > Runs in @opencode as one skill and three commands: `/resident-map`,
 > `/resident-checkpoint`, `/resident-verify`.
 >
-> MIT. Stdlib CLI. 37 tests. No vector DB, no chunker.
+> MIT. Stdlib CLI. 41 tests. No vector DB, no chunker.
 
 **5/ The proof**
 
@@ -188,7 +188,7 @@ Age:            18+ confirmed
 
 ```bash
 cd resident
-make test                     # 37 tests pass
+make test                     # 41 tests pass
 python3 scripts/resident.py manifest . --window 4000000
 git status                    # clean
 git log --oneline -3

@@ -102,7 +102,7 @@ resident/
 │   ├── resident.py           # manifest | pack | map | split | verify | zone | check | run | call
 │   ├── run_eval.py           # build eval prompts + coverage stats
 │   ├── score_run.py          # recall scoring against a sealed key
-│   └── test_resident.py      # stdlib unittest suite (37 cases)
+│   └── test_resident.py      # stdlib unittest suite (41 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # planted-defect fixture, sealed key, blind run
@@ -120,7 +120,7 @@ resident/
 2. [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) -- why this needs a 4M window, not retrieval.
 3. [`examples/walkthrough.md`](examples/walkthrough.md) -- real commands, real output.
 4. [`docs/COMPETITIVE-ANALYSIS.md`](docs/COMPETITIVE-ANALYSIS.md) -- the field and the win conditions.
-5. [`scripts/resident.py`](scripts/resident.py) -- stdlib CLI, 37 tests, deterministic output.
+5. [`scripts/resident.py`](scripts/resident.py) -- stdlib CLI, 41 tests, deterministic output.
 
 ## The CLI
 
@@ -156,7 +156,7 @@ Every number below comes from a command in this repo. Nothing is projected.
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Pre-registered run (key sealed first) | **13/14** lexical · **13/14** strict, quote-grounded | `docs/EVALUATION.md` |
-| Test suite | 37 tests | `scripts/test_resident.py` |
+| Test suite | 41 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
