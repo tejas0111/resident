@@ -117,22 +117,22 @@ resident/
 │   └── test_resident.py      # stdlib unittest suite (41 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
-├── calibration/              # planted-defect fixture, sealed key, blind run
+├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
 ├── examples/                 # real manifest output, packed prompt sample, walkthrough
-├── demo/                     # reproducible 83s narrated product reveal (Pillow -> ffmpeg)
+├── demo/                     # reproducible demo renderers (workflow cut, brand film, 3D film)
 ├── integrations/opencode/    # OpenCode install + /resident-map, /resident-checkpoint, /resident-verify
 ├── docs/                     # architecture, workflow, why long context, evaluation,
-│                             # competitive analysis, submission checklist
-└── tmp/                      # local scratch, git-ignored, never shipped
+│                             # claims ledger, competitive analysis, submission kit
 ```
 
 ## For judges: the 60-second path
 
-1. [`SKILL.md`](SKILL.md) -- the workflow in one page.
-2. [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) -- why this needs a 4M window, not retrieval.
-3. [`examples/walkthrough.md`](examples/walkthrough.md) -- real commands, real output.
-4. [`docs/COMPETITIVE-ANALYSIS.md`](docs/COMPETITIVE-ANALYSIS.md) -- the field and the win conditions.
-5. [`scripts/resident.py`](scripts/resident.py) -- stdlib CLI, 41 tests, deterministic output.
+1. [`SKILL.md`](SKILL.md) -- the workflow in one page: contract, zones, roles.
+2. [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) -- why this needs a 4M window, not retrieval: the 781k coverage table.
+3. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
+4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
+5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
+6. `make test` -- 41 tests, stdlib, no key, no network.
 
 ## The CLI
 
