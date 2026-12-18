@@ -1,5 +1,6 @@
 # Local scratch: never shipped, never committed.
 tmp/
+bench/work/
 
 # Python
 __pycache__/

@@ -29,6 +29,10 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Recorded run: 156/168 files read in full | README, `examples/run-T1-fhevm/README.md` | `meta.json` only; no per-file read log. The run README says ~270k of 781k tokens were read | self-reported |
 | Recorded run: 87/87 line-anchored citations valid | README | `resident.py verify examples/run-T1-fhevm/answer.md --root <fhevm@v0.7.0-4>` (124 unique citations, 87 line-anchored) | supported |
 | Pre-registered run: 13/14 lexical · 13/14 strict | README, `docs/EVALUATION.md` | no key, answer, score or dated ordering is shipped | unsupported |
-| Test suite: 72 tests | README | `python3 scripts/test_resident.py` | supported |
+| Test suite: 78 tests | README | `python3 scripts/test_resident.py` | supported |
 | Demo durations: 83s workflow cut · 91.5s brand film · 61s project film | `demo/README.md` | scripted durations; rendered files are not committed | estimate |
 | Token counts throughout the CLI | `docs/ARCHITECTURE.md` | `estimate_tokens` = characters / 4; planning only, never a billing number | estimate |
+| Multi-scenario benchmark records | README, `bench/` | one JSON per run with the prompt sha256, the key sha256, the OpenCode session id, provider usage, the answer and the deterministic score; `make judge` re-checks every sealed key hash | supported |
+| TSDB scenario: 3,841,033 provider input tokens (91.6% of the 4.19M window) | README, `bench/SUMMARY.md` | `bench/runs/prometheus-tsdb.whole.json`; regenerate with `python3 scripts/bench_charts.py` | supported (n=1) |
+| TSDB scenario: 2/10 strict vs 9/10 lexical | `bench/SUMMARY.md` | the answer cites 40/40 paths but few quotes are grounded near the cited range; strict requires that | supported -- a limit, not a win |
+| Line-numbered pack: 0/10 -> 10/10 strict on the decrypt task | README, `bench/SUMMARY.md` | `bench/runs/fhevm-decrypt.whole.json` vs `fhevm-decrypt-ln.whole.json`: same task, key, repo and model; the pack adds line numbers (+11% tokens); 98/98 citations | supported (n=1) |

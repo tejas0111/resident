@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "source": "live",
+  "scenario": "prometheus-tsdb",
+  "family": "durability / crash recovery",
+  "arm": "1m",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/prometheus",
+  "task": "bench/tasks/prometheus-tsdb.md",
+  "key": "bench/keys/prometheus-tsdb.md",
+  "key_sha256": "a92d28864d34ba93cd1cbc16f01cb9601288bc1498d4705e7dd0ac5e465aa492",
+  "start_utc": "2026-12-18T17:13:18Z",
+  "duration_s": 996.4,
+  "outcome": "succeeded",
+  "error": "",
+  "pack": {
+    "files": 430,
+    "tokens_estimate": 1010000,
+    "prompt_sha256": "b91b9dfbd649b8c58ea9eacb5a1ad74bbab60d922af7ff6ed67d67319e308620",
+    "bytes": 4055352,
+    "budget": 1000000,
+    "pack_log": "packed 430 files, ~1.01M tokens (25.3% of window, Green) -> /data/tmp/opencode/resident-skill/resident/bench/work/prometheus-tsdb.1m.pack.md"
+  },
+  "session": {
+    "id": "ses_d75db2b00ffe0xqlUwoKCN5zf9",
+    "title": "[redacted:session-title:ses_d75db2b00ffe0xqlUwoKCN5zf9]",
+    "tokens": {
+      "input": 1297342,
+      "output": 583,
+      "reasoning": 7248,
+      "cache": {
+        "read": 1308160,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "time": {
+      "created": 1797613999361,
+      "updated": 1797614995446,
+      "busy": 1797613999537,
+      "idle": 1797614995470,
+      "archived": 1797613999365
+    }
+  },
+  "usage": {
+    "input": 32,
+    "output": 574,
+    "reasoning": 7089,
+    "cache": {
+      "read": 1308160,
+      "write": 0
+    },
+    "prompt_tokens": 1308192
+  },
+  "answer": "bench/runs/prometheus-tsdb.1m.answer.md",
+  "score": {
+    "facts": 10,
+    "lexical": "0/10",
+    "strict": "0/10",
+    "lexical_recall": 0.0,
+    "strict_recall": 0.0,
+    "lexical_rows": [
+      {
+        "claim": "headAppenderBase.Commit writes the entire batch to the WAL before applying it to the Head: `if err := a.log(); err != nil {` triggers Rollback and a \"write to WAL\" error, and only afterwards do commitFloats/commitHistograms add the samples to memory.",
+        "path": "tsdb/head_append.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.24
+      },
+      {
+        "claim": "Out-of-order samples reach the WBL only after being inserted into the Head, and a WBL write failure is logged instead of returned (`Failed to log out of order samples into the WAL`), so OOO samples can be lost on restart while the append still reports success.",
+        "path": "tsdb/head_append.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.3
+      },
+      {
+        "claim": "When app.append returns an error, scrapeAndReport calls `_ = app.Rollback()` and throws away every sample already buffered by that scrape before opening a fresh appender to write stale markers.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.32
+      },
+      {
+        "claim": "flushPage only hands pages to the kernel with `w.segment.Write(p.buf[p.flushed:p.alloc])`; fsync happens on segment rotation (`w.fsync(prev)`) or WL.Close, not per record, so a power loss can drop the newest WAL pages.",
+        "path": "tsdb/wlog/wlog.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.17
+      },
+      {
+        "claim": "WL.Repair deletes every segment newer than the corrupted one (`os.Remove(filepath.Join(w.Dir(), s.name))`) and rewrites the corrupted segment only up to the recorded offset, discarding all records after a torn write.",
+        "path": "tsdb/wlog/wlog.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.18
+      },
+      {
+        "claim": "Checkpoint writes checkpoint.N into a temporary directory, fsyncs the final segment via cp.Close and the directory via df.Sync, then publishes it with `fileutil.Replace(cpdirtmp, cpdir)`; temporary checkpoints are skipped by listCheckpoints and deleted on open, so an interrupted checkpoint is never read as complete.",
+        "path": "tsdb/wlog/checkpoint.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.17
+      },
+      {
+        "claim": "Head.truncateWAL cuts a new segment, checkpoints only the lower two thirds of the closed segments (`last = first + (last-first)*2/3`), then calls h.wal.Truncate(last + 1), so segments after the checkpoint are never deleted.",
+        "path": "tsdb/head.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.18
+      },
+      {
+        "claim": "During WAL replay processWALSamples drops any sample at or below the series' m-mapped max time (`if s.T <= ms.mmMaxTime {`), so samples already materialised in chunk files are not appended to the Head a second time.",
+        "path": "tsdb/head_wal.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.33
+      },
+      {
+        "claim": "loadWAL discards every sample older than the Head's min valid time (`if sam.T < minValidTime {`), which DB.Open derives from the newest in-order block's MaxTime and raises to the mint persisted by the last WAL truncation, so already-compacted samples are not replayed twice.",
+        "path": "tsdb/head_wal.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.25
+      },
+      {
+        "claim": "DB.Compact truncates the WAL only for successfully compacted head ranges: `lastBlockMaxt = maxt` is assigned after compactHead returns nil, and the deferred db.head.truncateWAL(lastBlockMaxt) is a no-op while it is still math.MinInt64, so WAL data for a failed range is never removed.",
+        "path": "tsdb/db.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.13
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "headAppenderBase.Commit writes the entire batch to the WAL before applying it to the Head: `if err := a.log(); err != nil {` triggers Rollback and a \"write to WAL\" error, and only afterwards do commitFloats/commitHistograms add the samples to memory.",
+        "path": "tsdb/head_append.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.24,
+        "grounded_quote": false
+      },
+      {
+        "claim": "Out-of-order samples reach the WBL only after being inserted into the Head, and a WBL write failure is logged instead of returned (`Failed to log out of order samples into the WAL`), so OOO samples can be lost on restart while the append still reports success.",
+        "path": "tsdb/head_append.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.3,
+        "grounded_quote": false
+      },
+      {
+        "claim": "When app.append returns an error, scrapeAndReport calls `_ = app.Rollback()` and throws away every sample already buffered by that scrape before opening a fresh appender to write stale markers.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.32,
+        "grounded_quote": false
+      },
+      {
+        "claim": "flushPage only hands pages to the kernel with `w.segment.Write(p.buf[p.flushed:p.alloc])`; fsync happens on segment rotation (`w.fsync(prev)`) or WL.Close, not per record, so a power loss can drop the newest WAL pages.",
+        "path": "tsdb/wlog/wlog.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.17,
+        "grounded_quote": false
+      },
+      {
+        "claim": "WL.Repair deletes every segment newer than the corrupted one (`os.Remove(filepath.Join(w.Dir(), s.name))`) and rewrites the corrupted segment only up to the recorded offset, discarding all records after a torn write.",
+        "path": "tsdb/wlog/wlog.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.18,
+        "grounded_quote": false
+      },
+      {
+        "claim": "Checkpoint writes checkpoint.N into a temporary directory, fsyncs the final segment via cp.Close and the directory via df.Sync, then publishes it with `fileutil.Replace(cpdirtmp, cpdir)`; temporary checkpoints are skipped by listCheckpoints and deleted on open, so an interrupted checkpoint is never read as complete.",
+        "path": "tsdb/wlog/checkpoint.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.17,
+        "grounded_quote": false
+      },
+      {
+        "claim": "Head.truncateWAL cuts a new segment, checkpoints only the lower two thirds of the closed segments (`last = first + (last-first)*2/3`), then calls h.wal.Truncate(last + 1), so segments after the checkpoint are never deleted.",
+        "path": "tsdb/head.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.18,
+        "grounded_quote": false
+      },
+      {
+        "claim": "During WAL replay processWALSamples drops any sample at or below the series' m-mapped max time (`if s.T <= ms.mmMaxTime {`), so samples already materialised in chunk files are not appended to the Head a second time.",
+        "path": "tsdb/head_wal.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.33,
+        "grounded_quote": false
+      },
+      {
+        "claim": "loadWAL discards every sample older than the Head's min valid time (`if sam.T < minValidTime {`), which DB.Open derives from the newest in-order block's MaxTime and raises to the mint persisted by the last WAL truncation, so already-compacted samples are not replayed twice.",
+        "path": "tsdb/head_wal.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.25,
+        "grounded_quote": false
+      },
+      {
+        "claim": "DB.Compact truncates the WAL only for successfully compacted head ranges: `lastBlockMaxt = maxt` is assigned after compactHead returns nil, and the deferred db.head.truncateWAL(lastBlockMaxt) is a no-op while it is still math.MinInt64, so WAL data for a failed range is never removed.",
+        "path": "tsdb/db.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.13,
+        "grounded_quote": false
+      }
+    ],
+    "citations": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    }
+  },
+  "usage_note": "The provider reported input=32 with cache.read=1,308,160: the packed prompt was served from the prefix cache. prompt_tokens is their sum; the raw fields are unchanged.",
+  "ceiling": {
+    "visible": 0,
+    "total": 10,
+    "ratio": 0.0,
+    "per_fact": [
+      "tsdb/head_append.go",
+      "tsdb/head_append.go",
+      "scrape/scrape.go",
+      "tsdb/wlog/wlog.go",
+      "tsdb/wlog/wlog.go",
+      "tsdb/wlog/checkpoint.go",
+      "tsdb/head.go",
+      "tsdb/head_wal.go",
+      "tsdb/head_wal.go",
+      "tsdb/db.go"
+    ]
+  }
+}

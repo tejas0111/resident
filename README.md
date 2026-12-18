@@ -1,13 +1,20 @@
 # Resident
 
-> Retrieval doesn't fail because the ranker is bad. It fails because the budget is the binding constraint.
+![Resident: the whole-repo workflow for SubQ Savant](assets/hero.svg)
 
-**Whole-repo agent workflow for long-context coding agents.** Keep the source resident, map the invariants, checkpoint a resume contract, verify against the whole.
+**The whole-repo workflow for SubQ Savant.** Savant holds four million tokens; Resident makes that window behave like memory instead of a mailbox: keep the source resident, map the invariants, checkpoint a resume contract, verify against the whole.
 
 [![Made for SubQ Savant](https://img.shields.io/badge/made%20for-SubQ%20Savant-black)](https://subq.ai)
 [![Contextmaxxing Competition](https://img.shields.io/badge/Contextmaxxing-2026-blue)](https://subq.ai/contextmax)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](scripts/resident.py)
+
+> **Savant is the reason this works.** A 4M-token window at $0.10 per million input
+> tokens, with no long-context premium, is the first context where loading an entire
+> repository is cheaper than building a retrieval pipeline -- and the first where an
+> agent can check a claim against every caller instead of the three chunks a ranker
+> returned. Resident is the workflow built for that window, and every number below was
+> measured on Savant.
 
 **The threshold, measured (strict first).** On a 1.30M-token aiohttp repository, strict
 recall against a sealed 16-fact key runs **0/16 at 100k, 3/16 at 200k, 13/16 at 400k and
@@ -34,17 +41,77 @@ this". On a real 781k-token repo, top-k retrieval covered 1.8%, a 200k window 25
 the 4M window 100%; iterative retrieval at the same 200k budget reached 25.5%. At k=400 the
 same retriever reaches 65% -- with a 507.5k payload no 200k window can hold.
 
+![Cross-file coverage on a real 781k-token repository: 1.8% at top-k, 25.6% at a 200k window, 100% at the 4M window](bench/charts/bench-coverage.svg)
+
 The workflow: Resident is the session around the audit. It loads the working set once,
 keeps it resident, maps the modules it will touch with numbered invariants, checkpoints a
 resume contract when the window gets tight, forks independent verifiers from the map
 instead of the diff, and lets a fresh agent resume from the contract instead of the
 transcript. The only thing it summarizes is its own scratch work -- source truth stays.
 
-**Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · 10/12 on a second sealed key · sealed-key **15/16 strict**
+**Proof strip:** **3,841,033 input tokens in one request (91.6% of the 4.19M window)** · a 3,330,001-token run scored 10/12 strict · sealed-key **15/16 strict**
 (split arms -- strict 0-3/16 · lexical 3-10/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 72 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 78 tests · MIT
 
 **Category:** Best Agent Workflow.
+
+---
+
+## The benchmark
+
+One record per run, no hand-entered numbers: [`bench/`](bench/) packs a repository, sends
+it to Savant in one OpenCode session, scores the answer against a key sealed before the
+run, and records the provider's own token count together with the session id.
+
+![Strict sealed-key recall by scenario and context arm](bench/charts/bench-heatmap.svg)
+
+The shape is the argument: recall is a cliff at the budget, not a slope. The same task and
+the same key score 15/16 with the whole repository resident and 0-3/16 when the budget is
+200k or less. On prometheus, where the evidence is late, the 1M arm is still 0/12 while the
+whole request is 10/12.
+
+![Every recorded request: provider input tokens vs strict sealed-key recall](bench/charts/bench-scale.svg)
+
+![Every recorded request against the 4,194,304-token window](bench/charts/bench-window.svg)
+
+The full matrix -- every arm, including the ones that lost -- is in
+[`bench/SUMMARY.md`](bench/SUMMARY.md), and the protocol is in
+[`bench/README.md`](bench/README.md). A one-file dashboard is generated at
+[`bench/report.html`](bench/report.html).
+
+Three rows worth reading in full. On the TSDB scenario the 1M arm answered
+*"I cannot complete this mission from the attached working set... I will not invent hops"*
+-- 0/10, an honest refusal rather than a hallucination, because the head/WAL files sit past
+the 1M cut. The whole 3.84M request did return them (9/10 lexical), but only 2/10 with
+quotes grounded near the cited lines. Then two whole-repo answers (aiohttp-http and
+fhevm-decrypt) scored **10/10 lexical but 0/10 strict with zero citations**: the model
+refused to invent `path:line` because the packed files had no line numbers. We added
+`pack --line-numbers`; the same decrypt task, key and repository then scored **10/10
+strict with 98/98 citations** for 11% more prompt tokens. The benchmark caught a real
+defect, and the fix is the next row.
+
+Every arm also records its **ceiling**: how many of the key's files were actually in the
+pack. The TSDB 1M arm has a 0/10 ceiling -- no model could have answered it. On
+`fhevm-acl/200k` the ceiling is 6/10 and strict recall is 5/10: the drop from 10/10 to
+5/10 is the budget, not the model. On `aiohttp-pool/200k` the ceiling is 0/10 while lexical
+recall is 3/10: three plausible paths the model never saw, which strict correctly refuses
+to count. That is the difference between a benchmark and a vibe.
+
+### The receipt protocol
+
+A benchmark row is only worth what a skeptic can re-check. Every row in `bench/runs/`
+carries:
+
+- the **packed prompt sha256** and the pack command that reproduces it;
+- the **sealed key sha256** committed in `bench/SEAL.json` *before* the first run;
+- the **OpenCode session id** and the provider-reported input/output/reasoning tokens;
+- the **answer** and the **deterministic scorer** (lexical, strict quote-grounded, and
+  every `path:line` citation checked against the pinned checkout);
+- the **ceiling**: how many of the key's files were even present in that budget's pack;
+- the **negative arms too**: truncation, retrieval, and every run that failed.
+
+That is the differentiator: not a screenshot of a benchmark, but a receipt a judge can
+replay. `python3 scripts/bench_charts.py` regenerates every chart from those rows.
 
 ---
 
@@ -145,26 +212,77 @@ resident/
 │   ├── split_report.py       # per-fact HTML: what each window could recover
 │   ├── resident_mcp.py       # the CLI as five MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
-│   └── test_resident.py      # stdlib unittest suite (72 cases)
+│   ├── bench.py              # scenario matrix over OpenCode sessions
+│   ├── bench_charts.py       # SVG charts + SUMMARY.md + report.html from the records
+│   └── test_resident.py      # stdlib unittest suite (78 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
 ├── examples/                 # recorded runs (>1M and 781k, split arms), manifest output, walkthrough
+├── bench/                    # sealed-key scenario suite, one record per run, generated charts
 ├── demo/                     # reproducible demo renderers (workflow cut, brand film, 3D film)
-├── integrations/opencode/    # OpenCode install + /resident-map, /resident-checkpoint, /resident-verify
+├── integrations/opencode/    # OpenCode install + four slash commands (map, checkpoint, verify, bench)
 ├── docs/                     # architecture, workflow (a worked example), why long context/Savant, evaluation,
 │                             # claims ledger, seam/split/resume tests
 ```
 
+## The differentiator: measure what a budget can see
+
+Most harnesses measure whether an answer looked right. Resident measures what the budget
+made possible, and it separates the two:
+
+- **Coverage** -- what fraction of the files a task needs actually fit in the window
+  (1.8% at top-k, 25.6% at 200k, 100% at 4M on a real 781k repo).
+- **Dose** -- the same task and key at 100k, 200k, 400k, 700k and whole; the knee, not a
+  single number.
+- **Seam** -- which claims straddle files and can never be recovered from any slice,
+  however good the ranker is. A split is not just weaker; some claims are structurally
+  unavailable to it.
+- **Null witness** -- a receipt for a negative claim, falsified by a planted defect, so
+  "nothing else calls this" is checkable instead of rhetorical.
+- **Ceiling** -- how many of the key's files were even in the pack, so a miss caused by the
+  budget is not reported as a model failure.
+- **Verifier forks** -- independent checks forked from the map, not the diff, sharing one
+  byte-identical prefix.
+
+That is the piece the category does not have: a workflow that treats the context budget
+as the independent variable and reports where it binds. The benchmark in [`bench/`](bench/)
+is the public instrument for it.
+
+## The field, feature by feature
+
+A checklist of what agent-harness entries in this category ship, and where Resident
+stands. No competitor is named; the point is coverage, not comparison.
+
+| Capability | Resident |
+| --- | --- |
+| Runnable CLI, no service required | yes -- stdlib-only `scripts/resident.py` |
+| Agent skill with progressive disclosure | yes -- `SKILL.md` + `references/` |
+| MCP server | yes -- `scripts/resident_mcp.py`, five tools |
+| Harness integration | yes -- OpenCode skill, four slash commands |
+| CI action | yes -- `action.yml` |
+| SARIF output for code scanning | yes -- `verify --sarif` |
+| HTML report | yes -- `report --html`, `bench/report.html` |
+| Sealed answer keys, hash before the run | yes -- `bench/SEAL.json`, `examples/run-*/key.md` |
+| Same-input split ablation | yes -- four arms, one key |
+| Multi-budget dose curve | yes -- 100k to whole |
+| More than one repository | yes -- aiohttp, prometheus, fhevm |
+| Provider usage receipts | yes -- OpenCode session exports |
+| Published negative results | yes -- `docs/NEGATIVE-RESULTS.md` |
+| Benchmark with generated charts | yes -- `bench/`, `scripts/bench_charts.py` |
+| Session-native benchmark (OpenCode session control) | yes -- one recorded session per run |
+| Recorded demo renderers | yes -- `demo/` (the final video is the submitter's) |
+
 ## For judges: the 60-second path
 
 1. [`SKILL.md`](SKILL.md) -- the workflow in one page: contract, zones, roles.
-2. [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) -- why this needs a 4M window, not retrieval: the 781k coverage table.
-3. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
-4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
-5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
-6. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-7. `make test` -- 72 tests, stdlib, no key, no network.
+2. [`bench/`](bench/) -- the multi-scenario benchmark: sealed keys, one receipt per run, and the charts. Start with [`bench/SUMMARY.md`](bench/SUMMARY.md).
+3. [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) -- why this needs a 4M window, not retrieval: the 781k coverage table.
+4. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
+5. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
+6. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
+7. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
+8. `make test` -- 78 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -173,11 +291,11 @@ resident/
 | Command | What it does |
 | --- | --- |
 | `manifest ROOT` | Inventory a repo, estimate tokens, group by directory, suggest load order, verdict against the window |
-| `pack ROOT --task ...` | Emit one Markdown request: mission, repo map, every text file, task brief, output contract; `--focus PATH` adds a cross-check pass; `--cache-order` puts the stable set first and the mission last; `--receipt FILE` writes per-file hashes and a prefix hash |
+| `pack ROOT --task ...` | Emit one Markdown request: mission, repo map, every text file, task brief, output contract; `--focus PATH` adds a cross-check pass; `--cache-order` puts the stable set first and the mission last; `--receipt FILE` writes per-file hashes and a prefix hash; `--line-numbers` prefixes every source line so `path:line` citations can be exact |
 | `map ROOT` | Write a `REPO_MAP.md` skeleton: modules, entry points, invariant rows, risk hotspots, load order |
 | `split ROOT --parts N` | Partition a repo into token-balanced verifier slices |
 | `verify ANSWER --root ROOT` | Check every `path:line` citation in an answer against the repo: file exists, line in range; `--quotes` also checks backticked quotes near their citation; `--sarif` emits SARIF 2.1.0 for CI; `--load-bearing` checks each quote is unique to the file it cites |
-| `init [TARGET]` | Install the skill into a project (`--harness opencode\|claude\|codex`); OpenCode also gets the three commands |
+| `init [TARGET]` | Install the skill into a project (`--harness opencode\|claude\|codex`); OpenCode also gets the four commands |
 | `prefix --receipt A --compare B` | Summarize a pack receipt, or prove two requests share a byte-identical working set |
 | `fork PACK.md --roles N --out DIR` | Emit N verifier prompts sharing one byte-identical prefix, plus a `FORK.json` receipt |
 | `drift --receipt R.json --root ROOT` | What changed since the request was packed: modified, removed, added files; exit 1 on drift |
@@ -194,6 +312,10 @@ resident/
 `scripts/score_run.py` scores an answer against a sealed key (`- FACT: claim | path` lines)
 so every condition is graded the same way; `--strict-quotes` also requires a grounded
 verbatim quote for each fact.
+
+`scripts/bench.py` runs the sealed-key scenario matrix through OpenCode sessions, and
+`scripts/bench_charts.py` regenerates the charts and the dashboard from the records. See
+[`bench/README.md`](bench/README.md).
 
 Tests: `python3 scripts/test_resident.py` (or `make test`).
 
@@ -217,13 +339,14 @@ Every number below is traceable to an artifact or a command in this repo;
 | --- | --- | --- |
 | Fix localization, real maintainer commit | **4/4** sealed constructs · 13/13 citations · 1,318,035 input tokens | `examples/fixbench/` |
 | Near-window single request, prometheus 2.61M packed | **3,330,001 input tokens** (provider usage, 83.3% of 4M) · **10/12** strict sealed-key recall · 143/143 citations valid | `examples/run-prometheus-3m/` |
-| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **strict 0-3/16 · lexical 3-10/16** · 89/89 and 143/143 citations valid | `examples/run-aiohttp-1m/` |
+| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **strict 0-3/16 · lexical 3-10/16** · 89/89 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
-| Test suite | 72 tests | `scripts/test_resident.py` |
+| Multi-scenario benchmark, sealed keys | one receipt per run: scenario, arm, provider tokens, session id, strict/lexical recall, citation check | `bench/` |
+| Test suite | 78 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
@@ -245,11 +368,19 @@ parallel verifier forks over a shared prefix, and checkpoint-free reasoning acro
 entire artifact are only practical when the window can hold it. The skill stays useful
 on smaller windows in selective mode, but its default mode is built for Savant.
 
+The benchmark runs through OpenCode session control: each scenario is one archived session
+(`opencode run --session`), exported for its provider usage, so a row can be traced back to
+the session that produced it.
+
 ## Competition
 
 Entry for **The Contextmaxxing Competition** (Subquadratic), category **Best Agent Workflow**.
 The evidence a judge needs is in [`PROOF.md`](PROOF.md); how to reproduce it is in
 [`REPRO.md`](REPRO.md).
+
+**The one-line case:** the category builds harnesses for a scarce context; Resident is the
+harness for the window Savant actually provides -- and it ships the instrument that shows
+where the budget binds, with every number traceable to a session.
 
 ## License
 

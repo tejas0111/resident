@@ -2,7 +2,7 @@
 
 Resident is a portable skill, but OpenCode is where it was built -- and OpenCode is
 Subquadratic's official partner surface for Savant. This directory turns the repo into a
-native OpenCode workflow: one skill plus three slash commands.
+native OpenCode workflow: one skill plus four slash commands.
 
 Format follows the OpenCode docs: skills live at `.opencode/skills/<id>/SKILL.md`,
 commands at `.opencode/commands/<name>.md`.
@@ -35,6 +35,7 @@ shared location instead, add it to `opencode.jsonc`:
 | `/resident-map /path/to/repo` | Sizes the repo, loads it, writes `REPO_MAP.md` with numbered invariants |
 | `/resident-checkpoint` | Writes and validates `CHECKPOINT.md` (resume contract) |
 | `/resident-verify src/auth` | Verifies a change against the whole repo and the invariants |
+| `/resident-bench` | Runs the sealed-key scenario matrix and regenerates the charts |
 
 Typical session:
 

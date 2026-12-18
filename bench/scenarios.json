@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "description": "Sealed-key scenario suite. Every key is hashed in SEAL.json before the first run.",
+  "scenarios": [
+    {
+      "id": "aiohttp-pool",
+      "family": "connection lifecycle",
+      "repo": ".checkouts/aiohttp",
+      "task": "bench/tasks/aiohttp-pool.md",
+      "key": "bench/keys/aiohttp-pool.md",
+      "arms": ["whole", "200k"]
+    },
+    {
+      "id": "prometheus-tsdb",
+      "family": "durability / crash recovery",
+      "repo": ".checkouts/prometheus",
+      "task": "bench/tasks/prometheus-tsdb.md",
+      "key": "bench/keys/prometheus-tsdb.md",
+      "pack_args": ["--exclude", "web/*", "--exclude", "documentation/*", "--exclude", "discovery/*", "--exclude", "promql/*", "--exclude", "*.md", "--exclude", ".github/*", "--exclude", ".agents/*", "--exclude", "ui/*"],
+      "arms": ["whole", "1m"]
+    },
+    {
+      "id": "fhevm-acl",
+      "family": "access control",
+      "repo": ".checkouts/fhevm",
+      "task": "bench/tasks/fhevm-acl.md",
+      "key": "bench/keys/fhevm-acl.md",
+      "arms": ["whole", "200k"]
+    },
+    {
+      "id": "aiohttp-http",
+      "family": "message framing",
+      "repo": ".checkouts/aiohttp",
+      "task": "bench/tasks/aiohttp-http.md",
+      "key": "bench/keys/aiohttp-http.md",
+      "arms": ["whole", "200k"]
+    },
+    {
+      "id": "fhevm-decrypt",
+      "family": "decryption lifecycle",
+      "repo": ".checkouts/fhevm",
+      "task": "bench/tasks/fhevm-decrypt.md",
+      "key": "bench/keys/fhevm-decrypt.md",
+      "arms": ["whole", "200k"]
+    },
+    {
+      "id": "fhevm-decrypt-ln",
+      "family": "decryption lifecycle, line-numbered pack",
+      "repo": ".checkouts/fhevm",
+      "task": "bench/tasks/fhevm-decrypt.md",
+      "key": "bench/keys/fhevm-decrypt.md",
+      "pack_args": ["--line-numbers"],
+      "arms": ["whole"]
+    }
+  ]
+}

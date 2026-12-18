@@ -59,19 +59,22 @@ and forks, which is the opposite of a retrieval loop's economics.
 
 ## What this harness has actually sent
 
-The largest single request recorded here is 3,330,001 provider-reported input tokens,
-from a 9.98 MiB packed prompt. The CLI refuses any *single* attachment over 10 MiB:
+The largest single request recorded here is **3,841,033 provider-reported input tokens**
+(91.6% of the 4.19M window) in [`bench/runs/prometheus-tsdb.whole.json`](../bench/runs/prometheus-tsdb.whole.json),
+from a 12.15 MB packed prompt. The CLI refuses any *single attachment* over 10 MiB:
 
 ```
 Cannot attach a directory, special file, or file larger than 10 MiB: prompt.md
 ```
 
 That is a per-file limit, not a per-request one: several `--file` flags merge into one
-user message, and the local HTTP API accepts an arbitrary prompt body. So a larger single
-request is technically possible. What is not possible is *predicting* its provider token
-count: the same `chars/4` estimate landed within 5% on aiohttp (1.31M -> 1.371M) and 27%
-low on prometheus (2.61M -> 3.33M). A request aimed just past 4.14M could as easily
-overshoot the 4.19M window as reach it, so we have not gambled a run on it.
+user message, and the message itself (stdin or the local HTTP API) accepts an arbitrary
+prompt body -- the 3.84M request was sent through stdin. So a larger single request is
+technically possible. What is not possible is *predicting* its provider token count: the
+same `chars/4` estimate landed within 5% on aiohttp (1.31M -> 1.371M), 27% low on
+prometheus (2.61M -> 3.33M) and 26% low on the TSDB scenario (3.04M -> 3.84M). A request
+aimed just past 4.14M could as easily overshoot the 4.19M window as reach it, so we have
+not gambled a run on it.
 
 ## What we do not claim
 

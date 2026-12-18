@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "source": "recorded",
+  "scenario": "aiohttp-timeout",
+  "family": "client timeout lifecycle",
+  "arm": "1m",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/aiohttp",
+  "task": "examples/run-aiohttp-1m/task.md",
+  "key": "examples/run-aiohttp-1m/key.md",
+  "key_sha256": "06412a8ef4b24a52f9cea658f532034a6a10763a0edccd0692f0a2c7b8d9630e",
+  "outcome": "succeeded",
+  "pack": {},
+  "session": {
+    "id": null,
+    "tokens": {
+      "input": 1064394,
+      "output": 5695,
+      "reasoning": 134459,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  },
+  "usage": {
+    "input": 1064394,
+    "output": 5695,
+    "reasoning": 134459,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "answer": "examples/run-aiohttp-1m/split/1m-context.answer.md",
+  "score": {
+    "facts": 16,
+    "lexical": "15/16",
+    "strict": "15/16",
+    "lexical_recall": 0.9375,
+    "strict_recall": 0.9375,
+    "lexical_rows": [
+      {
+        "claim": "ClientTimeout is a frozen dataclass with total: float | None = 5 * 60, connect: float | None = None, sock_read: float | None = None, sock_connect: float | None = None and ceil_threshold: float = 5.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.9
+      },
+      {
+        "claim": "ClientSession.__init__ replaces a sentinel or None timeout with ClientTimeout() and raises ValueError for a non-ClientTimeout, and ClientSession._request then uses real_timeout = self._timeout if timeout is sentinel or timeout is None else timeout.",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73
+      },
+      {
+        "claim": "ClientSession._request builds TimeoutHandle(self._loop, real_timeout.total, ceil_threshold=real_timeout.ceil_threshold), starts it with tm.start(), and wraps the whole request and redirect loop in with timer: where timer = tm.timer().",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.88
+      },
+      {
+        "claim": "TimerContext.timeout cancels every task that entered the context and assert_timeout raises TimeoutError once cancelled, while TimerContext.__exit__ converts asyncio.CancelledError into TimeoutError after enter_task.uncancel().",
+        "path": "aiohttp/helpers.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.84
+      },
+      {
+        "claim": "BaseConnector.connect bounds pool acquisition with ceil_timeout(timeout.connect, timeout.ceil_threshold), and TCPConnector._wrap_create_connection, UnixConnector._create_connection and NamedPipeConnector._create_connection bound socket creation with ceil_timeout(timeout.sock_connect, ceil_threshold=timeout.ceil_threshold).",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65
+      },
+      {
+        "claim": "BaseConnector._resolve_host and _resolve_host_with_throttle take no timeout argument, so DNS resolution is not bounded by any ClientTimeout field and is only stopped by cancellation from the total timer.",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.64
+      },
+      {
+        "claim": "ClientSession._request puts read_timeout=real_timeout.sock_read and timeout_ceil_threshold=self._connector._timeout_ceil_threshold into ResponseParams, and ResponseHandler.set_response_params stores them as _read_timeout and _timeout_ceil_threshold.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8
+      },
+      {
+        "claim": "ResponseHandler._reschedule_timeout arms the read deadline with self._loop.call_later(timeout, self._on_read_timeout); start_timeout, data_received on non-empty data and resume_reading (when the payload is not at EOF) call it, while _drop_timeout cancels the handle on eof_received, pause_reading, set_exception and payload EOF.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.79
+      },
+      {
+        "claim": "ResponseHandler._on_read_timeout builds SocketTimeoutError(\"Timeout on reading data from socket\") and sets it as the exception on both the protocol and the payload; SocketTimeoutError subclasses ServerTimeoutError, itself an asyncio.TimeoutError.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.83
+      },
+      {
+        "claim": "A response-body read that hangs is governed by sock_read through ResponseHandler._on_read_timeout, while the total timeout still bounds it because StreamReader._wait enters with self._timer around the wait.",
+        "path": "aiohttp/streams.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.95
+      },
+      {
+        "claim": "HttpParser constructs each payload StreamReader with timer=self.timer, StreamReader._wait runs the wait under with self._timer, and StreamReader._read_nowait calls self._timer.assert_timeout().",
+        "path": "aiohttp/http_parser.py",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.71
+      },
+      {
+        "claim": "The only timeout-value validation is ClientTimeout.__post_init__, which clamps total to max(total, connect or 0, sock_read or 0, sock_connect or 0) and raises ValueError only when total == 0; ClientSession.__init__ checks only isinstance(timeout, ClientTimeout), and negative connect, sock_read, sock_connect or ceil_threshold values are never rejected.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81
+      },
+      {
+        "claim": "Server-side timeouts are independent of ClientTimeout: RequestHandler defaults to keepalive_timeout=3630 and lingering_time=10.0, RequestHandler.shutdown defaults to timeout=15.0, and web.run_app defaults to shutdown_timeout=60.0 and keepalive_timeout=75.0, forwarded through AppRunner to the server.",
+        "path": "aiohttp/web_protocol.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.82
+      },
+      {
+        "claim": "ClientWSTimeout(ws_receive=None, ws_close=None) is the WebSocket timeout type with DEFAULT_WS_CLIENT_TIMEOUT = ClientWSTimeout(ws_receive=None, ws_close=10.0); ClientSession.ws_connect converts a bare float to ClientWSTimeout(ws_close=...) and rewrites conn_proto.read_timeout to None or max(ws_timeout.ws_receive, conn_proto.read_timeout), while ClientWebSocketResponse.receive uses asyncio.timeout(receive_timeout) and close uses asyncio.timeout(self._timeout.ws_close).",
+        "path": "aiohttp/client_ws.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81
+      },
+      {
+        "claim": "TCPConnector._start_tls_connection passes ssl_handshake_timeout=timeout.total to start_tls, the only place timeout.total is handed to asyncio connection setup.",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75
+      },
+      {
+        "claim": "Passing timeout=None to ClientSession._request does not disable timeouts because it falls back to the session's ClientTimeout; disabling requires ClientTimeout(total=None), for which __post_init__ returns early.",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.72
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "ClientTimeout is a frozen dataclass with total: float | None = 5 * 60, connect: float | None = None, sock_read: float | None = None, sock_connect: float | None = None and ceil_threshold: float = 5.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.9,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ClientSession.__init__ replaces a sentinel or None timeout with ClientTimeout() and raises ValueError for a non-ClientTimeout, and ClientSession._request then uses real_timeout = self._timeout if timeout is sentinel or timeout is None else timeout.",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ClientSession._request builds TimeoutHandle(self._loop, real_timeout.total, ceil_threshold=real_timeout.ceil_threshold), starts it with tm.start(), and wraps the whole request and redirect loop in with timer: where timer = tm.timer().",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.88,
+        "grounded_quote": true
+      },
+      {
+        "claim": "TimerContext.timeout cancels every task that entered the context and assert_timeout raises TimeoutError once cancelled, while TimerContext.__exit__ converts asyncio.CancelledError into TimeoutError after enter_task.uncancel().",
+        "path": "aiohttp/helpers.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.84,
+        "grounded_quote": true
+      },
+      {
+        "claim": "BaseConnector.connect bounds pool acquisition with ceil_timeout(timeout.connect, timeout.ceil_threshold), and TCPConnector._wrap_create_connection, UnixConnector._create_connection and NamedPipeConnector._create_connection bound socket creation with ceil_timeout(timeout.sock_connect, ceil_threshold=timeout.ceil_threshold).",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65,
+        "grounded_quote": true
+      },
+      {
+        "claim": "BaseConnector._resolve_host and _resolve_host_with_throttle take no timeout argument, so DNS resolution is not bounded by any ClientTimeout field and is only stopped by cancellation from the total timer.",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.64,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ClientSession._request puts read_timeout=real_timeout.sock_read and timeout_ceil_threshold=self._connector._timeout_ceil_threshold into ResponseParams, and ResponseHandler.set_response_params stores them as _read_timeout and _timeout_ceil_threshold.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.8,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ResponseHandler._reschedule_timeout arms the read deadline with self._loop.call_later(timeout, self._on_read_timeout); start_timeout, data_received on non-empty data and resume_reading (when the payload is not at EOF) call it, while _drop_timeout cancels the handle on eof_received, pause_reading, set_exception and payload EOF.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.79,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ResponseHandler._on_read_timeout builds SocketTimeoutError(\"Timeout on reading data from socket\") and sets it as the exception on both the protocol and the payload; SocketTimeoutError subclasses ServerTimeoutError, itself an asyncio.TimeoutError.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.83,
+        "grounded_quote": true
+      },
+      {
+        "claim": "A response-body read that hangs is governed by sock_read through ResponseHandler._on_read_timeout, while the total timeout still bounds it because StreamReader._wait enters with self._timer around the wait.",
+        "path": "aiohttp/streams.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.95,
+        "grounded_quote": true
+      },
+      {
+        "claim": "HttpParser constructs each payload StreamReader with timer=self.timer, StreamReader._wait runs the wait under with self._timer, and StreamReader._read_nowait calls self._timer.assert_timeout().",
+        "path": "aiohttp/http_parser.py",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.71,
+        "grounded_quote": false
+      },
+      {
+        "claim": "The only timeout-value validation is ClientTimeout.__post_init__, which clamps total to max(total, connect or 0, sock_read or 0, sock_connect or 0) and raises ValueError only when total == 0; ClientSession.__init__ checks only isinstance(timeout, ClientTimeout), and negative connect, sock_read, sock_connect or ceil_threshold values are never rejected.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81,
+        "grounded_quote": true
+      },
+      {
+        "claim": "Server-side timeouts are independent of ClientTimeout: RequestHandler defaults to keepalive_timeout=3630 and lingering_time=10.0, RequestHandler.shutdown defaults to timeout=15.0, and web.run_app defaults to shutdown_timeout=60.0 and keepalive_timeout=75.0, forwarded through AppRunner to the server.",
+        "path": "aiohttp/web_protocol.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.82,
+        "grounded_quote": true
+      },
+      {
+        "claim": "ClientWSTimeout(ws_receive=None, ws_close=None) is the WebSocket timeout type with DEFAULT_WS_CLIENT_TIMEOUT = ClientWSTimeout(ws_receive=None, ws_close=10.0); ClientSession.ws_connect converts a bare float to ClientWSTimeout(ws_close=...) and rewrites conn_proto.read_timeout to None or max(ws_timeout.ws_receive, conn_proto.read_timeout), while ClientWebSocketResponse.receive uses asyncio.timeout(receive_timeout) and close uses asyncio.timeout(self._timeout.ws_close).",
+        "path": "aiohttp/client_ws.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81,
+        "grounded_quote": true
+      },
+      {
+        "claim": "TCPConnector._start_tls_connection passes ssl_handshake_timeout=timeout.total to start_tls, the only place timeout.total is handed to asyncio connection setup.",
+        "path": "aiohttp/connector.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75,
+        "grounded_quote": true
+      },
+      {
+        "claim": "Passing timeout=None to ClientSession._request does not disable timeouts because it falls back to the session's ClientTimeout; disabling requires ClientTimeout(total=None), for which __post_init__ returns early.",
+        "path": "aiohttp/client.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.72,
+        "grounded_quote": true
+      }
+    ],
+    "citations": {
+      "checked": 106,
+      "ok": 106,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 158,
+      "ok": 151,
+      "bad": 7
+    }
+  }
+}

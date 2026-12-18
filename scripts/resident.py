@@ -450,6 +450,7 @@ def build_pack(
     include_secrets: bool = False,
     focus: str = "",
     cache_order: bool = False,
+    line_numbers: bool = False,
 ) -> tuple[str, list[FileInfo], list[FileInfo]]:
     order = suggest_load_order(files)
     included: list[FileInfo] = []
@@ -488,6 +489,10 @@ def build_pack(
         "",
         "- The working set is already here. Do not ask for files that are present.",
         "- Cite claims as `path:line` or `path:start-end`.",
+        *(
+            ["- Every source line is prefixed with its line number as `NNNN|text`; cite those numbers."]
+            if line_numbers else []
+        ),
         "- Never edit from memory: quote the source you are changing.",
         "- Separate facts from inferences and mark inferences.",
         "- If something is missing, say what and why it matters.",
@@ -532,7 +537,10 @@ def build_pack(
         out.append(f"### `{safe_path(f.path)}`")
         out.append("")
         out.append(fence + lang)
-        out.append(text.rstrip("\n"))
+        body = text.rstrip("\n")
+        if line_numbers:
+            body = "\n".join(f"{i}|{ln}" for i, ln in enumerate(body.splitlines(), 1))
+        out.append(body)
         out.append(fence)
         out.append("")
 
@@ -875,6 +883,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
         args.include_secrets,
         args.focus,
         args.cache_order,
+        getattr(args, "line_numbers", False),
     )
     request_tokens = estimate_tokens(prompt)
     zone = zone_for(request_tokens, args.window)
@@ -1525,13 +1534,15 @@ def cmd_init(args: argparse.Namespace) -> int:
     if cmd_rel:
         dest = target / cmd_rel
         dest.mkdir(parents=True, exist_ok=True)
+        names = []
         for f in sorted((src / "integrations/opencode/commands").glob("*.md")):
             shutil.copy2(f, dest / f.name)
+            names.append("/" + f.stem)
             copied += 1
     print(f"installed {copied} files for {args.harness} into {target}")
     print(f"  skill:    {skill_dir}")
     if cmd_rel:
-        print(f"  commands: {target / cmd_rel}  (/resident-map, /resident-checkpoint, /resident-verify)")
+        print(f"  commands: {target / cmd_rel}  ({', '.join(names)})")
     return 0
 
 
@@ -1596,6 +1607,7 @@ def build_parser() -> argparse.ArgumentParser:
     pk.add_argument("--force", action="store_true", help="write even if over the window")
     pk.add_argument("--cache-order", action="store_true", help="stable working set first, mission last, for prefix reuse")
     pk.add_argument("--receipt", help="write a prefix receipt (per-file hashes, prefix hash, mission hash) here")
+    pk.add_argument("--line-numbers", action="store_true", help="prefix every source line with its line number (NNNN|text) so citations can be exact")
     pk.set_defaults(func=cmd_pack)
 
     mp = sub.add_parser("map", help="write a REPO_MAP.md skeleton from the manifest")

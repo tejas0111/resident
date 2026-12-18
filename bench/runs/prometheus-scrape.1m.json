@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "source": "recorded",
+  "scenario": "prometheus-scrape",
+  "family": "scrape -> storage",
+  "arm": "1m",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/prometheus",
+  "task": "examples/run-prometheus-3m/task.md",
+  "key": "examples/run-prometheus-3m/key.md",
+  "key_sha256": "25f7435c758f0189a09c707ce2e90b944ddc83e22959a5c922549280c4da393f",
+  "outcome": "succeeded",
+  "pack": {},
+  "session": {
+    "id": null,
+    "tokens": {
+      "input": 1308022,
+      "output": 8765,
+      "reasoning": 36943,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  },
+  "usage": {
+    "input": 1308022,
+    "output": 8765,
+    "reasoning": 36943,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "answer": "examples/run-prometheus-3m/split/1m.answer.md",
+  "score": {
+    "facts": 12,
+    "lexical": "8/12",
+    "strict": "0/12",
+    "lexical_recall": 0.6667,
+    "strict_recall": 0.0,
+    "lexical_rows": [
+      {
+        "claim": "`scrapeLoop.run` calls `sl.scrapeAndReport(last, scrapeTime, errc)` in each loop iteration, and `scrapeAndReport` builds `scrapeCtx` with `context.WithTimeout(trace.ContextWithSpan(sl.parentCtx, span), sl.timeout)` before `sl.scraper.scrape(scrapeCtx)`, which `targetScraper.scrape` executes as `s.client.Do(s.req.WithContext(ctx))`.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.5
+      },
+      {
+        "claim": "`targetScraper.readResponse` returns `resp.Header.Get(\"Content-Type\")` only after a 200 response and a successful body copy, and `scrapeLoopAppender.append` passes that content type to `textparse.New` (with `FallbackContentType: sl.fallbackScrapeProtocol`) to select the parser.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75
+      },
+      {
+        "claim": "`scrapeLoop.appender` returns `scrapeLoopAppenderV2` wrapping `sl.appendableV2.AppenderV2(sl.appenderCtx)` when `sl.appendableV2 != nil`, otherwise `scrapeLoopAppender` wrapping `sl.appendable.Appender(sl.appenderCtx)`, and `scrapeAndReport`'s deferred finalizer calls `app.Commit()` on success or `app.Rollback()` on error.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.37
+      },
+      {
+        "claim": "`scrapeLoopAppender.append` consumes one entry with `p.Next()`, reads it via `p.Series()` or `p.Histogram()`, looks the series up with `sl.cache.get(met)`, and on a cache miss builds the final label set with `p.Labels(&lset)` and `sl.sampleMutator(lset)` before calling `app.Append(ref, lset, t, val)`.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.79
+      },
+      {
+        "claim": "The only timestamp range checks in the scrape package are `timeLimitAppender.Append` and `timeLimitAppenderV2.Append`, which return `storage.ErrOutOfBounds` for `t > app.maxTime` where `maxTime` is `timestamp.FromTime(time.Now().Add(maxAheadTime))` (`maxAheadTime` is `10 * time.Minute`), so `t = *parsedTimestamp` is otherwise trusted verbatim.",
+        "path": "scrape/target.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65
+      },
+      {
+        "claim": "`scrapeLoopAppender.append` uses the raw parser bytes `met` as the cache key via `sl.cache.get(met)` before any name validation, and runs `lset.Has(model.MetricNameLabel)`, `lset.IsValid(sl.validationScheme)` and `verifyLabelLimits` only on a cache miss, so a cached series is re-appended from `ce.lset` without revalidation.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.68
+      },
+      {
+        "claim": "`scrapeLoopAppenderV2.append` assigns `st = p.StartTimestamp()` when `sl.parseST` and passes it to `app.Append` without validating it against `t` (the only transformation is synthesis when `sl.synthesizeST && st == 0`), while `storage.AppenderV2.Append` documents that `st` 0 means unknown and that `Implementations are responsible for any potential ST storage logic`.",
+        "path": "scrape/scrape_append_v2.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.5
+      },
+      {
+        "claim": "When `sl.sampleMutator(lset)` returns an empty label set, `scrapeLoopAppender.append` drops the series with `sl.cache.addDropped(metHash)`, and subsequent scrapes skip it early at `sl.cache.getDropped(metHash)`.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.59
+      },
+      {
+        "claim": "`checkAddError` returns `false, nil` for `errSampleLimit` and `errBucketLimit` (storing them in `sampleLimitErr`/`bucketLimitErr`) and for `storage.ErrOutOfOrderSample`, `storage.ErrDuplicateSampleForTimestamp` and `storage.ErrOutOfBounds` (counting them in `appendErrors`), while `storage.ErrNotFound` is returned as an error and breaks the append loop.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.33
+      },
+      {
+        "claim": "`appenderWithLimits` wraps the storage appender in `timeLimitAppender` and then conditionally in `limitAppender` when `sampleLimit > 0`, `bucketLimitAppender` when `bucketLimit > 0`, and `maxSchemaAppender` when `maxSchema < histogram.ExponentialSchemaMax`.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.36
+      },
+      {
+        "claim": "`DefaultGlobalConfig` sets `ScrapeInterval` to `1 * time.Minute` and `ScrapeTimeout` to `10 * time.Second`, and `ScrapeConfig.Validate` rejects `c.ScrapeTimeout > c.ScrapeInterval` and defaults a zero timeout to `min(globalConfig.ScrapeTimeout, c.ScrapeInterval)`.",
+        "path": "config/config.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 1.0
+      },
+      {
+        "claim": "`body_size_limit` is enforced only in `targetScraper.readResponse`, where `io.Copy(w, io.LimitReader(reader, s.bodySizeLimit))` followed by `n >= s.bodySizeLimit` returns `errBodySizeLimit`, and a non-positive `bodySizeLimit` is replaced with `math.MaxInt64`.",
+        "path": "scrape/scrape.go",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.6
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "`scrapeLoop.run` calls `sl.scrapeAndReport(last, scrapeTime, errc)` in each loop iteration, and `scrapeAndReport` builds `scrapeCtx` with `context.WithTimeout(trace.ContextWithSpan(sl.parentCtx, span), sl.timeout)` before `sl.scraper.scrape(scrapeCtx)`, which `targetScraper.scrape` executes as `s.client.Do(s.req.WithContext(ctx))`.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.5,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`targetScraper.readResponse` returns `resp.Header.Get(\"Content-Type\")` only after a 200 response and a successful body copy, and `scrapeLoopAppender.append` passes that content type to `textparse.New` (with `FallbackContentType: sl.fallbackScrapeProtocol`) to select the parser.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.75,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`scrapeLoop.appender` returns `scrapeLoopAppenderV2` wrapping `sl.appendableV2.AppenderV2(sl.appenderCtx)` when `sl.appendableV2 != nil`, otherwise `scrapeLoopAppender` wrapping `sl.appendable.Appender(sl.appenderCtx)`, and `scrapeAndReport`'s deferred finalizer calls `app.Commit()` on success or `app.Rollback()` on error.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.37,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`scrapeLoopAppender.append` consumes one entry with `p.Next()`, reads it via `p.Series()` or `p.Histogram()`, looks the series up with `sl.cache.get(met)`, and on a cache miss builds the final label set with `p.Labels(&lset)` and `sl.sampleMutator(lset)` before calling `app.Append(ref, lset, t, val)`.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.79,
+        "grounded_quote": false
+      },
+      {
+        "claim": "The only timestamp range checks in the scrape package are `timeLimitAppender.Append` and `timeLimitAppenderV2.Append`, which return `storage.ErrOutOfBounds` for `t > app.maxTime` where `maxTime` is `timestamp.FromTime(time.Now().Add(maxAheadTime))` (`maxAheadTime` is `10 * time.Minute`), so `t = *parsedTimestamp` is otherwise trusted verbatim.",
+        "path": "scrape/target.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.65,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`scrapeLoopAppender.append` uses the raw parser bytes `met` as the cache key via `sl.cache.get(met)` before any name validation, and runs `lset.Has(model.MetricNameLabel)`, `lset.IsValid(sl.validationScheme)` and `verifyLabelLimits` only on a cache miss, so a cached series is re-appended from `ce.lset` without revalidation.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.68,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`scrapeLoopAppenderV2.append` assigns `st = p.StartTimestamp()` when `sl.parseST` and passes it to `app.Append` without validating it against `t` (the only transformation is synthesis when `sl.synthesizeST && st == 0`), while `storage.AppenderV2.Append` documents that `st` 0 means unknown and that `Implementations are responsible for any potential ST storage logic`.",
+        "path": "scrape/scrape_append_v2.go",
+        "status": "PATH-MISSING",
+        "path_cited": false,
+        "term_ratio": 0.5,
+        "grounded_quote": false
+      },
+      {
+        "claim": "When `sl.sampleMutator(lset)` returns an empty label set, `scrapeLoopAppender.append` drops the series with `sl.cache.addDropped(metHash)`, and subsequent scrapes skip it early at `sl.cache.getDropped(metHash)`.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.59,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`checkAddError` returns `false, nil` for `errSampleLimit` and `errBucketLimit` (storing them in `sampleLimitErr`/`bucketLimitErr`) and for `storage.ErrOutOfOrderSample`, `storage.ErrDuplicateSampleForTimestamp` and `storage.ErrOutOfBounds` (counting them in `appendErrors`), while `storage.ErrNotFound` is returned as an error and breaks the append loop.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.33,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`appenderWithLimits` wraps the storage appender in `timeLimitAppender` and then conditionally in `limitAppender` when `sampleLimit > 0`, `bucketLimitAppender` when `bucketLimit > 0`, and `maxSchemaAppender` when `maxSchema < histogram.ExponentialSchemaMax`.",
+        "path": "scrape/scrape.go",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.36,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`DefaultGlobalConfig` sets `ScrapeInterval` to `1 * time.Minute` and `ScrapeTimeout` to `10 * time.Second`, and `ScrapeConfig.Validate` rejects `c.ScrapeTimeout > c.ScrapeInterval` and defaults a zero timeout to `min(globalConfig.ScrapeTimeout, c.ScrapeInterval)`.",
+        "path": "config/config.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 1.0,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`body_size_limit` is enforced only in `targetScraper.readResponse`, where `io.Copy(w, io.LimitReader(reader, s.bodySizeLimit))` followed by `n >= s.bodySizeLimit` returns `errBodySizeLimit`, and a non-positive `bodySizeLimit` is replaced with `math.MaxInt64`.",
+        "path": "scrape/scrape.go",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.6,
+        "grounded_quote": false
+      }
+    ],
+    "citations": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    }
+  }
+}

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `bench/`: a sealed-key scenario suite with one receipt per run -- provider usage,
+  OpenCode session id, prompt hash, key hash, answer and deterministic score.
+- `scripts/bench.py`: run one scenario/arm or the whole matrix through OpenCode session
+  control; `scripts/bench_charts.py`: SVG charts, `SUMMARY.md` and a one-file dashboard.
+- `/resident-bench` OpenCode command.
+- Three new scenarios across aiohttp, prometheus and fhevm, with keys written from the
+  repository alone and sealed by sha256 before the first run.
+- `pack --line-numbers`: prefix every source line with its number so an answer can cite
+  exact `path:line` positions (opt-in; the default prompt is unchanged).
+- `bench.py ceilings`: record how many key files were even present in a budget's pack, so
+  a budget miss is not reported as a model miss.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -34,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/resident-checkpoint` and `/resident-verify` commands.
 - `examples/run-T1-fhevm/`: a recorded whole-repo run on a real 781k-token repository --
   156/168 files read in full, every line-anchored citation validated. A run, not a score.
-- `scripts/test_resident.py`: 72 stdlib unittest cases.
+- `scripts/test_resident.py`: stdlib unittest cases.
 - `docs/`: architecture, workflow, why long context, evaluation, competitive analysis,
   submission kit.
 - `examples/`: real manifest output, packed prompt sample, validated checkpoint,

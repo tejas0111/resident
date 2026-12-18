@@ -186,6 +186,34 @@ def check_verify() -> None:
         f"{m.group(1)} checked, {m.group(3)} bad" if m else f"exit {r.returncode}")
 
 
+def check_bench() -> None:
+    """Every bench record must point at a key whose hash was sealed before the run."""
+    import hashlib
+
+    seal_path = ROOT / "bench" / "SEAL.json"
+    runs = sorted((ROOT / "bench" / "runs").glob("*.json"))
+    if not seal_path.exists() or not runs:
+        skip("bench receipts", "no sealed benchmark records yet")
+        return
+    seal = json.loads(seal_path.read_text(encoding="utf-8")).get("keys", {})
+    bad = []
+    live = 0
+    for p in runs:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        sid = d.get("scenario")
+        if d.get("source") != "live":
+            continue
+        live += 1
+        key = ROOT / (d.get("key") or "")
+        want = seal.get(sid, {}).get("sha256")
+        got = hashlib.sha256(key.read_bytes()).hexdigest() if key.is_file() else None
+        if not want or got != want or d.get("key_sha256") != want:
+            bad.append(f"{p.name}: key hash not sealed")
+        if d.get("outcome") == "succeeded" and not (d.get("usage") or {}).get("input"):
+            bad.append(f"{p.name}: no provider usage")
+    add(not bad, "bench receipts", f"{live} live run(s), every key hash sealed" if not bad else ", ".join(bad[:4]))
+
+
 def main() -> int:
     n = check_tests()
     check_cells()
@@ -196,6 +224,7 @@ def main() -> int:
     check_prometheus()
     check_split()
     check_verify()
+    check_bench()
 
     width = max(len(name) for _, name, _ in ROWS)
     for status, name, detail in ROWS:

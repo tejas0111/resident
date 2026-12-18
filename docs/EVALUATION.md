@@ -198,6 +198,15 @@ supports "the workflow recovers most of a whole-repo fact set with grounded cita
 it does not establish a general advantage over baselines. A second scorer and repeated
 runs remain open.
 
+## The multi-scenario suite
+
+[`bench/`](../bench/) is the runnable version of this protocol across scenarios and
+budgets: a repository, a task and a key sealed by sha256 before the first run; one
+OpenCode session per run; provider usage and the session id in the record; strict and
+lexical recall plus a citation check on every answer. It ships the negative arms too
+(truncation, retrieval, failed runs), and every chart is regenerated from the records by
+`scripts/bench_charts.py`. The protocol is in [`bench/README.md`](../bench/README.md).
+
 ## Status
 
 - [x] Harness and protocol defined
@@ -206,6 +215,7 @@ runs remain open.
 - [x] One recorded whole-repo run on a real 781k-token repo (`examples/run-T1-fhevm/`)
 - [x] Calibration fixture and sealed key (`calibration/`)
 - [x] Blind calibration run scored: 6/6 on fixture-01 (instrument check, not a benchmark)
+- [x] Multi-scenario sealed-key suite with per-run receipts (`bench/`)
 - [ ] Full baseline loops and an automated grader
 - [ ] Scored runs and reported numbers
 

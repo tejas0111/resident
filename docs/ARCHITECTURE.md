@@ -38,7 +38,9 @@ flowchart TB
 | Eval builder | `run_eval.py` | `resident` / `resident-200k` / `rag-topk` prompts + coverage | Packer, Collector |
 | Checkpoint validator | `resident.py: check_checkpoint` | Required fields + occupancy parse | Budget |
 | API adapter | `resident.py: cmd_call` | POST a packed prompt to an OpenAI-compatible endpoint | urllib |
-| Tests | `scripts/test_resident.py` | 72 stdlib unittest cases | -- |
+| Benchmark runner | `bench.py` | Scenario matrix over OpenCode sessions; records usage, session id, scores and the structural ceiling | Packer, Scorer |
+| Chart renderer | `bench_charts.py` | SVG charts, `SUMMARY.md` and the dashboard, all from the records | -- |
+| Tests | `scripts/test_resident.py` | 78 stdlib unittest cases | -- |
 
 ## Design decisions
 

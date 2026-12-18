@@ -28,6 +28,8 @@ score_run = _load("score_run", "score_run.py")
 set_repo_url = _load("set_repo_url", "set_repo_url.py")
 seam_test = _load("seam_test", "seam_test.py")
 null_witness = _load("null_witness", "null_witness.py")
+bench = _load("bench", "bench.py")
+bench_charts = _load("bench_charts", "bench_charts.py")
 resident_mcp = _load("resident_mcp", "resident_mcp.py")
 split_report = _load("split_report", "split_report.py")
 dose = _load("dose", "dose.py")
@@ -906,6 +908,56 @@ class RunEvalTests(unittest.TestCase):
             self.assertLessEqual(sum(f.tokens for f in included), 350)
             self.assertLess(len(included), len(collected))
             self.assertIn("--max-total-tokens", prompt)
+
+    def test_pack_line_numbers_are_opt_in(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("first\nsecond\nthird\n")
+            collected, _ = resident.collect_files(root)
+            plain, _, _ = resident.build_pack(root, collected, "q", 4_000_000)
+            numbered, _, _ = resident.build_pack(root, collected, "q", 4_000_000, line_numbers=True)
+            self.assertIn("first\nsecond\nthird", plain)
+            self.assertIn("1|first\n2|second\n3|third", numbered)
+            self.assertNotIn("1|first", plain)
+
+
+class BenchTests(unittest.TestCase):
+    def test_arm_budget(self):
+        self.assertEqual(bench.arm_budget("whole"), 0)
+        self.assertEqual(bench.arm_budget("200k"), 200_000)
+        self.assertEqual(bench.arm_budget("1m"), 1_000_000)
+        with self.assertRaises(SystemExit):
+            bench.arm_budget("two hundred")
+
+    def test_arm_order_puts_whole_first_then_budgets(self):
+        arms = ["top-k", "1m", "whole", "200k", "100k", "rag-iter-200k"]
+        self.assertEqual(
+            sorted(arms, key=bench_charts.arm_rank),
+            ["whole", "100k", "200k", "1m", "rag-iter-200k", "top-k"],
+        )
+
+    def test_recall_color_is_a_valid_hex(self):
+        for v in (0.0, 0.37, 0.5, 1.0):
+            self.assertRegex(bench_charts.recall_color(v), r"^#[0-9a-f]{6}$")
+
+    def test_pack_paths_needs_a_fence(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "pack.md"
+            p.write_text(
+                "# Request\n\n### `a.py`\n\n```python\nx = 1\n```\n\n"
+                "### an in-file heading\n\nnot a file block\n\n"
+                "### `b.md`\n\n````markdown\ny\n````\n"
+            )
+            self.assertEqual(bench.pack_paths(p), ["a.py", "b.md"])
+
+    def test_ceiling_counts_only_present_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            pack = Path(td) / "pack.md"
+            pack.write_text("### `a.py`\n\n```python\nx\n```\n")
+            key = Path(td) / "key.md"
+            key.write_text("- FACT: one | a.py\n- FACT: two | b.py\n")
+            c = bench.ceiling(pack, key)
+            self.assertEqual((c["visible"], c["total"], c["ratio"]), (1, 2, 0.5))
 
 
 if __name__ == "__main__":

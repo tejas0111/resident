@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Resident: the whole-repo workflow for SubQ Savant">
+<defs>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08111f"/><stop offset="0.55" stop-color="#0c2236"/><stop offset="1" stop-color="#0b3a46"/></linearGradient>
+<linearGradient id="glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#39c0d6" stop-opacity="0.9"/><stop offset="1" stop-color="#7ee0b8" stop-opacity="0.9"/></linearGradient>
+</defs>
+<rect width="1200" height="280" rx="0" fill="url(#hero)"/>
+<line x1="0" y1="0" x2="0" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="40" y1="0" x2="40" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="80" y1="0" x2="80" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="120" y1="0" x2="120" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="160" y1="0" x2="160" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="200" y1="0" x2="200" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="240" y1="0" x2="240" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="280" y1="0" x2="280" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="320" y1="0" x2="320" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="360" y1="0" x2="360" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="400" y1="0" x2="400" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="440" y1="0" x2="440" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="480" y1="0" x2="480" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="520" y1="0" x2="520" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="560" y1="0" x2="560" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="600" y1="0" x2="600" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="640" y1="0" x2="640" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="680" y1="0" x2="680" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="720" y1="0" x2="720" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="760" y1="0" x2="760" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="800" y1="0" x2="800" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="840" y1="0" x2="840" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="880" y1="0" x2="880" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="920" y1="0" x2="920" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="960" y1="0" x2="960" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="1000" y1="0" x2="1000" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="1040" y1="0" x2="1040" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="1080" y1="0" x2="1080" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="1120" y1="0" x2="1120" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<line x1="1160" y1="0" x2="1160" y2="280" stroke="#ffffff" stroke-opacity="0.018"/>
+<text x="64" y="96" font-size="50" font-weight="800" fill="#ffffff" letter-spacing="1">RESIDENT</text>
+<text x="66" y="130" font-size="17" fill="#9fb6c9">The whole-repo workflow for <tspan fill="#7ee0b8" font-weight="700">SubQ Savant</tspan>.</text>
+<text x="66" y="154" font-size="12.5" fill="#6f879c">Keep the source resident · map the invariants · checkpoint a resume contract · verify against the whole</text>
+<rect x="66" y="196" width="980" height="12" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<rect x="66" y="196" width="778.1" height="12" rx="6" fill="url(#glow)" fill-opacity="0.55"/>
+<line x1="386.4" y1="188" x2="386.4" y2="216" stroke="#ffffff" stroke-width="2"/>
+<text x="386.4" y="234" font-size="11" text-anchor="middle" fill="#c8d8e6">1.37M</text>
+<line x1="844.1" y1="188" x2="844.1" y2="216" stroke="#ffffff" stroke-width="2"/>
+<text x="844.1" y="234" font-size="11" text-anchor="middle" fill="#c8d8e6">3.33M</text>
+<text x="1046" y="234" font-size="11" text-anchor="end" fill="#7ee0b8" font-weight="700">4M-token window</text>
+<text x="66" y="234" font-size="11" fill="#c8d8e6">0</text>
+<circle cx="1108" cy="86" r="26" fill="none" stroke="url(#glow)" stroke-width="2"/>
+<text x="1108" y="92" font-size="16" font-weight="800" text-anchor="middle" fill="#7ee0b8">4M</text>
+</svg>

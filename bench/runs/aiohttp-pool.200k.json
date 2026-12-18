@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "source": "live",
+  "scenario": "aiohttp-pool",
+  "family": "connection lifecycle",
+  "arm": "200k",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/aiohttp",
+  "task": "bench/tasks/aiohttp-pool.md",
+  "key": "bench/keys/aiohttp-pool.md",
+  "key_sha256": "cec6a3e402c9210f54477b05045c2af0b6f9aa212d707d9cb7e6995377364b22",
+  "start_utc": "2026-12-18T17:13:39Z",
+  "duration_s": 1457.7,
+  "outcome": "succeeded",
+  "error": "",
+  "pack": {
+    "files": 306,
+    "tokens_estimate": 206800,
+    "prompt_sha256": "eff07e7a8e18d0b107f590f7d49d47892f29d8d694ff00636397ec57e9752d6a",
+    "bytes": 827562,
+    "budget": 200000,
+    "pack_log": "packed 306 files, ~206.8k tokens (5.2% of window, Green) -> /data/tmp/opencode/resident-skill/resident/bench/work/aiohttp-pool.200k.pack.md"
+  },
+  "session": {
+    "id": "ses_d75dad9ffffeHbITWpE4A4vaWe",
+    "title": "[redacted:session-title:ses_d75dad9ffffeHbITWpE4A4vaWe]",
+    "tokens": {
+      "input": 226440,
+      "output": 2751,
+      "reasoning": 48725,
+      "cache": {
+        "read": 237184,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "time": {
+      "created": 1797614020098,
+      "updated": 1797615477613,
+      "busy": 1797614020129,
+      "idle": 1797615477626,
+      "archived": 1797614020102
+    }
+  },
+  "usage": {
+    "input": 69,
+    "output": 2743,
+    "reasoning": 48640,
+    "cache": {
+      "read": 237184,
+      "write": 0
+    },
+    "prompt_tokens": 237253
+  },
+  "answer": "bench/runs/aiohttp-pool.200k.answer.md",
+  "score": {
+    "facts": 10,
+    "lexical": "3/10",
+    "strict": "0/10",
+    "lexical_recall": 0.3,
+    "strict_recall": 0.0,
+    "lexical_rows": [
+      {
+        "claim": "The reusable-connection pool is `self._conns`, a `defaultdict` mapping each `ConnectionKey` to a FIFO `deque` whose entries are typed `deque[tuple[ResponseHandler, float]]`, so entries are grouped per host/TLS/proxy identity.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.35
+      },
+      {
+        "claim": "`connect` first tries `_get` for a pooled connection and, on a miss, reserves a slot by inserting a `_TransportPlaceholder` into `_acquired` while `_create_connection` runs, then swaps it for the real protocol with `self._acquired.remove(placeholder)` and `self._acquired.add(proto)`.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.45
+      },
+      {
+        "claim": "`_get` pops from the left of a key's deque and reuses a protocol only if `proto.is_connected()` and `self._keepalive_timeout is None or t1 - t0 <= self._keepalive_timeout`; otherwise it calls `proto.close()` and, for SSL keys, appends the transport to `_cleanup_closed_transports`.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.39
+      },
+      {
+        "claim": "`_release` closes rather than pools when `self._force_close`, an explicit `should_close`, or `protocol.should_close` is true; otherwise it runs `self._conns[key].append((protocol, monotonic()))` and arms a weakref `_cleanup` handle if none is set.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.35
+      },
+      {
+        "claim": "`_cleanup` discards every pooled entry that is disconnected or older than `deadline = now - timeout`, closing it and queueing SSL transports for abort, then re-arms itself only while `_conns` remains non-empty.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.33
+      },
+      {
+        "claim": "The `should_close` property on `ResponseHandler` is true not only for `_should_close` but also when the payload is not EOF, `or self._upgraded`, an exception is set, a payload parser remains, or `_buffer`/`_tail` still hold data; connector release trusts this composite flag.",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.52
+      },
+      {
+        "claim": "With no `Connection` header, `HttpResponseParser`'s `parse_message` defaults HTTP/1.0 to close, keeps 1xx/204/304 open, keeps responses with `elif hdrs.CONTENT_LENGTH in headers or hdrs.TRANSFER_ENCODING in headers:` open, and otherwise closes; the resulting flag is stored on `RawResponseMessage` as `should_close`, which the response handler later copies into its close flag.",
+        "path": "aiohttp/http_parser.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.42
+      },
+      {
+        "claim": "`_response_eof` on `ClientResponse` returns before releasing when `if protocol is not None and protocol.upgraded:` matches (for example a WebSocket), so an upgraded connection never returns to the pool; otherwise it sets `_closed = True`, cleans up the writer, and calls `_release_connection`.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.5
+      },
+      {
+        "claim": "`_release_connection` on `ClientResponse` calls `self._connection.release()` immediately only when no upload writer task exists; otherwise it defers via `self.__writer.add_done_callback(lambda f: self._release_connection())`, so a protocol is not pooled while its request body is still being written.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.62
+      },
+      {
+        "claim": "`connection_key` on `ClientRequest` hashes proxy headers with `h: int | None = hash(tuple(proxy_headers.items()))` and builds the pool key from host, port, `is_ssl`, the SSL context/fingerprint, proxy URL, that hash, and `server_hostname`, so connections are never reused across different TLS or proxy identities.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.38
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "The reusable-connection pool is `self._conns`, a `defaultdict` mapping each `ConnectionKey` to a FIFO `deque` whose entries are typed `deque[tuple[ResponseHandler, float]]`, so entries are grouped per host/TLS/proxy identity.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.35,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`connect` first tries `_get` for a pooled connection and, on a miss, reserves a slot by inserting a `_TransportPlaceholder` into `_acquired` while `_create_connection` runs, then swaps it for the real protocol with `self._acquired.remove(placeholder)` and `self._acquired.add(proto)`.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.45,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`_get` pops from the left of a key's deque and reuses a protocol only if `proto.is_connected()` and `self._keepalive_timeout is None or t1 - t0 <= self._keepalive_timeout`; otherwise it calls `proto.close()` and, for SSL keys, appends the transport to `_cleanup_closed_transports`.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.39,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`_release` closes rather than pools when `self._force_close`, an explicit `should_close`, or `protocol.should_close` is true; otherwise it runs `self._conns[key].append((protocol, monotonic()))` and arms a weakref `_cleanup` handle if none is set.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.35,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`_cleanup` discards every pooled entry that is disconnected or older than `deadline = now - timeout`, closing it and queueing SSL transports for abort, then re-arms itself only while `_conns` remains non-empty.",
+        "path": "aiohttp/connector.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.33,
+        "grounded_quote": false
+      },
+      {
+        "claim": "The `should_close` property on `ResponseHandler` is true not only for `_should_close` but also when the payload is not EOF, `or self._upgraded`, an exception is set, a payload parser remains, or `_buffer`/`_tail` still hold data; connector release trusts this composite flag.",
+        "path": "aiohttp/client_proto.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.52,
+        "grounded_quote": false
+      },
+      {
+        "claim": "With no `Connection` header, `HttpResponseParser`'s `parse_message` defaults HTTP/1.0 to close, keeps 1xx/204/304 open, keeps responses with `elif hdrs.CONTENT_LENGTH in headers or hdrs.TRANSFER_ENCODING in headers:` open, and otherwise closes; the resulting flag is stored on `RawResponseMessage` as `should_close`, which the response handler later copies into its close flag.",
+        "path": "aiohttp/http_parser.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.42,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`_response_eof` on `ClientResponse` returns before releasing when `if protocol is not None and protocol.upgraded:` matches (for example a WebSocket), so an upgraded connection never returns to the pool; otherwise it sets `_closed = True`, cleans up the writer, and calls `_release_connection`.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.5,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`_release_connection` on `ClientResponse` calls `self._connection.release()` immediately only when no upload writer task exists; otherwise it defers via `self.__writer.add_done_callback(lambda f: self._release_connection())`, so a protocol is not pooled while its request body is still being written.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.62,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`connection_key` on `ClientRequest` hashes proxy headers with `h: int | None = hash(tuple(proxy_headers.items()))` and builds the pool key from host, port, `is_ssl`, the SSL context/fingerprint, proxy URL, that hash, and `server_hostname`, so connections are never reused across different TLS or proxy identities.",
+        "path": "aiohttp/client_reqrep.py",
+        "status": "WEAK",
+        "path_cited": true,
+        "term_ratio": 0.38,
+        "grounded_quote": false
+      }
+    ],
+    "citations": {
+      "checked": 49,
+      "ok": 46,
+      "bad": 3
+    },
+    "quotes": {
+      "checked": 48,
+      "ok": 48,
+      "bad": 0
+    }
+  },
+  "usage_note": "The provider reported the prompt mostly as cache.read; prompt_tokens is input + cache.read. Raw fields unchanged.",
+  "ceiling": {
+    "visible": 0,
+    "total": 10,
+    "ratio": 0.0,
+    "per_fact": [
+      "aiohttp/connector.py",
+      "aiohttp/connector.py",
+      "aiohttp/connector.py",
+      "aiohttp/connector.py",
+      "aiohttp/connector.py",
+      "aiohttp/client_proto.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/client_reqrep.py",
+      "aiohttp/client_reqrep.py",
+      "aiohttp/client_reqrep.py"
+    ]
+  }
+}

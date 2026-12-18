@@ -30,6 +30,9 @@ tokens** for that single request on 2026-12-18T06:27Z.
 - Near-window: [`examples/run-prometheus-3m/`](examples/run-prometheus-3m/) -- 856 files,
   provider-reported **3,330,001 input tokens** (83.3% of 4M), 143/143 citations valid,
   and **10/12** against a sealed 12-fact key.
+- Largest recorded request: **3,841,033 provider input tokens** (91.6% of the 4.19M
+  window) on the TSDB scenario, from a 12.15 MB prompt sent through stdin. It scored
+  **9/10 lexical, 2/10 strict** -- see [`bench/`](bench/).
 
 ### 2. What breaks when you split?
 
@@ -46,7 +49,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 
 ### 3. Someone actually using it?
 
-- The OpenCode integration ships as one skill and three commands:
+- The OpenCode integration ships as one skill and four commands:
   [`integrations/opencode/`](integrations/opencode/) (`/resident-map`,
   `/resident-checkpoint`, `/resident-verify`).
 - Recorded runs: [`examples/run-aiohttp-1m/`](examples/run-aiohttp-1m/) (Savant answer,
@@ -69,15 +72,17 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 4 | Sealed-key recall 15/16 strict, twice | `key.md`, `key-b.md`, score files | `make judge` re-scores the four arms and both keys | supported |
 | 5 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
 | 6 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
-| 7 | 72 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
+| 7 | 78 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
 | 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | first run 9/10 in all three arms; at a budget wall 1M alone 0/12 -> 2/12 with checkpoint (whole 10/12) | partial |
 | 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
 | 10 | Near-window request: 3.33M input tokens, 10/12 strict | `examples/run-prometheus-3m/meta.json`, `session.json`, `key.md` | `make judge` asserts it | supported |
+| 11 | Benchmark suite: every run is one recorded OpenCode session with a key sealed before it | `bench/`, `bench/SEAL.json` | `python3 scripts/bench_charts.py`; `make judge` checks the seals | supported |
 
 ## What we do not claim
 
 - No general superiority over retrieval: the scored comparisons are n=1 on one repo.
-- No 4M-token run: the largest recorded request is 3.33M (83% of the window).
+- No 4M-token run: the largest recorded request is 3,841,033 provider tokens (91.6% of
+  the 4.19M window), and it scored 2/10 strict on its sealed key.
 - No user base, no reach, no prize.
 - 100% coverage is a ceiling on correctness, not correctness.
 
