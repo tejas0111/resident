@@ -58,11 +58,11 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 2 | The packed prompt is reproducible | `prompt.sha256` + `repro.sh` | `bash examples/run-aiohttp-1m/repro.sh` | supported |
 | 3 | The answer is citation-grounded | `answer.md`, `verify.json` | `AIOHTTP_ROOT=... make judge` | supported |
 | 4 | Sealed-key recall 15/16 strict | score files; key withheld | not re-scorable without the key | sealed-key |
-| 4 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
-| 5 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
-| 6 | 47 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
-| 7 | Resume contract preserves the work | `docs/RESUME-TEST.md` | 9/10 in all three arms | not discriminating |
-| 8 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
+| 5 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
+| 6 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
+| 7 | 47 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
+| 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | 9/10 in all three arms | not discriminating |
+| 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
 
 ## What we do not claim
 
