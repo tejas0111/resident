@@ -1,7 +1,8 @@
 # Clean-clone verification
 
 Run on 2026-12-18 in an empty directory, cloning from GitHub (not the working copy), at
-commit `9121170`.
+commit `9121170`. The commits after it change documentation and chart styling only, not
+the scripts or tests.
 
 - Environment: Linux, Python 3.13.5 (`uname -srm` and `python3 --version` are in the raw capture).
 - Raw capture: [`clean-clone-output.txt`](clean-clone-output.txt) (every command and its full output).
