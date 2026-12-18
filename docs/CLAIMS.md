@@ -10,6 +10,8 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 
 | Claim | Where it appears | Artifact / how to check | Status |
 | --- | --- | --- | --- |
+| >1M-token single request, aiohttp 1.30M | README, `examples/run-aiohttp-1m/` | provider usage in `meta.json`: **1,371,199 input tokens**; prompt sha256 and pack command; 89/89 citations verified | supported |
+| Sealed-key recall on that run: 14/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key published after the comparison arms | sealed-key |
 | 781k-token repo: retrieval 1.8% · 200k window 25.6% · 4M window 100% | README, `docs/WHY-LONG-CONTEXT.md` | `run_eval.py --repo <fhevm@v0.7.0-4> --task tasks/T1.md --budget 200000` (reproduced exactly) | supported |
 | Iterative retrieval at the same 200k budget: 25.5% | README, `docs/WHY-LONG-CONTEXT.md` | same command, `rag-iter` row (reproduced 25.6%; 0.1 rounding) | supported |
 | At k=400 retrieval reaches 65.0% with a 507.5k payload | `docs/WHY-LONG-CONTEXT.md` | same command with `--k 400` (reproduced 64.9% / 507.4k) | supported |
