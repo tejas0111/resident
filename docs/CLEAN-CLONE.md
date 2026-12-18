@@ -18,7 +18,7 @@ python3 scripts/resident.py dose . --task "where does pack enforce the repo root
 
 ```
 $ make test
-Ran 85 tests in 0.082s
+Ran 85 tests in 0.088s
 OK
 
 $ make judge
