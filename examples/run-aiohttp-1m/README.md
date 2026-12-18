@@ -50,8 +50,9 @@ SHA-256 (`06412a8e...d9630e`). The answer recovers:
 | Lexical | **15/16 (87.5%)** |
 | Strict, quote-grounded | **15/16 (87.5%)** |
 
-The key is published only after the comparison arms (200k truncation, iterative
-retrieval, top-k) are scored against the same key, so no later arm can see it.
+The key is published at [`key.md`](key.md) now that every comparison arm (200k
+truncation, iterative retrieval, top-k) has been scored: see
+[`../../docs/SPLIT-TEST.md`](../../docs/SPLIT-TEST.md).
 
 ## What this proves
 

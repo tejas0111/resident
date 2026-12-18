@@ -24,8 +24,8 @@ the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
-**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **15/16 strict** ·
-89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
+**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **15/16 strict**
+(split arms: 0-3/16) · 89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
 calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 47 tests · MIT
 
 **Category:** Best Agent Workflow.
@@ -87,14 +87,18 @@ slash commands is in [`integrations/opencode/`](integrations/opencode/).
 
 ```mermaid
 flowchart LR
-    A[Size the repo] --> B[Ingest in dependency order]
-    B --> C[Map: modules, invariants, hotspots]
-    C --> D[Plan: task brief]
-    D --> E[Act: small coherent edits]
-    E --> F[Verify against the whole]
-    F --> G[Checkpoint]
-    G -->|resume| E
-    G -->|new task| D
+    A[Size<br/>manifest] --> B[Ingest<br/>dependency order]
+    B --> C[Map<br/>INV-n + path:line]
+    C --> D[Plan<br/>task brief]
+    D --> E[Act<br/>small batches]
+    E --> F[Verify<br/>whole, not diff]
+    F --> G{Occupancy}
+    G -->|Green / Amber| E
+    G -->|Red| H[Checkpoint<br/>resume contract]
+    H -->|fresh session| I[Resume<br/>no transcript]
+    I --> E
+    C -.-> J[[Verifier forks<br/>shared prefix]]
+    J -.-> F
 ```
 
 | Step | Artifact | Why |
@@ -168,7 +172,7 @@ Every number below is traceable to an artifact or a command in this repo;
 
 | What | Result | Where |
 | --- | --- | --- |
-| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · 89/89 citations valid | `examples/run-aiohttp-1m/` |
+| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **0-3/16** · 89/89 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
@@ -199,9 +203,8 @@ on smaller windows in selective mode, but its default mode is built for Savant.
 ## Competition
 
 Entry for **The Contextmaxxing Competition** (Subquadratic), category **Best Agent Workflow**.
-Submission checklist, tweet drafts and demo storyboard: [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
-Field analysis and win odds: [`docs/COMPETITIVE-ANALYSIS.md`](docs/COMPETITIVE-ANALYSIS.md).
-Criteria-by-criteria alignment: [`docs/JUDGING-MAP.md`](docs/JUDGING-MAP.md).
+The evidence a judge needs is in [`PROOF.md`](PROOF.md); how to reproduce it is in
+[`REPRO.md`](REPRO.md).
 
 ## License
 

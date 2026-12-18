@@ -46,8 +46,8 @@ Set the URL with `make set-repo-url URL=https://github.com/tejas0111/resident` (
 
 ## Workflow cut
 
-Terminal-style, 83s, scene-by-scene: issue -> skill -> benefit -> close. See the
-scene table in [`../docs/SUBMISSION.md`](../docs/SUBMISSION.md).
+Terminal-style, 83s, scene-by-scene: issue -> skill -> benefit -> close. The scenes are
+defined in [`render_demo.py`](render_demo.py).
 
 ```bash
 python3 demo/render_demo.py --tts-bin /path/to/edge-tts --out /data/workspace/resident-demo.mp4

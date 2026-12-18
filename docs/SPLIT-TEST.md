@@ -1,0 +1,65 @@
+# Split test: whole repo vs budgeted slices
+
+Same pinned repository (`aiohttp` at `cd2f26d`), same task
+([`task.md`](../examples/run-aiohttp-1m/task.md)), same model (SubQ Savant 1.4), same
+16-fact sealed key, same scorer. One variable: what the model can see.
+
+| Condition | What it sees | Input tokens | Lexical | Strict |
+| --- | --- | --- | --- | --- |
+| **whole repo, one request** | 556 files | **1,371,199** | **15/16** | **15/16 (93.8%)** |
+| 200k truncation | first 200k tokens in dependency order | 236,434 | 9/16 | 3/16 (18.8%) |
+| rag-iter (200k) | iterative lexical retrieval, same budget | 234,258 | 10/16 | **0/16 (0%)** |
+| rag-topk | top-k lexical retrieval | 40,511 | 3/16 | **0/16 (0%)** |
+
+Strict recall requires a verbatim quote grounded in the cited file. At the same model,
+task and key, the whole artifact recovers 15 of 16 facts; the budgeted conditions recover
+at most 3, and iterative retrieval recovers none.
+
+## Per-fact outcomes
+
+| # | path | fact | whole | 200k | rag-iter | top-k |
+|---|---|---|---|---|---|---|
+| F1 | aiohttp/client_reqrep.py | ClientTimeout is a frozen dataclass with total: float | None | COVERED | UNGROUNDED | UNGROUNDED | PATH-MISSING |
+| F2 | aiohttp/client.py | ClientSession.__init__ replaces a sentinel or None timeout w | COVERED | COVERED | UNGROUNDED | WEAK |
+| F3 | aiohttp/client.py | ClientSession._request builds TimeoutHandle(self._loop, real | COVERED | COVERED | UNGROUNDED | WEAK |
+| F4 | aiohttp/helpers.py | TimerContext.timeout cancels every task that entered the con | COVERED | WEAK | WEAK | PATH-MISSING |
+| F5 | aiohttp/connector.py | BaseConnector.connect bounds pool acquisition with ceil_time | COVERED | UNGROUNDED | UNGROUNDED | WEAK |
+| F6 | aiohttp/connector.py | BaseConnector._resolve_host and _resolve_host_with_throttle  | COVERED | UNGROUNDED | UNGROUNDED | UNGROUNDED |
+| F7 | aiohttp/client_proto.py | ClientSession._request puts read_timeout=real_timeout.sock_r | COVERED | PATH-MISSING | WEAK | WEAK |
+| F8 | aiohttp/client_proto.py | ResponseHandler._reschedule_timeout arms the read deadline w | COVERED | PATH-MISSING | WEAK | WEAK |
+| F9 | aiohttp/client_proto.py | ResponseHandler._on_read_timeout builds SocketTimeoutError(" | COVERED | PATH-MISSING | UNGROUNDED | WEAK |
+| F10 | aiohttp/streams.py | A response-body read that hangs is governed by sock_read thr | COVERED | UNGROUNDED | UNGROUNDED | UNGROUNDED |
+| F11 | aiohttp/http_parser.py | HttpParser constructs each payload StreamReader with timer=s | PATH-MISSING | WEAK | PATH-MISSING | PATH-MISSING |
+| F12 | aiohttp/client_reqrep.py | The only timeout-value validation is ClientTimeout.__post_in | COVERED | UNGROUNDED | UNGROUNDED | PATH-MISSING |
+| F13 | aiohttp/web_protocol.py | Server-side timeouts are independent of ClientTimeout: Reque | COVERED | UNGROUNDED | PATH-MISSING | PATH-MISSING |
+| F14 | aiohttp/client_ws.py | ClientWSTimeout(ws_receive=None, ws_close=None) is the WebSo | COVERED | WEAK | PATH-MISSING | PATH-MISSING |
+| F15 | aiohttp/connector.py | TCPConnector._start_tls_connection passes ssl_handshake_time | COVERED | WEAK | UNGROUNDED | UNGROUNDED |
+| F16 | aiohttp/client.py | Passing timeout=None to ClientSession._request does not disa | COVERED | COVERED | UNGROUNDED | WEAK |
+
+
+## What it shows
+
+- The whole-artifact condition answers with grounded quotes; the split conditions mostly
+  cannot.
+- Iteration does not rescue the budget: `rag-iter` is not better than plain truncation in
+  strict mode (0 vs 3), and lexical mode is barely above it (10 vs 9).
+- This is "what breaks when split", measured instead of argued.
+
+## What it does not show
+
+- n=1 per condition: one repository, one task, one key.
+- The key was written by an agent from the repository. Strict is a lower bound, lexical an
+  upper bound (see [`EVALUATION.md`](EVALUATION.md)).
+- The retrieval baseline is lexical and deterministic, not a production RAG agent, and
+  the 200k condition is dependency-order truncation, not an optimized selection.
+- Facts inside one answer are not independent samples; McNemar p-values are descriptive.
+
+## Reproduce
+
+```bash
+python3 scripts/run_eval.py --repo <aiohttp@cd2f26d> --task task.md \
+  --budget 200000 --k 10 --out runs/abl
+```
+The prompts are deterministic, the key is [`examples/run-aiohttp-1m/key.md`](../examples/run-aiohttp-1m/key.md)
+(`sha256 06412a8e...d9630e`), and the answers, usage and scores are in
+[`examples/run-aiohttp-1m/split/`](../examples/run-aiohttp-1m/split/).
