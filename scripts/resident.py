@@ -1140,6 +1140,37 @@ def render_report(rep: dict) -> str:
     return "\n".join(out)
 
 
+def render_report_html(rep: dict) -> str:
+    """The same report card as one static, self-contained page."""
+    rows = "".join(f"<tr><td>{w}</td><td>{z['pct']}%</td><td>{z['zone']}</td></tr>"
+                   for w, z in rep["windows"].items())
+    budgets = "".join(
+        f"<tr><td>{k.split('_')[1]}</td><td>{rep[k]['files']}</td><td>{rep[k]['tokens']:,}</td><td>{rep[k]['coverage']}%</td></tr>"
+        for k in sorted(k for k in rep if k.startswith("budget_"))
+    )
+    cites = ""
+    if "citations" in rep:
+        c = rep["citations"]
+        cites = f"<h2>Citations</h2><p>checked {c['total']}, bad {c['bad']}</p>"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Resident report</title>
+<style>body{{font:16px/1.5 ui-monospace,monospace;max-width:52rem;margin:3rem auto;padding:0 1rem;background:#0b0c0d;color:#ece9df}}
+table{{border-collapse:collapse;margin:1rem 0}}td,th{{border:1px solid #3a3a38;padding:.3rem .7rem;text-align:left}}
+h1,h2{{font-weight:600}}code{{color:#ffe237}}</style></head><body>
+<h1>Resident report</h1>
+<p><code>{rep['root']}</code></p>
+<p>{rep['files']} text files · ~{rep['tokens_estimate']:,} tokens (estimate)</p>
+<h2>What fits</h2><table><tr><th>Window</th><th>Occupancy</th><th>Zone</th></tr>{rows}</table>
+<h2>What a budget can see</h2><table><tr><th>Budget</th><th>Files</th><th>Tokens</th><th>Coverage</th></tr>{budgets}</table>
+{cites}
+<h2>What this did not check</h2>
+<ul><li>Whether the answer is correct -- only whether its citations resolve.</li>
+<li>A retrieval baseline: the budget rows are dependency-order truncation.</li>
+<li>Token counts are estimates, never a billing number.</li>
+<li>This is not a score. It is an inventory.</li></ul>
+</body></html>"""
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     root = Path(args.root)
     if not root.is_dir():
@@ -1150,7 +1181,17 @@ def cmd_report(args: argparse.Namespace) -> int:
         tp = Path(args.task)
         task = tp.read_text(encoding="utf-8") if tp.is_file() else args.task
     rep = build_report(root, task, args.answer, args.window)
-    print(json.dumps(rep, indent=2) if args.json else render_report(rep))
+    if args.html:
+        page = render_report_html(rep)
+        if args.out:
+            Path(args.out).write_text(page, encoding="utf-8")
+            print(f"wrote {args.out}")
+        else:
+            print(page)
+    elif args.json:
+        print(json.dumps(rep, indent=2))
+    else:
+        print(render_report(rep))
     return 0
 
 
@@ -1326,6 +1367,8 @@ def build_parser() -> argparse.ArgumentParser:
     rep.add_argument("--answer", help="also check the answer's path:line citations")
     rep.add_argument("--window", type=int, default=WINDOW_DEFAULT)
     rep.add_argument("--json", action="store_true")
+    rep.add_argument("--html", action="store_true", help="emit one static HTML page instead of Markdown")
+    rep.add_argument("--out", help="write the HTML page here")
     rep.set_defaults(func=cmd_report)
 
     pre = sub.add_parser("prefix", help="summarize a pack receipt, or compare two prefixes")

@@ -396,6 +396,9 @@ class ReportTests(unittest.TestCase):
             text = resident.render_report(rep)
             self.assertIn("What this did not check", text)
             self.assertIn("not a score", text)
+            page = resident.render_report_html(rep)
+            self.assertIn("<!doctype html>", page)
+            self.assertIn("What this did not check", page)
 
 
 class PrefixTests(unittest.TestCase):
