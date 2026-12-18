@@ -10,6 +10,7 @@ Same pinned repository (`aiohttp` at `cd2f26d`), same task
 | 200k truncation | first 200k tokens in dependency order | 236,434 | $0.02 | 9/16 | 3/16 (18.8%) |
 | rag-iter (200k) | iterative lexical retrieval, same budget | 234,258 | $0.02 | 10/16 | **0/16 (0%)** |
 | rag-topk | top-k lexical retrieval | 40,511 | $0.004 | 3/16 | **0/16 (0%)** |
+| 1M context | first 1M tokens of the same set | 1,064,394 | $0.11 | 15/16 | **15/16 (93.8%)** |
 
 List cost is arithmetic at $0.10 per million input tokens, not a bill (the run was on the
 free period). The whole request costs **5.8x** the 200k arm in input tokens (2.7x all three
@@ -19,8 +20,14 @@ is $0.0091 for the whole request vs $0.0080 for 200k truncation -- the win is re
 cost per fact.
 
 Strict recall requires a verbatim quote grounded in the cited file. At the same model,
-task and key, the whole artifact recovers 15 of 16 facts; the budgeted conditions recover
-at most 3, and iterative retrieval recovers none.
+task and key, the whole artifact recovers 15 of 16 facts; the 200k conditions recover at
+most 3, and iterative retrieval recovers none.
+
+The 1M arm is a 1M-token truncation of the same working set, and it already scores 15/16 --
+the same as the whole 1.37M run. On this task the last 371k tokens added no fact: the
+threshold is somewhere between 200k and 1M. This does not contradict the window arithmetic:
+a 1M window still cannot accept the 1.37M request (see WHY-SAVANT.md); it means the answer
+does not need every token of it.
 
 **Why strict is the headline.** Lexical scoring is kinder to the split arms: 200k keeps
 9/16, rag-iter 10/16, top-k 3/16. The difference is quote grounding -- rag-iter cites the
