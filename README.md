@@ -115,6 +115,8 @@ flowchart LR
 
 ```
 resident/
+├── PROOF.md                  # the claim ladder: what is claimed and what backs it
+├── REPRO.md                  # every command a judge can run
 ├── SKILL.md                  # entry point (progressive disclosure)
 ├── references/               # residency, budget, checkpointing, roles, evals, anti-patterns
 ├── assets/                   # repo map, checkpoint and task brief templates
@@ -123,15 +125,16 @@ resident/
 │   ├── run_eval.py           # build eval prompts + coverage stats
 │   ├── score_run.py          # recall scoring against a sealed key
 │   ├── seam_test.py          # what a split cannot see, measured on an answer
+│   ├── judge.py              # re-checks every number that must agree
 │   └── test_resident.py      # stdlib unittest suite (47 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
-├── examples/                 # recorded runs (>1M and 781k), manifest output, walkthrough
+├── examples/                 # recorded runs (>1M and 781k, split arms), manifest output, walkthrough
 ├── demo/                     # reproducible demo renderers (workflow cut, brand film, 3D film)
 ├── integrations/opencode/    # OpenCode install + /resident-map, /resident-checkpoint, /resident-verify
-├── docs/                     # architecture, workflow, why long context, evaluation,
-│                             # claims ledger, competitive analysis, submission kit
+├── docs/                     # architecture, workflow, why long context/Savant, evaluation,
+│                             # claims ledger, seam/split/resume tests
 ```
 
 ## For judges: the 60-second path
