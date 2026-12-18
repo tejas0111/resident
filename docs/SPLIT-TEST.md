@@ -11,6 +11,7 @@ Same pinned repository (`aiohttp` at `cd2f26d`), same task
 | rag-iter (200k) | iterative lexical retrieval, same budget | 234,258 | $0.02 | 10/16 | **0/16 (0%)** |
 | rag-topk | top-k lexical retrieval | 40,511 | $0.004 | 3/16 | **0/16 (0%)** |
 | 1M context | first 1M tokens of the same set | 1,064,394 | $0.11 | 15/16 | **15/16 (93.8%)** |
+| tool-using agent | unbounded turns over the checkout, 83 steps | 173k fresh + 8.2M cumulative cache reads | -- | 0/16 | **0/16** |
 
 List cost is arithmetic at $0.10 per million input tokens, not a bill (the run was on the
 free period). The whole request costs **5.8x** the 200k arm in input tokens (2.7x all three
@@ -22,6 +23,11 @@ cost per fact.
 Strict recall requires a verbatim quote grounded in the cited file. At the same model,
 task and key, the whole artifact recovers 15 of 16 facts; the 200k conditions recover at
 most 3, and iterative retrieval recovers none.
+
+The tool-using agent was a real OpenCode session with search/read tools, not budget-capped.
+It scored 0/16 with a 1.6KB answer that did not follow the citation format, so it is a
+real but imperfect baseline: it does not show that a competent agent cannot do better,
+only that this one did not.
 
 The 1M arm is a 1M-token truncation of the same working set, and it already scores 15/16 --
 the same as the whole 1.37M run. On this task the last 371k tokens added no fact: the
