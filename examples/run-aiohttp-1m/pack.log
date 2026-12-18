@@ -1,0 +1,2 @@
+warning: excluded 1 secret-like file(s): examples/server.key (use --include-secrets to override)
+packed 556 files, ~1.31M tokens (32.7% of window, Green) -> /data/tmp/opencode/resident-experiments/contextmax/runs/whole/prompt.md

@@ -1,0 +1,630 @@
+{
+  "total": 89,
+  "ok": 89,
+  "bad": 0,
+  "rows": [
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 294,
+      "end": 304,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 317,
+      "end": 321,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 724,
+      "end": 729,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 701,
+      "end": 721,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 1376,
+      "end": 1384,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 507,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 90,
+      "end": 96,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 111,
+      "end": 133,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 397,
+      "end": 404,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 630,
+      "end": 632,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 635,
+      "end": 640,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 640,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 619,
+      "end": 627,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 629,
+      "end": 635,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 668,
+      "end": 669,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 738,
+      "end": 744,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 745,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 751,
+      "end": 775,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 282,
+      "end": 288,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 646,
+      "end": 658,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1263,
+      "end": 1275,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1318,
+      "end": 1341,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1331,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1341,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1367,
+      "end": 1389,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1658,
+      "end": 1664,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1725,
+      "end": 1731,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 293,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 252,
+      "end": 269,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 271,
+      "end": null,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 1163,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 1191,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 1693,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 1723,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 306,
+      "end": 307,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 323,
+      "end": 333,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 297,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 703,
+      "end": 714,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 877,
+      "end": 881,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "start": 433,
+      "end": 457,
+      "status": "ok",
+      "file_lines": 761
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "start": 109,
+      "end": 135,
+      "status": "ok",
+      "file_lines": 761
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "start": 349,
+      "end": 368,
+      "status": "ok",
+      "file_lines": 761
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "start": 586,
+      "end": 588,
+      "status": "ok",
+      "file_lines": 761
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 92,
+      "end": 96,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 117,
+      "end": 133,
+      "status": "ok",
+      "file_lines": 1765
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 630,
+      "end": 640,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 598,
+      "end": 609,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 552,
+      "end": 565,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 568,
+      "end": 578,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 732,
+      "end": 741,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 315,
+      "end": 335,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 990,
+      "end": 1018,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "start": 1318,
+      "end": 1330,
+      "status": "ok",
+      "file_lines": 1748
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 269,
+      "end": null,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 313,
+      "end": 315,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_ws.py",
+      "start": 43,
+      "end": 46,
+      "status": "ok",
+      "file_lines": 572
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 1109,
+      "end": 1131,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 1257,
+      "end": 1263,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "start": 94,
+      "end": 106,
+      "status": "ok",
+      "file_lines": 798
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "start": 115,
+      "end": 116,
+      "status": "ok",
+      "file_lines": 798
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 224,
+      "end": 242,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 295,
+      "end": 299,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 365,
+      "end": null,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web.py",
+      "start": 437,
+      "end": 438,
+      "status": "ok",
+      "file_lines": 581
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 406,
+      "end": 411,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 230,
+      "end": null,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web.py",
+      "start": 438,
+      "end": null,
+      "status": "ok",
+      "file_lines": 581
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 420,
+      "end": 423,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 670,
+      "end": 685,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 877,
+      "end": 884,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 239,
+      "end": null,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 841,
+      "end": null,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web.py",
+      "start": 437,
+      "end": null,
+      "status": "ok",
+      "file_lines": 581
+    },
+    {
+      "path": "aiohttp/web_server.py",
+      "start": 134,
+      "end": 137,
+      "status": "ok",
+      "file_lines": 156
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "start": 242,
+      "end": null,
+      "status": "ok",
+      "file_lines": 982
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "start": 97,
+      "end": null,
+      "status": "ok",
+      "file_lines": 798
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "start": 98,
+      "end": null,
+      "status": "ok",
+      "file_lines": 798
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "start": 101,
+      "end": null,
+      "status": "ok",
+      "file_lines": 798
+    },
+    {
+      "path": "aiohttp/client_ws.py",
+      "start": 49,
+      "end": 51,
+      "status": "ok",
+      "file_lines": 572
+    },
+    {
+      "path": "aiohttp/client.py",
+      "start": 743,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1689
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 332,
+      "end": 333,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 669,
+      "end": 699,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "start": 365,
+      "end": null,
+      "status": "ok",
+      "file_lines": 761
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 711,
+      "end": 721,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/helpers.py",
+      "start": 680,
+      "end": 683,
+      "status": "ok",
+      "file_lines": 1161
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 199,
+      "end": 201,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 203,
+      "end": 214,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "start": 401,
+      "end": 409,
+      "status": "ok",
+      "file_lines": 412
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "start": 95,
+      "end": null,
+      "status": "ok",
+      "file_lines": 1765
+    }
+  ]
+}

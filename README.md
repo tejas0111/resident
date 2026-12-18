@@ -24,8 +24,9 @@ the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
-**Proof strip:** 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 87/87 line-anchored citations valid · 44 tests · MIT
+**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **14/16 strict** ·
+89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 44 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -122,7 +123,7 @@ resident/
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
-├── examples/                 # real manifest output, packed prompt sample, walkthrough
+├── examples/                 # recorded runs (>1M and 781k), manifest output, walkthrough
 ├── demo/                     # reproducible demo renderers (workflow cut, brand film, 3D film)
 ├── integrations/opencode/    # OpenCode install + /resident-map, /resident-checkpoint, /resident-verify
 ├── docs/                     # architecture, workflow, why long context, evaluation,
@@ -166,6 +167,7 @@ Every number below comes from a command in this repo. Nothing is projected.
 
 | What | Result | Where |
 | --- | --- | --- |
+| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **14/16** strict sealed-key recall · 89/89 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
