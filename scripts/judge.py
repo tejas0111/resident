@@ -9,6 +9,7 @@ No network, no model, no key. Each row prints PASS/FAIL with the measured value.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -94,6 +95,24 @@ def check_manifest() -> None:
     add(r.returncode == 0 and bool(m), "manifest", f"{m.group(1) if m else '?'} text files")
 
 
+def check_aiohttp() -> None:
+    """The >1M receipt must agree with itself, and its citations must resolve on a checkout."""
+    meta = json.loads((ROOT / "examples/run-aiohttp-1m/meta.json").read_text(encoding="utf-8"))
+    used = meta["usage"]["input"]
+    sha = meta["request"]["prompt_sha256"]
+    committed = (ROOT / "examples/run-aiohttp-1m/prompt.sha256").read_text(encoding="utf-8").split()[0]
+    add(used >= 1_000_000 and sha == committed, "aiohttp receipt",
+        f"{used:,} input tokens, prompt {sha[:12]}")
+    root = os.environ.get("AIOHTTP_ROOT")
+    if not root:
+        skip("aiohttp citations", "set AIOHTTP_ROOT to an aiohttp checkout")
+        return
+    r = run([PY, "scripts/resident.py", "verify", "examples/run-aiohttp-1m/answer.md", "--root", root])
+    m = re.search(r"checked (\d+) citations: (\d+) ok, (\d+) bad", r.stdout)
+    add(r.returncode == 0 and bool(m), "aiohttp citations",
+        f"{m.group(1)} checked, {m.group(3)} bad" if m else f"exit {r.returncode}")
+
+
 def check_verify() -> None:
     root = os.environ.get("FHEVM_ROOT")
     if not root:
@@ -111,6 +130,7 @@ def main() -> int:
     check_paired()
     check_counts(n)
     check_manifest()
+    check_aiohttp()
     check_verify()
 
     width = max(len(name) for _, name, _ in ROWS)
