@@ -1,0 +1,23 @@
+name: Resident
+description: Whole-repo context checks -- citation admissibility, checkpoint validity and the full judge harness
+branding:
+  icon: check-circle
+  color: black
+inputs:
+  answer:
+    description: Answer or report file to check (optional)
+    required: false
+  root:
+    description: Repository the citations are relative to
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Judge the submission
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/scripts/judge.py"
+    - name: Verify the answer
+      if: inputs.answer != ''
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/scripts/resident.py" verify "${{ inputs.answer }}" --root "${{ inputs.root }}" --github

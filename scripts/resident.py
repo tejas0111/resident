@@ -970,6 +970,11 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if args.sarif:
         print(json.dumps(to_sarif(bad), indent=2))
         return 0 if not bad else 1
+    if args.github:
+        for r in bad:
+            print(f"::error file={r['path']},line={r['start'] or 1}::{r['status']}")
+        print(f"::notice::checked {len(rows)} citations: {len(rows) - len(bad)} ok, {len(bad)} bad")
+        return 0 if not bad else 1
     if args.json:
         payload = {"total": len(rows), "ok": len(rows) - len(bad), "bad": len(bad), "rows": rows}
         if args.quotes:
@@ -1502,6 +1507,7 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--root", default=".", help="repository the citations are relative to")
     v.add_argument("--json", action="store_true")
     v.add_argument("--sarif", action="store_true", help="emit SARIF 2.1.0 for CI/PR annotations")
+    v.add_argument("--github", action="store_true", help="emit GitHub Actions error annotations")
     v.add_argument("--quotes", action="store_true", help="also verify backticked quotes near their citation")
     v.add_argument("--strict-quotes", action="store_true", help="fail on quote mismatches too (heuristic)")
     v.add_argument("--load-bearing", action="store_true", help="check that each quote is unique to the file it cites")
