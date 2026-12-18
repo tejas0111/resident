@@ -65,7 +65,9 @@ Why it collapses: in that load order every key evidence file starts after 200k, 
 paths -- but strict stays 0/12: it cannot ground the claims in quotes from files it never
 saw. The whole request is 10/12 strict. This is a concrete task where a 1M window fails
 and the whole-repo arm succeeds, unlike the aiohttp task, whose evidence all sits before
-350k and which therefore saturates at 1M.
+350k and which therefore saturates at 1M. Do not compare absolute scores across the
+two repositories (10/12 here vs 15/16 on aiohttp): they are different tasks and keys,
+and each comparison holds within one repository.
 
 ## What this proves
 
