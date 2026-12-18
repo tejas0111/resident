@@ -40,7 +40,7 @@
     <h1 class="thesis-title" id="thesis-title">The whole repository, read in one request.</h1>
     <p class="thesis-lede">Resident is the whole-repo workflow for SubQ Savant: keep the source resident, map the invariants, checkpoint a resume contract, verify every claim against the whole artifact. The console is its record, and every figure in it drills down to the run, session and sealed key behind it.</p>
     <p class="thesis-actions">
-      <a class="action" href="/console">Enter the console</a>
+      <a class="action action-primary" href="/console">Enter the console</a>
       <a class="action action-quiet" href="/console?tab=ledger">Read the ledger</a>
     </p>
   </section>
@@ -194,8 +194,15 @@
     <section class="pane" id="pane-benchmark" data-pane="benchmark" aria-labelledby="bench-title">
       <header class="pane-head">
         <h1 id="bench-title">The recorded matrix</h1>
-        <p class="pane-lede">Every run in the record, with the provider's own token count, sealed-key recall, and a receipt behind each row.</p>
+        <p class="pane-lede">Every recorded run in the matrix, with the provider's token count, sealed-key recall and the ceiling the pack allowed; open a row for its receipt.</p>
       </header>
+
+      <div class="summary-strip" id="bench-summary" aria-label="Benchmark summary">
+        <p class="summary-stat"><span class="summary-value" id="sum-runs">–</span><span class="summary-label">runs</span></p>
+        <p class="summary-stat"><span class="summary-value" id="sum-scenarios">–</span><span class="summary-label">scenarios</span></p>
+        <p class="summary-stat"><span class="summary-value" id="sum-mean">–</span><span class="summary-label">mean strict</span></p>
+        <p class="summary-take" id="sum-take"></p>
+      </div>
 
       <form class="filter-bar" id="bench-filters" role="search" aria-label="Filter runs">
         <label class="filter" for="filter-scenario">
@@ -219,6 +226,11 @@
       </div>
       <p class="status-line" id="bench-status" role="status"></p>
 
+      <p class="legend">
+        <span><b>Strict</b> -- facts answered with a grounded quote at the cited path.</span>
+        <span><b>Ceiling</b> -- facts the packed prompt could even show.</span>
+      </p>
+
       <div class="table-scroll">
         <table class="matrix" id="bench-table" aria-describedby="bench-shown">
           <thead>
@@ -234,7 +246,6 @@
           <tbody id="bench-rows"></tbody>
         </table>
       </div>
-      <p class="pane-note">Rows open the receipt: provider tokens, session id, sealed-key rows and the answer text.</p>
     </section>
 
     <!-- ------------------------------------------------------------ try -->

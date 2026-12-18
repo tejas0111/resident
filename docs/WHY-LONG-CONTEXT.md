@@ -1,3 +1,5 @@
+![What a budget can see](../assets/figures/budget.svg)
+
 # Why this needs a long context window
 
 The Contextmaxxing judges score one thing above all: *does the project depend on Savant

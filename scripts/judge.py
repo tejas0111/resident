@@ -211,6 +211,9 @@ def check_bench() -> None:
             bad.append(f"{p.name}: key hash not sealed")
         if d.get("outcome") == "succeeded" and not (d.get("usage") or {}).get("input"):
             bad.append(f"{p.name}: no provider usage")
+        ceil = d.get("ceiling") or {}
+        if str(sid).endswith("-oracle") and ceil.get("total") and ceil.get("visible") != ceil["total"]:
+            bad.append(f"{p.name}: oracle ceiling {ceil['visible']}/{ceil['total']}")
     add(not bad, "bench receipts", f"{live} live run(s), every key hash sealed" if not bad else ", ".join(bad[:4]))
 
 

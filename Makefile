@@ -1,10 +1,17 @@
-.PHONY: test judge fetch-checkouts manifest demo film checkpoint-demo set-repo-url zip clean bench bench-recorded bench-charts web web-test
+.PHONY: test test-all judge fetch-checkouts manifest demo film checkpoint-demo set-repo-url zip clean bench bench-recorded bench-charts tour web web-test
 
 test:
 	python3 scripts/test_resident.py
 
 judge:
 	python3 scripts/judge.py
+
+test-all:
+	python3 scripts/test_resident.py
+	python3 scripts/test_tour.py
+	python3 scripts/test_ci_gate.py
+	python3 scripts/test_seam.py
+	python3 web/test_server.py
 
 fetch-checkouts:
 	python3 scripts/fetch_checkouts.py
@@ -36,6 +43,9 @@ bench-ledger:
 
 bench:
 	python3 scripts/bench.py matrix --arms whole --jobs 2
+
+tour:
+	python3 scripts/tour.py
 
 web:
 	python3 web/server.py --port 8080

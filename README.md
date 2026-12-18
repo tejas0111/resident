@@ -52,7 +52,7 @@ transcript. The only thing it summarizes is its own scratch work -- source truth
 
 **Proof strip:** **3,841,033 input tokens in one request (91.6% of the 4.19M window)** · a 3,330,001-token run scored 10/12 strict · sealed-key **15/16 strict**
 (split arms -- strict 0-3/16 · lexical 3-10/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 79 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 85 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -124,7 +124,11 @@ reason.
 ![Perfect retrieval at a fraction of the window: oracle vs whole vs best budget arm](bench/charts/bench-oracle.svg)
 
 That is the differentiator: not a screenshot of a benchmark, but a receipt a judge can
-replay. `python3 scripts/bench_charts.py` regenerates every chart from those rows.
+replay.
+
+![Anatomy of a benchmark receipt: one record fanning out to its session, usage, prompt hash, sealed key, score, citation check and answer](assets/figures/receipt.svg)
+
+`python3 scripts/bench_charts.py` regenerates every chart from those rows.
 
 ## The web console
 
@@ -190,6 +194,9 @@ python3 scripts/resident.py zone --tokens 1800000 --window 4000000
 
 # 4. Validate a checkpoint before resuming
 python3 scripts/resident.py check examples/checkpoint-example.md --window 4000000
+
+# 5. Watch the whole workflow run end to end on a bundled fixture (offline, seconds)
+python3 scripts/tour.py
 ```
 
 Install the skill in your harness by copying this folder into the harness's skills
@@ -200,21 +207,8 @@ slash commands is in [`integrations/opencode/`](integrations/opencode/).
 
 ## The workflow
 
-```mermaid
-flowchart LR
-    A[Size<br/>manifest] --> B[Ingest<br/>dependency order]
-    B --> C[Map<br/>INV-n + path:line]
-    C --> D[Plan<br/>task brief]
-    D --> E[Act<br/>small batches]
-    E --> F[Verify<br/>whole, not diff]
-    F --> G{Occupancy}
-    G -->|Green / Amber| E
-    G -->|Red| H[Checkpoint<br/>resume contract]
-    H -->|fresh session| I[Resume<br/>no transcript]
-    I --> E
-    C -.-> J[[Verifier forks<br/>shared prefix]]
-    J -.-> F
-```
+![The Resident loop: manifest, ingest, map, act, verify, checkpoint, with verifier forks and the budget zones](assets/figures/loop.svg)
+
 
 | Step | Artifact | Why |
 | --- | --- | --- |
@@ -245,9 +239,11 @@ resident/
 │   ├── split_report.py       # per-fact HTML: what each window could recover
 │   ├── resident_mcp.py       # the CLI and the benchmark as seven MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
+│   ├── tour.py               # the workflow, executed end to end on a fixture
+│   ├── ci_gate.py            # context-budget gate for CI
 │   ├── bench.py              # scenario matrix over OpenCode sessions
 │   ├── bench_charts.py       # SVG charts + SUMMARY.md + report.html from the records
-│   └── test_resident.py      # stdlib unittest suite (79 cases)
+│   └── test_resident.py      # stdlib unittest suite (85 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -315,7 +311,7 @@ stands. No competitor is named; the point is coverage, not comparison.
 5. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 6. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
 7. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-8. `make test` -- 79 tests, stdlib, no key, no network.
+8. `make test` -- 85 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -381,7 +377,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Multi-scenario benchmark, sealed keys | one receipt per run: scenario, arm, provider tokens, session id, strict/lexical recall, citation check | `bench/` |
-| Test suite | 79 tests | `scripts/test_resident.py` |
+| Test suite | 85 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
@@ -408,6 +404,10 @@ The full protocol -- tasks, baselines, ablations, metrics -- is in
 | [`REPRO.md`](REPRO.md) | every command a judge can run, in order |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | how the CLI and its scripts fit together |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | a worked example of a Resident session |
+| [`docs/TOUR.md`](docs/TOUR.md) | the 13-stage executable tour and what each stage proves |
+| [`docs/KEY-PROTOCOL.md`](docs/KEY-PROTOCOL.md) | commit-reveal answer keys: seal before the run, verify after |
+| [`docs/CI-GATE.md`](docs/CI-GATE.md) | gating a repository on the context budget in CI |
+| [`docs/SEAM-REPORT.md`](docs/SEAM-REPORT.md) | the per-claim seam analysis as an HTML page |
 | [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) | the coverage argument, with the retrieval numbers |
 | [`docs/WHY-SAVANT.md`](docs/WHY-SAVANT.md) | the window and cost argument for SubQ Savant |
 | [`docs/EVALUATION.md`](docs/EVALUATION.md) | tasks, baselines, ablations and metrics |
@@ -439,6 +439,12 @@ The evidence a judge needs is in [`PROOF.md`](PROOF.md); how to reproduce it is 
 **The one-line case:** the category builds harnesses for a scarce context; Resident is the
 harness for the window Savant actually provides -- and it ships the instrument that shows
 where the budget binds, with every number traceable to a session.
+
+**What no other entry we reviewed ships:** a budget treated as the independent variable
+(ceiling, dose, seam, oracle retrieval), a receipt for every number (OpenCode session id,
+provider usage, prompt hash, key hash sealed before the run, a hash-chained ledger), and
+its own negative results. The workflow is the product; the instrument is why you can
+believe it.
 
 ## License
 

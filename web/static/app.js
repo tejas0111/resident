@@ -104,13 +104,6 @@
     return `${Math.floor(m / 60)}h ${m % 60}m`;
   }
 
-  function slug(value) {
-    return String(value ?? '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
-
   function capitalize(text) {
     const s = String(text ?? '');
     return s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -505,16 +498,20 @@
       tabindex: '-1',
     },
       el('header', { class: 'drawer-head' },
-        el('div', {},
+        el('div', { class: 'drawer-head-top' },
           el('p', { class: 'drawer-label' }, 'Receipt'),
-          el('h2', { id: 'drawer-title' }, run.scenario ?? 'Run'),
-          el('p', { class: 'drawer-sub' },
-            el('span', {}, run.arm ?? '–'),
-            run.source ? el('span', { class: 'cell-mark' }, el('span', { class: `mark ${markClass(slug(run.source))}`, 'aria-hidden': 'true' }), run.source) : null,
-            run.outcome ? el('span', { class: 'cell-mark' }, el('span', { class: `mark ${markClass(slug(run.outcome))}`, 'aria-hidden': 'true' }), run.outcome) : null
-          )
+          closeBtn
         ),
-        closeBtn
+        el('div', { class: 'drawer-head-main' },
+          el('div', {},
+            el('h2', { id: 'drawer-title' }, run.scenario ?? 'Run'),
+            el('p', { class: 'drawer-sub' }, [run.arm, run.source, run.outcome].filter(Boolean).join(' · ') || '–')
+          ),
+          el('p', { class: 'drawer-score' },
+            el('span', { class: 'drawer-score-value' }, run.strict ?? '–'),
+            el('span', { class: 'drawer-score-label' }, 'strict')
+          )
+        )
       ),
       body
     );
@@ -583,10 +580,10 @@
     );
   }
 
-  function receiptSection(label, ...children) {
+  function receiptSection(title, ...children) {
     return el('section', { class: 'receipt-section' },
-      el('p', { class: 'receipt-label' }, label),
-      el('div', { class: 'receipt-content' }, children)
+      el('h3', { class: 'receipt-title' }, title),
+      ...children
     );
   }
 
@@ -602,25 +599,31 @@
     );
   }
 
-  function factRow(row, index) {
-    const bits = [];
-    const term = Number(row.term_ratio);
-    if (row.term_ratio != null && Number.isFinite(term)) bits.push(`term ${(term * 100).toFixed(0)}%`);
-    if (row.path_cited === false) bits.push('path not cited');
-    if (row.grounded_quote === true) bits.push('quote grounded');
-    else if (row.grounded_quote === false) bits.push('quote not grounded');
+  function shortStatus(status) {
+    const raw = String(status ?? 'unknown');
+    const value = raw.toLowerCase();
+    if (value.startsWith('covered')) return { word: 'covered', tone: 'ok' };
+    if (/(ungrounded|missing|bad|failed|not ok)/.test(value)) return { word: 'failed', tone: 'bad' };
+    if (value.includes('partial')) return { word: 'partial', tone: '' };
+    return { word: value.split(/[^a-z]+/).filter(Boolean)[0] || 'unknown', tone: '' };
+  }
 
-    const status = String(row.status ?? 'unknown');
-    const kind = status.toLowerCase() === 'covered' ? 'ok' : status.toLowerCase() === 'partial' ? 'partial' : 'bad';
+  function factRow(row) {
+    const meta = [];
+    const term = Number(row.term_ratio);
+    if (row.term_ratio != null && Number.isFinite(term)) meta.push(`term ${(term * 100).toFixed(0)}%`);
+    if (row.grounded_quote === true) meta.push('quote grounded');
+    else if (row.grounded_quote === false) meta.push('quote not grounded');
+
+    const status = shortStatus(row.status);
 
     return el('article', { class: 'fact' },
       el('p', { class: 'fact-line' },
-        el('span', { class: 'fact-id' }, `F${String(index + 1).padStart(2, '0')}`),
-        el('span', { class: `fact-status is-${kind}` }, status),
+        el('span', { class: `fact-status${status.tone ? ` is-${status.tone}` : ''}`, title: String(row.status ?? '') }, status.word),
         row.path ? el('span', { class: 'fact-path' }, row.path) : null
       ),
       row.claim ? el('p', { class: 'fact-claim' }, row.claim) : null,
-      bits.length ? el('p', { class: 'fact-meta' }, bits.join(' · ')) : null
+      meta.length ? el('p', { class: 'fact-meta' }, meta.join(' · ')) : null
     );
   }
 
@@ -657,7 +660,7 @@
       const paint = () => {
         const rows = mode === 'strict' ? strictRows : lexicalRows;
         note.textContent = `${rows.length} fact${rows.length === 1 ? '' : 's'} · ${mode}`;
-        list.replaceChildren(...rows.map((row, i) => factRow(row, i)));
+        list.replaceChildren(...rows.map((row) => factRow(row)));
       };
 
       let toggle = null;
@@ -688,8 +691,10 @@
 
     const answer = typeof data.answer_text === 'string' ? data.answer_text : '';
     out.append(receiptSection('Answer',
-      el('div', { class: 'receipt-tools' }, el('span', { class: 'receipt-note' }, `${intFormat.format(answer.length)} chars`)),
-      el('pre', { class: 'answer', tabindex: '0' }, answer || '(no answer text in this record)')
+      el('details', { class: 'answer-details' },
+        el('summary', {}, `Answer -- ${intFormat.format(answer.length)} characters`),
+        el('pre', { class: 'answer', tabindex: '0' }, answer || '(no answer text in this record)')
+      )
     ));
 
     return out;
@@ -849,13 +854,18 @@
     const tr = el('tr', {});
     tr.addEventListener('click', () => openReceipt(run));
     tr.append(
-      el('td', {}, el('button', { class: 'row-open', type: 'button' }, run.scenario ?? '–'),
-        run.arm ? el('span', { class: 'row-arm' }, run.arm) : null),
-      el('td', { class: 'source-cell' }, run.source ?? '–'),
-      el('td', { class: 'num' }, fmtInt(run.input_tokens)),
-      el('td', { class: 'num' }, run.strict ?? '–'),
-      el('td', { class: 'num' }, ceilingText(run.ceiling)),
-      el('td', { class: 'num' }, citationsText(run))
+      el('td', { class: 'run-cell' },
+        el('button', { class: 'row-open', type: 'button' },
+          run.scenario ?? '–',
+          el('span', { class: 'row-chevron', 'aria-hidden': 'true' }, '›')
+        ),
+        run.arm ? el('span', { class: 'row-arm' }, run.arm) : null
+      ),
+      el('td', { class: 'source-cell', 'data-label': 'Source' }, run.source ?? '–'),
+      el('td', { class: 'num', 'data-label': 'Input tokens' }, fmtInt(run.input_tokens)),
+      el('td', { class: 'num', 'data-label': 'Strict' }, run.strict ?? '–'),
+      el('td', { class: 'num', 'data-label': 'Ceiling' }, ceilingText(run.ceiling)),
+      el('td', { class: 'num', 'data-label': 'Citations' }, citationsText(run))
     );
     return tr;
   }
@@ -891,14 +901,9 @@
     }
 
     benchEls.shown.textContent = `showing ${fmtInt(rows.length)} of ${fmtInt(bench.runs.length)}`;
-    const counts = bench.counts || {};
-    const bits = [];
-    bits.push(`${fmtInt(counts.runs ?? bench.runs.length)} runs`);
-    bits.push(`${fmtInt(counts.scenarios ?? new Set(bench.runs.map((r) => r.scenario)).size)} scenarios`);
-    bits.push(`${fmtInt(counts.arms ?? new Set(bench.runs.map((r) => r.arm)).size)} arms`);
-    if (counts.strict_recall_mean != null) bits.push(`mean strict ${Number(counts.strict_recall_mean).toFixed(2)}`);
-    benchEls.counts.textContent = bits.join(', ');
+    benchEls.counts.textContent = '';
     benchEls.status.replaceChildren();
+    renderSummary();
 
     if (activeTab === 'benchmark') {
       writeParams({
@@ -907,6 +912,29 @@
         q: bench.filters.text.trim(),
       });
     }
+  }
+
+  function meanStrict(runs) {
+    const values = runs.map((run) => parseFraction(run.strict)).filter((value) => value != null);
+    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  }
+
+  function renderSummary() {
+    const runsEl = $('#sum-runs');
+    if (!runsEl) return;
+    const counts = bench.counts || {};
+    const runs = bench.runs || [];
+    const mean = counts.strict_recall_mean != null ? Number(counts.strict_recall_mean) : meanStrict(runs);
+    $('#sum-runs').textContent = fmtInt(counts.runs ?? runs.length);
+    $('#sum-scenarios').textContent = fmtInt(counts.scenarios ?? new Set(runs.map((run) => run.scenario)).size);
+    $('#sum-mean').textContent = mean == null || !Number.isFinite(mean) ? '–' : mean.toFixed(2);
+
+    const whole = meanStrict(runs.filter((run) => run.arm === 'whole'));
+    const capped = meanStrict(runs.filter((run) => run.arm !== 'whole'));
+    const take = whole != null && capped != null
+      ? `Whole-repo requests average ${whole.toFixed(2)} strict recall; capped arms average ${capped.toFixed(2)}.`
+      : 'Open a row to see the provider tokens, checks and sealed-key facts behind it.';
+    $('#sum-take').textContent = take;
   }
 
   function maybeOpenRunFromUrl() {
@@ -1336,9 +1364,10 @@
   function claimRow(row) {
     const full = String(row.status ?? 'unknown');
     const kind = statusKind(full);
+    const mark = kind === 'supported' ? 'mark-mute' : markClass(kind);
     return el('li', { class: 'claim' },
       el('span', { class: 'claim-status' },
-        el('span', { class: `mark ${markClass(kind)}`, 'aria-hidden': 'true' }),
+        el('span', { class: `mark ${mark}`, 'aria-hidden': 'true' }),
         full
       ),
       el('p', { class: 'claim-text' }, row.claim || '–'),

@@ -133,17 +133,47 @@ def call_arm(prompt_path: Path, out_dir: Path) -> int:
     return proc.returncode
 
 
+def check_seal(key: Path, seal: Path) -> str | None:
+    """None when the key bytes match the seal, otherwise a one-line reason to refuse."""
+    if not key.is_file():
+        return f"no such key file: {key}"
+    if not seal.is_file():
+        return f"no such seal file: {seal}"
+    try:
+        data = json.loads(seal.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return f"cannot read seal {seal}: {exc}"
+    sealed = data.get("key_sha256")
+    if not sealed:
+        return f"seal {seal} has no key_sha256"
+    digest = hashlib.sha256(key.read_bytes()).hexdigest()
+    if digest != sealed:
+        return (f"key {key} is {digest}, sealed {sealed} -- refusing to score: "
+                "the key changed after it was sealed")
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="dose", description=__doc__.splitlines()[0])
     p.add_argument("root")
     p.add_argument("--task", default="", help="task file (or text)")
     p.add_argument("--key", help="sealed answer key: enables recall and the knee")
+    p.add_argument("--seal", help="seal for --key: refuse to score if the key changed after sealing")
     p.add_argument("--budgets", default=DEFAULT_BUDGETS)
     p.add_argument("--window", type=int, default=resident.WINDOW_DEFAULT)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--out", default="dose-out")
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
+
+    if a.seal and not a.key:
+        print("error: --seal needs --key", file=sys.stderr)
+        return 2
+    if a.key and a.seal:
+        problem = check_seal(Path(a.key), Path(a.seal))
+        if problem:
+            print(f"error: {problem}", file=sys.stderr)
+            return 2
 
     root = Path(a.root)
     if not root.is_dir():
@@ -160,7 +190,11 @@ def main(argv: list[str] | None = None) -> int:
 
     scores: dict[int, dict] = {}
     if a.key and not a.dry_run:
-        key_text = Path(a.key).read_text(encoding="utf-8")
+        key_path = Path(a.key)
+        if not key_path.is_file():
+            print(f"error: no such file: {key_path}", file=sys.stderr)
+            return 2
+        key_text = key_path.read_text(encoding="utf-8")
         facts = score_run.parse_key(key_text)
         out = Path(a.out)
         for r in rows:

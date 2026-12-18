@@ -11,6 +11,18 @@ inputs:
     description: Repository the citations are relative to
     required: false
     default: "."
+  task:
+    description: Task text (or a task file). When set, the context-budget gate runs.
+    required: false
+    default: ""
+  budgets:
+    description: Comma-separated context budgets for the gate (for example 200k,1m)
+    required: false
+    default: "200k,1m"
+  window:
+    description: Model context window in tokens
+    required: false
+    default: "4000000"
 runs:
   using: composite
   steps:
@@ -21,3 +33,16 @@ runs:
       if: inputs.answer != ''
       shell: bash
       run: python3 "$GITHUB_ACTION_PATH/scripts/resident.py" verify "${{ inputs.answer }}" --root "${{ inputs.root }}" --github
+    - name: Context budget gate
+      if: inputs.task != ''
+      shell: bash
+      env:
+        RESIDENT_TASK: ${{ inputs.task }}
+        RESIDENT_BUDGETS: ${{ inputs.budgets }}
+        RESIDENT_WINDOW: ${{ inputs.window }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/scripts/ci_gate.py" "${{ inputs.root }}" \
+          --task "$RESIDENT_TASK" \
+          --budgets "$RESIDENT_BUDGETS" \
+          --window "$RESIDENT_WINDOW" \
+          --changed-only

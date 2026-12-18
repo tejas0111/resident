@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `web/`: the Resident Console -- a stdlib, read-only server plus an editorial landing page and
+  a console with a filterable benchmark matrix, per-run receipt drawer, demo tools and the
+  claims ledger. Deployed on Railway.
+- `pyproject.toml`: the CLI installs as the `resident` command.
+- MCP: `bench_list` and `bench_receipt`.
+- `pack --line-numbers` and `pack --include-from` (the oracle-retrieval arm).
+- `bench.py ledger`: a hash-chained ledger over every benchmark record.
+- `.github/workflows/verify.yml`: tests and the offline judge on every push.
+- `resident tour`: 13 workflow stages executed end to end on a bundled fixture (`make tour`).
+- `scripts/ci_gate.py`: a context-budget CI gate with a GitHub Actions input.
+- `key gen` plus `dose --seal`: a key that changed after sealing is refused.
+- `seam --html`: the per-claim split analysis as a self-contained page.
+- `assets/figures/`: receipt, loop and budget diagrams for the README.
 - `bench/`: a sealed-key scenario suite with one receipt per run -- provider usage,
   OpenCode session id, prompt hash, key hash, answer and deterministic score.
 - `scripts/bench.py`: run one scenario/arm or the whole matrix through OpenCode session

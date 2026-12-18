@@ -495,6 +495,77 @@ class DoseTests(unittest.TestCase):
             self.assertTrue((out / "dose.html").is_file())
 
 
+class DoseSealTests(unittest.TestCase):
+    def _key_and_seal(self, td: str) -> tuple[Path, Path]:
+        from types import SimpleNamespace
+        import contextlib
+        import io
+
+        key = Path(td) / "key.md"
+        key.write_text("- FACT: the marker is set | a.py\n", encoding="utf-8")
+        seal = Path(td) / "key.seal.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(resident.cmd_key(SimpleNamespace(
+                action="seal", key=str(key), seal=None, out=str(seal))), 0)
+        return key, seal
+
+    def test_dose_refuses_a_key_that_changed_after_sealing(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("MARKER = 1\n")
+            key, seal = self._key_and_seal(td)
+            key.write_text(key.read_text() + "- FACT: an extra claim | a.py\n", encoding="utf-8")
+            out = Path(td) / "out"
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                code = dose.main([str(root), "--task", "q", "--key", str(key), "--seal", str(seal),
+                                  "--budgets", "whole", "--out", str(out)])
+            self.assertEqual(code, 2)
+            self.assertIn("refusing to score", err.getvalue())
+            self.assertFalse((out / "dose.json").exists())
+
+    def test_dose_runs_with_the_matching_seal(self):
+        from unittest import mock
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("MARKER_VALUE_LONG = 42  # set here\n")
+            key, seal = self._key_and_seal(td)
+            out = Path(td) / "out"
+
+            def fake_call(prompt_path: Path, out_dir: Path) -> int:
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / "answer.md").write_text("At `a.py:1`: `MARKER_VALUE_LONG = 42`.\n")
+                return 0
+
+            with mock.patch.object(dose, "call_arm", fake_call), contextlib.redirect_stdout(io.StringIO()):
+                code = dose.main([str(root), "--task", "find the marker", "--key", str(key),
+                                  "--seal", str(seal), "--budgets", "whole", "--out", str(out)])
+            self.assertEqual(code, 0)
+            row = json.loads((out / "dose.json").read_text())["rows"][0]
+            self.assertEqual((row["strict"], row["lexical"]), ("1/1", "1/1"))
+
+    def test_seal_without_key_is_refused(self):
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("x = 1\n")
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                code = dose.main([str(root), "--seal", str(root / "s.json"), "--out", str(root / "o")])
+            self.assertEqual(code, 2)
+            self.assertIn("--seal needs --key", err.getvalue())
+
+
 class ReportTests(unittest.TestCase):
     def test_report_budgets_and_citations(self):
         with tempfile.TemporaryDirectory() as td:
@@ -604,6 +675,60 @@ class KeySealTests(unittest.TestCase):
             key.write_text("- FACT: tampered | a.py\n")
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(resident.cmd_key(args), 1)
+
+    def test_gen_writes_inert_slots_then_seal_verify_round_trips(self):
+        from types import SimpleNamespace
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            task = Path(td) / "T1.md"
+            task.write_text("# T1\n\nFind the marker.\n", encoding="utf-8")
+            key = Path(td) / "key.md"
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = resident.cmd_key(SimpleNamespace(
+                    action="gen", key=None, seal=None, out=str(key), task=str(task), facts=3))
+            self.assertEqual(code, 0)
+            self.assertIn("3 fact slots", out.getvalue())
+            text = key.read_text(encoding="utf-8")
+            self.assertIn("Find the marker.", text)
+            self.assertEqual(sum(1 for ln in text.splitlines() if ln.startswith("<!-- ")), 3)
+            self.assertEqual(score_run.parse_key(text), [])  # placeholders cannot be scored
+
+            key.write_text(text.replace("<!-- 1 --> - FACT: <claim> | <path>",
+                                        "- FACT: the marker is set | a.py"), encoding="utf-8")
+            seal = Path(td) / "key.seal.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_key(SimpleNamespace(
+                    action="seal", key=str(key), seal=None, out=str(seal))), 0)
+            self.assertEqual(json.loads(seal.read_text())["key_facts"], 1)
+            verify = SimpleNamespace(action="verify", key=str(key), seal=str(seal), out=None)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_key(verify), 0)
+            key.write_text(key.read_text().replace("the marker is set", "the marker is cleared"))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(resident.cmd_key(verify), 1)
+
+    def test_gen_needs_a_task(self):
+        from types import SimpleNamespace
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "key.md"
+            with contextlib.redirect_stderr(io.StringIO()):
+                code = resident.cmd_key(SimpleNamespace(
+                    action="gen", key=None, seal=None, out=str(out), task=None, facts=3))
+            self.assertEqual(code, 2)
+            self.assertFalse(out.exists())
+
+    def test_cli_accepts_the_new_key_and_dose_flags(self):
+        args = resident.build_parser().parse_args(
+            ["key", "gen", "--task", "T1.md", "--facts", "3", "--out", "key.md"])
+        self.assertEqual((args.action, args.facts, args.out), ("gen", 3, "key.md"))
+        args = resident.build_parser().parse_args(
+            ["dose", ".", "--key", "key.md", "--seal", "key.seal.json"])
+        self.assertEqual(args.seal, "key.seal.json")
 
 
 class PrefixTests(unittest.TestCase):

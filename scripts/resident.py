@@ -1328,8 +1328,61 @@ def cmd_fork_merge(args: argparse.Namespace) -> int:
     return 1 if conflicts else 0
 
 
+def render_key_skeleton(task: str, facts: int, source: str = "") -> str:
+    """A key file with N inert slots: fill them from the repo, then seal."""
+    quoted = "\n".join(f"> {ln}" if ln.strip() else ">" for ln in task.rstrip().splitlines())
+    slots = "\n".join(f"<!-- {i} --> - FACT: <claim> | <path>" for i in range(1, facts + 1))
+    where = f"Task source: `{source}`\n\n" if source and source != task else ""
+    return f"""# Answer key
+
+{where}Write every fact from the target repository alone, before the run, and never send
+this file to the model. One fact per line: `- FACT: <claim> | <required path>`.
+
+`<claim>` is what the answer must say; `<required path>` is the file it must cite.
+Replace each slot below (`<!-- n --> - FACT: ...`) with a real fact line. A slot left
+as a comment is ignored by the scorer. Delete the slots you cannot ground.
+
+## Task
+
+{quoted}
+
+## Facts (0 of {facts} written)
+
+{slots}
+"""
+
+
 def cmd_key(args: argparse.Namespace) -> int:
-    """Commit-reveal for answer keys: seal the hash before the run, verify it after."""
+    """Commit-reveal for answer keys: generate, seal the hash before the run, verify it after."""
+    if args.action == "gen":
+        task = getattr(args, "task", None)
+        if not task:
+            print("error: key gen needs --task FILE (or the task text)", file=sys.stderr)
+            return 2
+        tp = Path(task)
+        task_text = tp.read_text(encoding="utf-8") if tp.is_file() else task
+        if not task_text.strip():
+            print("error: the task is empty", file=sys.stderr)
+            return 2
+        facts = getattr(args, "facts", None)
+        facts = 10 if facts is None else facts
+        if facts < 1:
+            print("error: --facts must be at least 1", file=sys.stderr)
+            return 2
+        out = args.out or args.key
+        if not out:
+            print("error: key gen needs an output: --out KEY (or the key positional)", file=sys.stderr)
+            return 2
+        dest = Path(out)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        src = str(tp) if tp.is_file() else ""
+        dest.write_text(render_key_skeleton(task_text, facts, src), encoding="utf-8")
+        print(f"wrote {dest}: {facts} fact slots")
+        print(f"  fill the slots from the repo, then: resident key seal {dest}")
+        return 0
+    if not args.key:
+        print("error: key file is required for seal/verify", file=sys.stderr)
+        return 2
     path = Path(args.key)
     if not path.is_file():
         print(f"error: no such file: {path}", file=sys.stderr)
@@ -1353,7 +1406,18 @@ def cmd_key(args: argparse.Namespace) -> int:
         print(f"  {facts} facts, {len(data)} bytes -> {out}")
         print("  commit the seal before the run; do not commit the key yet")
         return 0
-    seal = json.loads(Path(args.seal).read_text(encoding="utf-8"))
+    if not args.seal:
+        print("error: key verify needs --seal FILE", file=sys.stderr)
+        return 2
+    seal_path = Path(args.seal)
+    if not seal_path.is_file():
+        print(f"error: no such file: {seal_path}", file=sys.stderr)
+        return 2
+    try:
+        seal = json.loads(seal_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"error: {seal_path} is not a seal JSON file: {exc}", file=sys.stderr)
+        return 2
     if seal.get("key_sha256") == digest:
         print(f"SEAL OK: {path} matches {args.seal} ({facts} facts)")
         return 0
@@ -1481,6 +1545,8 @@ def cmd_dose(args: argparse.Namespace) -> int:
         argv += ["--task", args.task]
     if args.key:
         argv += ["--key", args.key]
+    if args.seal:
+        argv += ["--seal", args.seal]
     if args.dry_run:
         argv.append("--dry-run")
     if args.json:
@@ -1710,11 +1776,13 @@ def build_parser() -> argparse.ArgumentParser:
     fm.add_argument("--dir", required=True)
     fm.set_defaults(func=cmd_fork_merge)
 
-    k = sub.add_parser("key", help="seal an answer key before a run, verify it after")
-    k.add_argument("action", choices=["seal", "verify"])
-    k.add_argument("key", help="the answer key file")
+    k = sub.add_parser("key", help="generate, seal an answer key before a run, verify it after")
+    k.add_argument("action", choices=["gen", "seal", "verify"])
+    k.add_argument("key", nargs="?", help="the answer key file (gen: output if --out is omitted)")
     k.add_argument("--seal", help="the seal file to verify against")
-    k.add_argument("--out", help="where to write the seal (default: <key>.seal.json)")
+    k.add_argument("--out", help="where to write the seal (default: <key>.seal.json) or the generated key")
+    k.add_argument("--task", help="gen: task file (or the task text) to build the skeleton from")
+    k.add_argument("--facts", type=int, default=10, help="gen: number of fact slots (default: 10)")
     k.set_defaults(func=cmd_key)
 
     sm = sub.add_parser("seam", help="what a split cannot see: per-claim analysis of an answer")
@@ -1729,6 +1797,7 @@ def build_parser() -> argparse.ArgumentParser:
     ds.add_argument("root")
     ds.add_argument("--task", default="")
     ds.add_argument("--key", help="sealed key: enables recall and the knee")
+    ds.add_argument("--seal", help="seal for --key: refuse to score if the key changed after sealing")
     ds.add_argument("--budgets", default="100k,200k,400k,700k,whole")
     ds.add_argument("--window", type=int, default=WINDOW_DEFAULT)
     ds.add_argument("--dry-run", action="store_true")
