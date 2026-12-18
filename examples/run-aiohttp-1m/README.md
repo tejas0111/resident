@@ -47,8 +47,8 @@ SHA-256 (`06412a8e...d9630e`). The answer recovers:
 
 | Mode | Recall |
 | --- | --- |
-| Lexical | **15/16 (87.5%)** |
-| Strict, quote-grounded | **15/16 (87.5%)** |
+| Lexical | **15/16 (93.8%)** |
+| Strict, quote-grounded | **15/16 (93.8%)** |
 
 The key is published at [`key.md`](key.md) now that every comparison arm (200k
 truncation, iterative retrieval, top-k) has been scored: see
