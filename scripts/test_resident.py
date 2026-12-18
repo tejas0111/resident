@@ -338,9 +338,9 @@ class SplitReportTests(unittest.TestCase):
             (root / "a.py").write_text("x = 1\n")
             (root / "b.py").write_text("y = 2\n")
             key = Path(td) / "key.md"
-            key.write_text("- FACT: x is set | a.py\n- FACT: y is set | b.py\n")
+            key.write_text("- FACT: the value is stored | a.py\n- FACT: the counter is incremented | b.py\n")
             arm1 = Path(td) / "arm1.md"
-            arm1.write_text("In `a.py:1` the value x is set.\n")
+            arm1.write_text("In `a.py:1` the value is stored.\n")
             arm2 = Path(td) / "arm2.md"
             arm2.write_text("nothing here\n")
 
