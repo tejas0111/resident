@@ -49,6 +49,22 @@ A 12-fact key was written from the repository alone, sealed by SHA-256
 | Lexical | **10/12 (83.3%)** |
 | Strict, quote-grounded | **10/12 (83.3%)** |
 
+## Split arm (this is where the window is load-bearing)
+
+Same task, model and sealed key, with the working set truncated to 200k tokens in
+dependency order (`run_eval.py --condition resident-200k --budget 200000`):
+
+| Condition | Provider input | Lexical | Strict |
+| --- | --- | --- | --- |
+| whole, one request | 3,330,001 | 10/12 | **10/12** |
+| 200k truncation | 272,466 | 1/12 | **0/12** |
+
+Why it collapses: in that load order every key evidence file starts after 200k, and 11 of
+12 start after **1.84M** tokens. The facts live late in the artifact, so a budget below
+them cannot recover them. This is the case where a multi-million-token window is
+load-bearing -- unlike the aiohttp task, whose evidence all sits before 350k and which
+therefore saturates at 1M.
+
 ## What this proves
 
 - One request carried **3.33M provider-reported input tokens** on a real third-party
