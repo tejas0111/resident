@@ -8,6 +8,7 @@
 [![Contextmaxxing Competition](https://img.shields.io/badge/Contextmaxxing-2026-blue)](https://subq.ai/contextmax)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](scripts/resident.py)
+[![verify](https://github.com/tejas0111/resident/actions/workflows/verify.yml/badge.svg)](https://github.com/tejas0111/resident/actions/workflows/verify.yml)
 
 > **Savant is the reason this works.** A 4M-token window at $0.10 per million input
 > tokens, with no long-context premium, is the first context where loading an entire
