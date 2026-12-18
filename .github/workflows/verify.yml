@@ -1,0 +1,22 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tests
+        run: make test
+      - name: Judge (offline: 3 checkout-dependent rows skipped)
+        run: make judge
+      - name: Benchmark charts are current
+        run: |
+          python3 scripts/bench_charts.py
+          git diff --exit-code -- bench/SUMMARY.md bench/charts bench/report.html

@@ -395,7 +395,8 @@ class McpTests(unittest.TestCase):
         self.assertIsNone(resident_mcp.handle({"method": "notifications/initialized"}))
         listed = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual([t["name"] for t in listed["result"]["tools"]],
-                         ["manifest", "pack", "verify", "check", "bench_list", "bench_receipt", "report"])
+                         ["manifest", "pack", "verify", "check", "bench_list", "bench_receipt", "report",
+                          "dose", "seam", "key_verify"])
 
     def test_bench_tools(self):
         listed = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
@@ -1097,6 +1098,67 @@ class BenchTests(unittest.TestCase):
             key.write_text("- FACT: one | a.py\n- FACT: two | b.py\n")
             c = bench.ceiling(pack, key)
             self.assertEqual((c["visible"], c["total"], c["ratio"]), (1, 2, 0.5))
+
+
+class McpReadOnlyToolsTests(unittest.TestCase):
+    """dose plans without a key, seam counts claims, key_verify compares hashes."""
+
+    def _call(self, name: str, arguments: dict) -> dict:
+        resp = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                    "params": {"name": name, "arguments": arguments}})
+        return resp["result"]
+
+    def test_dose_returns_a_table_without_a_key(self):
+        result = self._call("dose", {"root": str(HERE.parent / "calibration/fixture-01"),
+                                     "task": "find the planted defects",
+                                     "budgets": "100k,200k,whole"})
+        self.assertFalse(result["isError"])
+        summary = json.loads(result["content"][0]["text"])
+        self.assertEqual(len(summary["rows"]), 3)
+        self.assertEqual([r["budget"] for r in summary["rows"]],
+                         sorted(r["budget"] for r in summary["rows"]))
+        for row in summary["rows"]:
+            self.assertIn("coverage", row)
+            self.assertIn("files", row)
+            self.assertIn("est_input_tokens", row)
+            self.assertNotIn("prompt", row)
+        self.assertIsNone(summary["knee"])
+
+    def test_seam_returns_counts(self):
+        result = self._call("seam", {
+            "answer": str(HERE.parent / "calibration/runs/fixture-02-resident/answer.md"),
+            "root": str(HERE.parent / "calibration/fixture-02"),
+        })
+        self.assertFalse(result["isError"])
+        payload = json.loads(result["content"][0]["text"])
+        self.assertGreater(payload["claims"], 0)
+        self.assertEqual(set(payload["classes"]), {"single", "cross", "exhaustive"})
+        self.assertEqual(sum(payload["classes"].values()), payload["claims"])
+        row = next(r for r in payload["results"] if r["parts"] == 4 and r["strategy"] == "balanced")
+        self.assertEqual(row["claims"], payload["claims"])
+        for field in ("visible", "straddled_cross", "exhaustive_unprovable"):
+            self.assertIn(field, row)
+
+    def test_key_verify_matches_the_seal_then_flags_a_tampered_copy(self):
+        key = HERE.parent / "bench/keys/fhevm-acl.md"
+        seal = HERE.parent / "bench/SEAL.json"
+
+        result = self._call("key_verify", {"key": str(key), "seal": str(seal)})
+        self.assertFalse(result["isError"])
+        good = json.loads(result["content"][0]["text"])
+        self.assertTrue(good["ok"])
+        self.assertEqual(good["key_sha256"], good["sealed_sha256"])
+        self.assertEqual(len(good["key_sha256"]), 12)
+
+        with tempfile.TemporaryDirectory() as td:
+            tampered = Path(td) / "fhevm-acl.md"
+            tampered.write_bytes(key.read_bytes() + b"\n- FACT: tampered | nowhere\n")
+            result = self._call("key_verify", {"key": str(tampered), "seal": str(seal)})
+            self.assertTrue(result["isError"])
+            bad = json.loads(result["content"][0]["text"])
+            self.assertFalse(bad["ok"])
+            self.assertNotEqual(bad["key_sha256"], bad["sealed_sha256"])
+            self.assertEqual(bad["sealed_sha256"], good["sealed_sha256"])
 
 
 if __name__ == "__main__":

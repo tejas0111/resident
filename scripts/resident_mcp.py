@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""MCP server for Resident: the CLI and the benchmark as seven tools an agent can call.
+"""MCP server for Resident: the CLI and the benchmark as ten tools an agent can call.
 
     python3 scripts/resident_mcp.py
 
 Speaks the Model Context Protocol over stdio (newline-delimited JSON-RPC 2.0). Tools:
-`manifest`, `pack`, `verify`, `check`, `report`, `bench_list`, `bench_receipt`. Stdlib only,
-no network.
+`manifest`, `pack`, `verify`, `check`, `bench_list`, `bench_receipt`, `report`, `dose`,
+`seam`, `key_verify`. Stdlib only, no network.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -101,6 +102,45 @@ TOOLS = [
             "required": ["root"],
         },
     },
+    {
+        "name": "dose",
+        "description": "How much context one task needs at several budgets: files, tokens, coverage, estimated input and cost per budget. Plans only: no key, no model call.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "root": {"type": "string", "description": "repository path"},
+                "task": {"type": "string", "description": "task file path (or task text)"},
+                "budgets": {"type": "string", "description": "comma-separated budgets, e.g. 100k,200k,whole (default 100k,200k,whole)"},
+                "window": {"type": "integer", "description": "context window in tokens (default 4000000)"},
+            },
+            "required": ["root"],
+        },
+    },
+    {
+        "name": "seam",
+        "description": "Per-claim seam analysis of an answer against a repository: claims by kind, and how many a split cannot see.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "answer": {"type": "string", "description": "answer file path"},
+                "root": {"type": "string", "description": "repository the answer cites"},
+                "parts": {"type": "integer", "description": "how many parts to split into (default 4)"},
+            },
+            "required": ["answer", "root"],
+        },
+    },
+    {
+        "name": "key_verify",
+        "description": "Check an answer key against a seal: compare the key's sha256 with the hash recorded in the seal file.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "key": {"type": "string", "description": "key file path"},
+                "seal": {"type": "string", "description": "seal file (bench/SEAL.json, key.seal.json, ...)"},
+            },
+            "required": ["key", "seal"],
+        },
+    },
 ]
 
 
@@ -146,6 +186,49 @@ def _bench_receipt(scenario: str, arm: str) -> dict:
     return _text(json.dumps(keep, indent=2))
 
 
+def _seal_hash(seal: dict, key: Path, seal_path: Path) -> str | None:
+    """The hash a seal records for a key: a top-level field, or the matching `keys` entry.
+
+    Accepts `key_sha256`/`sha256` at the top level (a key.seal.json) and the
+    `{"keys": {name: {"path", "sha256"}}}` shape of bench/SEAL.json. Entries are
+    matched by resolved path first, then by the key's file name.
+    """
+    for field in ("key_sha256", "sha256"):
+        if isinstance(seal.get(field), str):
+            return seal[field]
+    entries = seal.get("keys")
+    if not isinstance(entries, dict):
+        return None
+    key_res = key.resolve()
+    by_path: set[str] = set()
+    by_name: set[str] = set()
+    every: set[str] = set()
+    for entry in entries.values():
+        if isinstance(entry, str):
+            digest, rel = entry, ""
+        elif isinstance(entry, dict):
+            digest = entry.get("sha256") or entry.get("key_sha256")
+            rel = entry.get("path") or ""
+        else:
+            continue
+        if not isinstance(digest, str):
+            continue
+        every.add(digest)
+        if not rel:
+            continue
+        if Path(rel).name == key.name:
+            by_name.add(digest)
+        for base in (Path.cwd(), seal_path.parent, seal_path.parent.parent, key_res.parent):
+            if (base / rel).resolve() == key_res:
+                by_path.add(digest)
+    for group in (by_path, by_name, every if len(every) == 1 else set()):
+        if len(group) == 1:
+            return next(iter(group))
+        if group:
+            return None  # ambiguous: never guess between different sealed hashes
+    return None
+
+
 def call_tool(name: str, a: dict) -> dict:
     root = Path(a.get("root", "."))
     window = int(a.get("window") or resident.WINDOW_DEFAULT)
@@ -183,6 +266,62 @@ def call_tool(name: str, a: dict) -> dict:
             if task and Path(task).is_file():
                 task = Path(task).read_text(encoding="utf-8")
             return _text(resident.render_report(resident.build_report(root, task, a.get("answer", ""), window)))
+        if name == "dose":
+            import dose
+
+            if not root.is_dir():
+                return _text(f"not a directory: {root}", is_error=True)
+            task = str(a.get("task") or "")
+            if task:
+                tp = Path(task)
+                task = tp.read_text(encoding="utf-8") if tp.is_file() else task
+            files, _ = resident.collect_files(root)
+            total = sum(f.tokens for f in files)
+            budgets = sorted({dose.parse_budget(x, total)
+                              for x in str(a.get("budgets") or "100k,200k,whole").split(",") if x.strip()})
+            rows = dose.plan(root, task, budgets, window)
+            for r in rows:
+                r.pop("prompt", None)
+            summary = {"root": str(root.resolve()), "files": len(files), "tokens": total,
+                       "knee": None, "rows": rows}
+            return _text(json.dumps(summary, indent=2))
+        if name == "seam":
+            import seam_test
+
+            answer = Path(a["answer"])
+            if not root.is_dir() or not answer.is_file():
+                return _text("missing answer file or repo root", is_error=True)
+            text = answer.read_text(encoding="utf-8", errors="replace")
+            claims = [c for c in (seam_test.classify(u, root.resolve())
+                                  for u in seam_test.units(text)) if c]
+            classes = {k: sum(1 for c in claims if c["kind"] == k)
+                       for k in ("single", "cross", "exhaustive")}
+            part_counts = [int(x) for x in str(a.get("parts") or 4).split(",") if x.strip()]
+            results = []
+            for n in part_counts:
+                for strategy, builder in seam_test.STRATEGIES.items():
+                    if n > len({f for c in claims for f in c["files"]}):
+                        continue
+                    row = seam_test.evaluate(claims, builder(root, n))
+                    row["strategy"] = strategy
+                    results.append(row)
+            payload = {"answer": str(answer), "root": str(root.resolve()), "unit": "paragraph",
+                       "claims": len(claims), "classes": classes, "results": results}
+            return _text(json.dumps(payload, indent=2))
+        if name == "key_verify":
+            key, seal_path = Path(a["key"]), Path(a["seal"])
+            if not key.is_file():
+                return _text(f"no such key file: {key}", is_error=True)
+            if not seal_path.is_file():
+                return _text(f"no such seal file: {seal_path}", is_error=True)
+            digest = hashlib.sha256(key.read_bytes()).hexdigest()
+            seal = json.loads(seal_path.read_text(encoding="utf-8"))
+            sealed = _seal_hash(seal, key, seal_path) if isinstance(seal, dict) else None
+            if not sealed:
+                return _text(f"no recorded key hash in {seal_path}", is_error=True)
+            ok = digest == sealed
+            out = {"ok": ok, "key_sha256": digest[:12], "sealed_sha256": sealed[:12]}
+            return _text(json.dumps(out), is_error=not ok)
         return _text(f"unknown tool: {name}", is_error=True)
     except (OSError, ValueError, KeyError) as exc:
         return _text(f"{type(exc).__name__}: {exc}", is_error=True)

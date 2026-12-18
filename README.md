@@ -52,7 +52,7 @@ transcript. The only thing it summarizes is its own scratch work -- source truth
 
 **Proof strip:** **3,841,033 input tokens in one request (91.6% of the 4.19M window)** · a 3,330,001-token run scored 10/12 strict · sealed-key **15/16 strict**
 (split arms -- strict 0-3/16 · lexical 3-10/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 85 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 88 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -144,7 +144,8 @@ A judge can read the Overview, filter benchmark runs and open each receipt drawe
 (session, sealed key, citations, answer), run the deterministic CLI on the bundled demo
 repositories (manifest for a budget, coverage-only dose, citation and quote verification),
 check `docs/CLAIMS.md` claims against their artifacts, and follow a number back to the
-recorded run that produced it. Deploy steps for Railway are in [`web/README.md`](web/README.md).
+recorded run that produced it. The Verify tab has a planted-defect example -- two bad
+citations and one ungrounded quote -- that the verifier catches in one click. Deploy steps for Railway are in [`web/README.md`](web/README.md).
 
 ---
 
@@ -237,13 +238,13 @@ resident/
 │   ├── seam_test.py          # what a split cannot see, measured on an answer
 │   ├── null_witness.py       # receipt for a negative claim, falsified by a plant
 │   ├── split_report.py       # per-fact HTML: what each window could recover
-│   ├── resident_mcp.py       # the CLI and the benchmark as seven MCP tools over stdio
+│   ├── resident_mcp.py       # the CLI and the benchmark as ten MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
 │   ├── tour.py               # the workflow, executed end to end on a fixture
 │   ├── ci_gate.py            # context-budget gate for CI
 │   ├── bench.py              # scenario matrix over OpenCode sessions
 │   ├── bench_charts.py       # SVG charts + SUMMARY.md + report.html from the records
-│   └── test_resident.py      # stdlib unittest suite (85 cases)
+│   └── test_resident.py      # stdlib unittest suite (88 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -287,7 +288,7 @@ stands. No competitor is named; the point is coverage, not comparison.
 | --- | --- |
 | Runnable CLI, no service required | yes -- stdlib-only `scripts/resident.py` |
 | Agent skill with progressive disclosure | yes -- `SKILL.md` + `references/` |
-| MCP server | yes -- `scripts/resident_mcp.py`, seven tools |
+| MCP server | yes -- `scripts/resident_mcp.py`, ten tools |
 | Harness integration | yes -- OpenCode skill, four slash commands |
 | CI action | yes -- `action.yml` |
 | SARIF output for code scanning | yes -- `verify --sarif` |
@@ -311,7 +312,7 @@ stands. No competitor is named; the point is coverage, not comparison.
 5. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 6. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
 7. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-8. `make test` -- 85 tests, stdlib, no key, no network.
+8. `make test` -- 88 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -351,7 +352,8 @@ Tests: `python3 scripts/test_resident.py` (or `make test`).
 ## Use it from an agent (MCP)
 
 `scripts/resident_mcp.py` exposes the CLI and the benchmark as MCP tools (`manifest`,
-`pack`, `verify`, `check`, `report`, `bench_list`, `bench_receipt`) over stdio, stdlib only:
+`pack`, `verify`, `check`, `report`, `bench_list`, `bench_receipt`, `dose`, `seam`,
+`key_verify`) over stdio, stdlib only:
 
 ```json
 {"mcpServers": {"resident": {"command": "python3", "args": ["/path/to/resident/scripts/resident_mcp.py"]}}}
@@ -377,7 +379,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Multi-scenario benchmark, sealed keys | one receipt per run: scenario, arm, provider tokens, session id, strict/lexical recall, citation check | `bench/` |
-| Test suite | 85 tests | `scripts/test_resident.py` |
+| Test suite | 88 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
@@ -406,6 +408,7 @@ The full protocol -- tasks, baselines, ablations, metrics -- is in
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | a worked example of a Resident session |
 | [`docs/TOUR.md`](docs/TOUR.md) | the 13-stage executable tour and what each stage proves |
 | [`docs/KEY-PROTOCOL.md`](docs/KEY-PROTOCOL.md) | commit-reveal answer keys: seal before the run, verify after |
+| [`docs/FORK-EXAMPLE.md`](docs/FORK-EXAMPLE.md) | a verifier-fork run with a confirmed row, a conflict and a gap |
 | [`docs/CI-GATE.md`](docs/CI-GATE.md) | gating a repository on the context budget in CI |
 | [`docs/SEAM-REPORT.md`](docs/SEAM-REPORT.md) | the per-claim seam analysis as an HTML page |
 | [`docs/WHY-LONG-CONTEXT.md`](docs/WHY-LONG-CONTEXT.md) | the coverage argument, with the retrieval numbers |

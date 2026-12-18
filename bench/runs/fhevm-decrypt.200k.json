@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "source": "live",
+  "scenario": "fhevm-decrypt",
+  "family": "decryption lifecycle",
+  "arm": "200k",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/fhevm",
+  "task": "bench/tasks/fhevm-decrypt.md",
+  "key": "bench/keys/fhevm-decrypt.md",
+  "key_sha256": "7daa5b7132f380df36e3e7e3f059ec1059c7e58cb53c32f173a02615fc3e3a3f",
+  "start_utc": "2026-12-18T20:47:51Z",
+  "duration_s": 745.2,
+  "outcome": "succeeded",
+  "error": "",
+  "pack": {
+    "files": 138,
+    "tokens_estimate": 204100,
+    "prompt_sha256": "1c3a02847543b75f7732001cfcf8d6d7a391c9aad82b8b7753bdd59e20810393",
+    "bytes": 816635,
+    "budget": 200000,
+    "pack_log": "packed 138 files, ~204.1k tokens (5.1% of window, Green) -> /data/tmp/opencode/resident-skill/resident/bench/work/fhevm-decrypt.200k.pack.md"
+  },
+  "ceiling": {
+    "visible": 4,
+    "total": 10,
+    "ratio": 0.4,
+    "per_fact": [
+      "lib/Impl.sol",
+      "lib/Impl.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/FHE.sol",
+      "lib/Impl.sol",
+      "examples/TestAsyncDecrypt.sol"
+    ]
+  },
+  "session": {
+    "id": "ses_d7516c160ffen6LJmlDclu1tli",
+    "title": "[redacted:session-title:ses_d7516c160ffen6LJmlDclu1tli]",
+    "tokens": {
+      "input": 480305,
+      "output": 5541,
+      "reasoning": 82937,
+      "cache": {
+        "read": 1152,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "time": {
+      "created": 1797626871459,
+      "updated": 1797627616361,
+      "busy": 1797626871845,
+      "idle": 1797627616370,
+      "archived": 1797626871465
+    }
+  },
+  "usage": {
+    "input": 246468,
+    "output": 5532,
+    "reasoning": 82813,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "steps": [
+    {
+      "input": 246468,
+      "output": 5532,
+      "reasoning": 82813,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  ],
+  "usage_note": null,
+  "answer": "bench/runs/fhevm-decrypt.200k.answer.md",
+  "score": {
+    "facts": 10,
+    "lexical": "10/10",
+    "strict": "4/10",
+    "lexical_recall": 1.0,
+    "strict_recall": 0.4,
+    "lexical_rows": [
+      {
+        "claim": "DecryptionRequestsStruct is the state behind the decryption lifecycle: it holds the oracle address, a counterRequest used as the next request ID, and `mapping(uint256 => bytes32[]) requestedHandles;` that FHE.checkSignatures later loads by request ID.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.72
+      },
+      {
+        "claim": "Impl.setDecryptionOracle(address decryptionOracle) writes the oracle into the decryption-requests struct with `$.DecryptionOracleAddress = decryptionOracle;`, and FHE.setDecryptionOracle in lib/FHE.sol delegates to it.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.91
+      },
+      {
+        "claim": "FHE.requestDecryption takes `requestID = $.counterRequest;`, authorizes the handles with `IACL($$.ACLAddress).allowForDecryption(ctsHandles);`, dispatches `IDecryptionOracle($.DecryptionOracleAddress).requestDecryption(requestID, ctsHandles, callbackSelector);`, then saves the handles and increments the counter.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.71
+      },
+      {
+        "claim": "`loadRequestedHandles(requestID)` reverts with `NoHandleFoundForRequestID()` when no handles are stored for the ID, while the private saveRequestedHandles refuses to overwrite an existing entry by reverting `HandlesAlreadySavedForRequestID()`.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73
+      },
+      {
+        "claim": "`checkSignatures(uint256 requestID, bytes[] memory signatures)` loads the request's handles, calls `verifySignatures`, reverts with `InvalidKMSSignatures()` if the KMS verifier returns false, and emits `DecryptionFulfilled(requestID)`.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.89
+      },
+      {
+        "claim": "`verifySignatures` rebuilds the signed payload from raw calldata: it skips the selector and first argument with `uint256 start = 4 + 32;`, copies `getSignedDataLength(handlesList)` bytes via `calldatacopy(add(decryptedResult, 0x20), start, length)`, and passes handlesList, decryptedResult and signatures to the KMS verifier.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.82
+      },
+      {
+        "claim": "`getSignedDataLength` reads the handle type byte with `FheType typeCt = FheType(uint8(handlesList[i][30]));`, charges 32 bytes for types below 9, 128/192/320 bytes for Uint512/Uint1024/Uint2048, reverts with `UnsupportedHandleType()` for anything else, and adds 32 bytes for the signatures offset.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65
+      },
+      {
+        "claim": "FHE.sol documents checkSignatures as required but does not enforce it: the callback itself must call the helper, and the warning says `otherwise fake decryption results could be submitted`, so a callback that omits it accepts the relayer-supplied plaintext arguments without a KMS-signature check.",
+        "path": "lib/FHE.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.75
+      },
+      {
+        "claim": "For public decryption, `makePubliclyDecryptable(bytes32 handle)` wraps the handle in a one-element array and calls `IACL($.ACLAddress).allowForDecryption(handleArray)`, while `isPubliclyDecryptable(bytes32 handle)` returns `IACL($.ACLAddress).isAllowedForDecryption(handle)`.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.71
+      },
+      {
+        "claim": "In examples/TestAsyncDecrypt.sol, `requestBool()` builds the request from the stored handle with `cts[0] = FHE.toBytes32(xBool);` and `FHE.requestDecryption(cts, this.callbackBool.selector);`, and the matching callback calls `FHE.checkSignatures(requestID, signatures);` before storing `yBool = decryptedInput;`.",
+        "path": "examples/TestAsyncDecrypt.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.86
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "DecryptionRequestsStruct is the state behind the decryption lifecycle: it holds the oracle address, a counterRequest used as the next request ID, and `mapping(uint256 => bytes32[]) requestedHandles;` that FHE.checkSignatures later loads by request ID.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.72,
+        "grounded_quote": true
+      },
+      {
+        "claim": "Impl.setDecryptionOracle(address decryptionOracle) writes the oracle into the decryption-requests struct with `$.DecryptionOracleAddress = decryptionOracle;`, and FHE.setDecryptionOracle in lib/FHE.sol delegates to it.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.91,
+        "grounded_quote": true
+      },
+      {
+        "claim": "FHE.requestDecryption takes `requestID = $.counterRequest;`, authorizes the handles with `IACL($$.ACLAddress).allowForDecryption(ctsHandles);`, dispatches `IDecryptionOracle($.DecryptionOracleAddress).requestDecryption(requestID, ctsHandles, callbackSelector);`, then saves the handles and increments the counter.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.71,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`loadRequestedHandles(requestID)` reverts with `NoHandleFoundForRequestID()` when no handles are stored for the ID, while the private saveRequestedHandles refuses to overwrite an existing entry by reverting `HandlesAlreadySavedForRequestID()`.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.73,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`checkSignatures(uint256 requestID, bytes[] memory signatures)` loads the request's handles, calls `verifySignatures`, reverts with `InvalidKMSSignatures()` if the KMS verifier returns false, and emits `DecryptionFulfilled(requestID)`.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.89,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`verifySignatures` rebuilds the signed payload from raw calldata: it skips the selector and first argument with `uint256 start = 4 + 32;`, copies `getSignedDataLength(handlesList)` bytes via `calldatacopy(add(decryptedResult, 0x20), start, length)`, and passes handlesList, decryptedResult and signatures to the KMS verifier.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.82,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`getSignedDataLength` reads the handle type byte with `FheType typeCt = FheType(uint8(handlesList[i][30]));`, charges 32 bytes for types below 9, 128/192/320 bytes for Uint512/Uint1024/Uint2048, reverts with `UnsupportedHandleType()` for anything else, and adds 32 bytes for the signatures offset.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.65,
+        "grounded_quote": false
+      },
+      {
+        "claim": "FHE.sol documents checkSignatures as required but does not enforce it: the callback itself must call the helper, and the warning says `otherwise fake decryption results could be submitted`, so a callback that omits it accepts the relayer-supplied plaintext arguments without a KMS-signature check.",
+        "path": "lib/FHE.sol",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.75,
+        "grounded_quote": false
+      },
+      {
+        "claim": "For public decryption, `makePubliclyDecryptable(bytes32 handle)` wraps the handle in a one-element array and calls `IACL($.ACLAddress).allowForDecryption(handleArray)`, while `isPubliclyDecryptable(bytes32 handle)` returns `IACL($.ACLAddress).isAllowedForDecryption(handle)`.",
+        "path": "lib/Impl.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.71,
+        "grounded_quote": true
+      },
+      {
+        "claim": "In examples/TestAsyncDecrypt.sol, `requestBool()` builds the request from the stored handle with `cts[0] = FHE.toBytes32(xBool);` and `FHE.requestDecryption(cts, this.callbackBool.selector);`, and the matching callback calls `FHE.checkSignatures(requestID, signatures);` before storing `yBool = decryptedInput;`.",
+        "path": "examples/TestAsyncDecrypt.sol",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.86,
+        "grounded_quote": true
+      }
+    ],
+    "citations": {
+      "checked": 83,
+      "ok": 83,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 115,
+      "ok": 95,
+      "bad": 20
+    }
+  }
+}

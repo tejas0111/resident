@@ -1,0 +1,83 @@
+{
+  "schema": "resident-prefix-v1",
+  "prefix_sha256": "4808bcab99ce6801ecb3df16bcdb1b6d5bb9837abbdce8a337b13265beb9ca52",
+  "prefix_tokens": 1068,
+  "mission_sha256": "a78daac5f43cb2d55bd51abfbef903644c270f3e4df10c82d5033336fdf55b93",
+  "prompt_sha256": "8a6cf2c9e571dd11c1ab3f6b3ec7deafffd0f9871aa9eb54337f2d09d1afd201",
+  "prompt_tokens": 1703,
+  "cache_order": false,
+  "window": 8000,
+  "zone": "Green",
+  "files": [
+    {
+      "path": "README.md",
+      "tokens": 51,
+      "sha256": "75bf09371896082a56d79b777964a142a25fbc5f1d2d33cc88a878d48a413e61"
+    },
+    {
+      "path": "billing/__init__.py",
+      "tokens": 3,
+      "sha256": "39aa426abddad7f58cc33fc5d755056d752f5a4d174faecc5f72261f420ab5cb"
+    },
+    {
+      "path": "billing/api.py",
+      "tokens": 115,
+      "sha256": "61bd48757ea5077be34ee27e81dcd7a1244883f2df8c63930eafc552cc61d2c5"
+    },
+    {
+      "path": "billing/auth.py",
+      "tokens": 60,
+      "sha256": "fb4d1db3f0024f8b1eaf28bdbaf758ca2648da2d17eda6aeddeb0e209388433b"
+    },
+    {
+      "path": "billing/config.py",
+      "tokens": 52,
+      "sha256": "9de9f128c06ff269031f8f0ca52994b64175748095d69ee61c9607a4b1b680f8"
+    },
+    {
+      "path": "billing/invoices.py",
+      "tokens": 130,
+      "sha256": "9ee1c4c5c654eda38f2d12d069481236e92788592a60b4b1c28314663c0e5a64"
+    },
+    {
+      "path": "billing/models.py",
+      "tokens": 151,
+      "sha256": "ffd6433f852dbacd004323bb2550449d27b03057d507f650b5bcd9200921a33d"
+    },
+    {
+      "path": "billing/payments.py",
+      "tokens": 94,
+      "sha256": "9b765705df916751b614a58ce563268061f4d935f4f3a39036299d1b9f43ef25"
+    },
+    {
+      "path": "billing/pricing.py",
+      "tokens": 87,
+      "sha256": "14636b23fb7e651b03c02098229a3745333dda9cf46fabf531ff155817fd7ed5"
+    },
+    {
+      "path": "billing/refunds.py",
+      "tokens": 103,
+      "sha256": "ea11a5cfdad7e0d508185c2821e7d7008d333b45c326f7a62003f7e4018ff4a3"
+    },
+    {
+      "path": "billing/tax.py",
+      "tokens": 49,
+      "sha256": "293b5012042cc86bddd55cb4c7e51b2a4450f476fed6794d42caecf32272dd86"
+    },
+    {
+      "path": "run.py",
+      "tokens": 66,
+      "sha256": "a8f24e8c89d253c56d2dfccc6b04fa8fdc8d8ba08d1af7195143e1802f18d768"
+    },
+    {
+      "path": "tests/test_api.py",
+      "tokens": 66,
+      "sha256": "10311beb7a9f1fcb43253614af672d99f08abbb4a2831b11676ec27b8ba3453c"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "tokens": 41,
+      "sha256": "e2f2bcde823ab523a27dce2513f8080d1a36b0ca4e36fc68bce2628c161617ee"
+    }
+  ]
+}

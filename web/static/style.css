@@ -400,6 +400,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--focus); out
 .output-pre.is-pending { color: var(--ink-3); }
 
 .verify-result { margin-top: 2rem; }
+#verify-planted-note { max-width: none; }
 .check-block { margin-bottom: 2.5rem; }
 .check-head { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; align-items: baseline; margin-bottom: 0.75rem; }
 .check-counts { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 0.8125rem; }

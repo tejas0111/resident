@@ -993,6 +993,8 @@
       answer: $('#verify-answer'),
       answerError: $('#verify-answer-error'),
       run: $('#verify-run'),
+      planted: $('#verify-planted'),
+      plantedNote: $('#verify-planted-note'),
       result: $('#verify-result'),
       form: $('#verify-form'),
     });
@@ -1001,11 +1003,48 @@
       updateVerifyButton();
     });
     verifyEls.answer.addEventListener('input', () => { verifyEls.answerError.hidden = true; });
+    verifyEls.planted.addEventListener('click', loadPlanted);
     verifyEls.form.addEventListener('submit', (event) => {
       event.preventDefault();
       runVerify();
     });
     ensureRepos();
+  }
+
+  /* Load the deliberately flawed answer and say what the verifier should catch.
+     The answer is only loaded, never submitted: the judge still presses Verify. */
+  async function loadPlanted() {
+    if (verify.busy) return;
+    const button = verifyEls.planted;
+    const note = verifyEls.plantedNote;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Loading';
+    note.hidden = true;
+    note.textContent = '';
+    setNotice($('#verify-status'), '');
+    try {
+      const data = await api('/api/demo/planted');
+      const repo = typeof data.repo === 'string' ? data.repo : '';
+      if (!store.repos) await ensureRepos();
+      verifyEls.repo.value = repo;
+      if (verifyEls.repo.value !== repo) throw new Error(`repository ${repo} is not in the demo list`);
+      updateRepoHint(verifyEls.repo, verifyEls.hint);
+      verifyEls.answer.value = typeof data.answer === 'string' ? data.answer : '';
+      verifyEls.answerError.hidden = true;
+      updateVerifyButton();
+
+      const expect = data.expect && typeof data.expect === 'object' ? data.expect : {};
+      const badCitations = Number(expect.citations_bad) || 0;
+      const badQuotes = Number(expect.quotes_bad) || 0;
+      note.textContent = `Planted answer: ${badCitations} bad ${badCitations === 1 ? 'citation' : 'citations'} and ${badQuotes} ${badQuotes === 1 ? 'quote' : 'quotes'} not in the cited file. Press Verify to catch them.`;
+      note.hidden = false;
+    } catch (err) {
+      setNotice($('#verify-status'), `Could not load the planted example: ${err.message}.`);
+    } finally {
+      button.textContent = label;
+      button.disabled = false;
+    }
   }
 
   async function runVerify() {

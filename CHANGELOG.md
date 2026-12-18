@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `key gen` plus `dose --seal`: a key that changed after sealing is refused.
 - `seam --html`: the per-claim split analysis as a self-contained page.
 - `assets/figures/`: receipt, loop and budget diagrams for the README.
+- `examples/forks/`: a verifier-fork run with a confirmed invariant, a conflict and a gap.
+- Planted-defect Verify demo: one click loads an answer with 2 bad citations and 1 ungrounded quote.
+- MCP: `dose`, `seam` and `key_verify` (10 tools).
 - `bench/`: a sealed-key scenario suite with one receipt per run -- provider usage,
   OpenCode session id, prompt hash, key hash, answer and deterministic score.
 - `scripts/bench.py`: run one scenario/arm or the whole matrix through OpenCode session

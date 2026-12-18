@@ -11,6 +11,7 @@ test-all:
 	python3 scripts/test_tour.py
 	python3 scripts/test_ci_gate.py
 	python3 scripts/test_seam.py
+	python3 scripts/test_forks_example.py
 	python3 web/test_server.py
 
 fetch-checkouts:

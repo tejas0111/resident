@@ -25,8 +25,11 @@
 <line x1="288.0" y1="116" x2="288.0" y2="154" stroke="#0e1726" stroke-width="1.6" stroke-opacity="0.55"/>
 <rect x="296" y="114" width="88" height="44" rx="7" fill="#f1f4f8"/>
 <text x="340.0" y="138" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
-<rect x="392" y="114" width="88" height="44" rx="7" fill="#f1f4f8"/>
-<text x="436.0" y="138" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
+<rect x="392" y="114" width="88" height="44" rx="7" fill="#fae2de" stroke="#0e1726" stroke-opacity="0.05"/>
+<rect x="392" y="114" width="1.8" height="44" rx="7" fill="#0e1726" fill-opacity="0.05"/>
+<text x="436.0" y="134" font-size="13" font-weight="750" text-anchor="middle" fill="#4a1f17">0%</text>
+<text x="436.0" y="148" font-size="8.8" text-anchor="middle" fill="#5d6b7d">239k in</text>
+<line x1="400.8" y1="116" x2="400.8" y2="154" stroke="#0e1726" stroke-width="1.6" stroke-opacity="0.55"/>
 <rect x="488" y="114" width="88" height="44" rx="7" fill="#f1f4f8"/>
 <text x="532.0" y="138" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
 <rect x="584" y="114" width="88" height="44" rx="7" fill="#f1f4f8"/>
@@ -151,8 +154,11 @@
 <line x1="288.0" y1="406" x2="288.0" y2="444" stroke="#0e1726" stroke-width="1.6" stroke-opacity="0.55"/>
 <rect x="296" y="404" width="88" height="44" rx="7" fill="#f1f4f8"/>
 <text x="340.0" y="428" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
-<rect x="392" y="404" width="88" height="44" rx="7" fill="#f1f4f8"/>
-<text x="436.0" y="428" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
+<rect x="392" y="404" width="88" height="44" rx="7" fill="#f7eed7" stroke="#0e1726" stroke-opacity="0.05"/>
+<rect x="392" y="404" width="35.2" height="44" rx="7" fill="#0e1726" fill-opacity="0.05"/>
+<text x="436.0" y="424" font-size="13" font-weight="750" text-anchor="middle" fill="#4a3410">40%</text>
+<text x="436.0" y="438" font-size="8.8" text-anchor="middle" fill="#5d6b7d">246k in</text>
+<line x1="427.2" y1="406" x2="427.2" y2="444" stroke="#0e1726" stroke-width="1.6" stroke-opacity="0.55"/>
 <rect x="488" y="404" width="88" height="44" rx="7" fill="#f1f4f8"/>
 <text x="532.0" y="428" font-size="10" text-anchor="middle" fill="#aab4c0">--</text>
 <rect x="584" y="404" width="88" height="44" rx="7" fill="#f1f4f8"/>

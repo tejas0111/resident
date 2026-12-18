@@ -44,6 +44,11 @@ CHARTS_DIR = REPO_ROOT / "bench" / "charts"
 STATIC_DIR = REPO_ROOT / "web" / "static"
 CLAIMS_FILE = REPO_ROOT / "docs" / "CLAIMS.md"
 HERO_FILE = REPO_ROOT / "assets" / "hero.svg"
+PLANTED_REPO = "calibration/fixture-01"
+PLANTED_ANSWER_FILE = REPO_ROOT / "examples" / "planted-defect" / "answer.md"
+# What examples/planted-defect/answer.md is built to trigger. The endpoint
+# refuses to serve a stale example rather than show a demo that catches nothing.
+PLANTED_EXPECT = {"citations_bad": 2, "quotes_bad": 1}
 
 # The only repositories the demo endpoints will touch. Callers send an id,
 # never a path.
@@ -448,6 +453,25 @@ def demo_verify(payload: dict) -> dict:
     return {"citations": citations, "quotes": quotes, "text": "\n".join(out)}
 
 
+def demo_planted() -> dict:
+    """The deliberately flawed answer, plus what the verifier should catch in it."""
+    try:
+        answer = PLANTED_ANSWER_FILE.read_text(encoding="utf-8", errors="replace")[:ANSWER_CAP]
+    except OSError:
+        raise ApiError(500, "the planted example is not available") from None
+
+    root = resolve_demo_repo(PLANTED_REPO)
+    citations = resident.check_citations(root, answer)
+    quotes = resident.check_quotes(root, answer)
+    found = {
+        "citations_bad": sum(1 for row in citations if row["status"] != "ok"),
+        "quotes_bad": sum(1 for row in quotes if row["status"] != "ok"),
+    }
+    if found["citations_bad"] != PLANTED_EXPECT["citations_bad"] or found["quotes_bad"] < PLANTED_EXPECT["quotes_bad"]:
+        raise ApiError(500, "the planted example no longer contains its planted defects")
+    return {"repo": PLANTED_REPO, "answer": answer, "expect": dict(PLANTED_EXPECT)}
+
+
 POST_ROUTES = {
     "/api/demo/manifest": demo_manifest,
     "/api/demo/dose": demo_dose,
@@ -469,7 +493,7 @@ a{color:#7ee0b8}code{color:#39c0d6}h1{font-weight:600}</style></head>
 <ul>
 <li><a href="/healthz"><code>/healthz</code></a></li>
 <li><code>/api/summary</code>, <code>/api/run/&lt;scenario&gt;/&lt;arm&gt;</code>, <code>/api/claims</code></li>
-<li><code>/api/demo/repos</code>, <code>/api/demo/manifest</code>, <code>/api/demo/dose</code>, <code>/api/demo/verify</code></li>
+<li><code>/api/demo/repos</code>, <code>/api/demo/planted</code>, <code>/api/demo/manifest</code>, <code>/api/demo/dose</code>, <code>/api/demo/verify</code></li>
 </ul></main></body></html>"""
 
 
@@ -614,6 +638,8 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             return self._send_json(200, load_claims(), head=head)
         if path == "/api/demo/repos":
             return self._send_json(200, demo_repos(), head=head)
+        if path == "/api/demo/planted":
+            return self._send_json(200, demo_planted(), head=head)
         if path.startswith("/api/run/"):
             parts = path.split("/")
             if len(parts) != 5 or parts[1] != "api" or parts[2] != "run":

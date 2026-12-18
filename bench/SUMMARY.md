@@ -8,6 +8,7 @@ to provider tokens; it is not a billed amount.
 | Scenario | Arm | Source | Input tokens | List $ | Strict | Lexical | Ceiling | Citations | Session |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | aiohttp-http | whole | live | 1,376,622 | $0.138 | 0/10 | 10/10 | 10/10 | 0/0 | ses_d75c3f8beffeoVa64WebuiYjGC |
+| aiohttp-http | 200k | live | 238,615 | $0.024 | 0/10 | 10/10 | 1/10 | 0/0 | ses_d7516c161ffee44BPEMhvZ67Qa |
 | aiohttp-pool | whole | live | 1,376,624 | $0.138 | 9/10 | 9/10 | 10/10 | 74/74 | ses_d75e887d6ffe796nnl3RBHjypz |
 | aiohttp-pool | 200k | live | 237,253 | $0.024 | 0/10 | 3/10 | 0/10 | 46/49 | ses_d75dad9ffffeHbITWpE4A4vaWe |
 | aiohttp-timeout | whole | recorded | 1,371,199 | $0.137 | 15/16 | 15/16 | -- | 89/89 | ses_d782a7e12ffeb2MK7iUmxDwwE2 |
@@ -22,6 +23,7 @@ to provider tokens; it is not a billed amount.
 | fhevm-acl | 200k | live | 245,114 | $0.025 | 5/10 | 9/10 | 6/10 | 20/20 | ses_d75de5e48ffeSg27OZRtN1wZSk |
 | fhevm-acl-oracle | whole | live | 111,859 | $0.011 | 10/10 | 10/10 | 10/10 | 61/61 | ses_d756e2a5bfferr4FO1u7f3sRJh |
 | fhevm-decrypt | whole | live | 1,053,299 | $0.105 | 0/10 | 10/10 | 10/10 | 0/0 | ses_d75c550e0ffe0G1Ngu78YgbL53 |
+| fhevm-decrypt | 200k | live | 246,468 | $0.025 | 4/10 | 10/10 | 4/10 | 83/83 | ses_d7516c160ffen6LJmlDclu1tli |
 | fhevm-decrypt-ln | whole | live | 1,273,933 | $0.127 | 10/10 | 10/10 | 10/10 | 98/98 | ses_d75b72cf5ffe4674YJeT71I3S0 |
 | prometheus-scrape | whole | recorded | 3,330,001 | $0.333 | 10/12 | 10/12 | -- | 143/143 | ses_d77dd31ceffecn0LA4MJNGQwPk |
 | prometheus-scrape | 200k | recorded | 272,466 | $0.027 | 0/12 | 1/12 | -- | 11/11 | -- |
@@ -34,9 +36,11 @@ to provider tokens; it is not a billed amount.
 
 | Scenario | Whole (strict) | Best budgeted arm | Arm | Delta | Ceiling of that arm |
 | --- | ---: | ---: | --- | ---: | ---: |
+| aiohttp-http | 0% | 0% | 200k | +0 pts | 1/10 |
 | aiohttp-pool | 90% | 0% | 200k | +90 pts | 0/10 |
 | aiohttp-timeout | 94% | 94% | 1m | +0 pts | -- |
 | fhevm-acl | 100% | 50% | 200k | +50 pts | 6/10 |
+| fhevm-decrypt | 0% | 40% | 200k | -40 pts | 4/10 |
 | prometheus-scrape | 83% | 0% | 1m | +83 pts | -- |
 | prometheus-tsdb | 20% | 0% | 1m | +20 pts | 0/10 |
 
@@ -53,6 +57,7 @@ to provider tokens; it is not a billed amount.
 | fhevm-acl | whole | 10/10 | 105,331 | $0.011 |
 | fhevm-acl | 200k | 5/10 | 49,023 | $0.005 |
 | fhevm-acl-oracle | whole | 10/10 | 11,186 | $0.001 |
+| fhevm-decrypt | 200k | 4/10 | 61,617 | $0.006 |
 | fhevm-decrypt-ln | whole | 10/10 | 127,393 | $0.013 |
 | prometheus-scrape | whole | 10/12 | 333,000 | $0.033 |
 | prometheus-tsdb | whole | 2/10 | 1,920,516 | $0.192 |

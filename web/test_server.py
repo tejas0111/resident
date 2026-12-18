@@ -148,6 +148,24 @@ class ServerTest(unittest.TestCase):
             expected=400,
         )
 
+    def test_demo_planted_shape(self):
+        payload = self.get_json("/api/demo/planted")
+        self.assertEqual(set(payload), {"repo", "answer", "expect"})
+        self.assertEqual(payload["repo"], "calibration/fixture-01")
+        self.assertIn(payload["repo"], server.DEMO_REPOS)
+        self.assertIsInstance(payload["answer"], str)
+        self.assertTrue(payload["answer"].strip())
+        self.assertLessEqual(len(payload["answer"]), server.ANSWER_CAP)
+        self.assertEqual(payload["expect"], {"citations_bad": 2, "quotes_bad": 1})
+
+    def test_demo_planted_is_caught_by_verify(self):
+        planted = self.get_json("/api/demo/planted")
+        payload = self.post_json(
+            "/api/demo/verify", {"repo": planted["repo"], "answer": planted["answer"]}
+        )
+        self.assertEqual(payload["citations"]["bad"], 2)
+        self.assertGreaterEqual(payload["quotes"]["bad"], 1)
+
     def test_unknown_api_is_json_404(self):
         payload = self.get_json("/api/does-not-exist", expected=404)
         self.assertIn("error", payload)

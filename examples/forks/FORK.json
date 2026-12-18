@@ -1,0 +1,15 @@
+{
+  "schema": "resident-fork-v1",
+  "prefix_sha256": "6907732f3b949f23cbf6b44539a847734f9ccfab806ce07a4e172e93336b6fb5",
+  "prefix_tokens": 1636,
+  "roles": [
+    "falsify",
+    "exhaustive",
+    "test-gap"
+  ],
+  "forks": [
+    "fork-01-falsify.md",
+    "fork-02-exhaustive.md",
+    "fork-03-test-gap.md"
+  ]
+}

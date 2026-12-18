@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "source": "live",
+  "scenario": "aiohttp-http",
+  "family": "message framing",
+  "arm": "200k",
+  "model": "opencode-go/subq-savant-1.4-free",
+  "repo": ".checkouts/aiohttp",
+  "task": "bench/tasks/aiohttp-http.md",
+  "key": "bench/keys/aiohttp-http.md",
+  "key_sha256": "167e7be607cfc5ce9bc56d1ed29675b33ba6a700ec22a11eb69309e9762ff7dd",
+  "start_utc": "2026-12-18T20:47:51Z",
+  "duration_s": 451.5,
+  "outcome": "succeeded",
+  "error": "",
+  "pack": {
+    "files": 306,
+    "tokens_estimate": 206800,
+    "prompt_sha256": "b6c2e8fd1cbcf8701c42d6b7f3aafce12fdd8727fa0ca0f6e01ca9a97bec0df3",
+    "bytes": 827552,
+    "budget": 200000,
+    "pack_log": "packed 306 files, ~206.8k tokens (5.2% of window, Green) -> /data/tmp/opencode/resident-skill/resident/bench/work/aiohttp-http.200k.pack.md"
+  },
+  "ceiling": {
+    "visible": 1,
+    "total": 10,
+    "ratio": 0.1,
+    "per_fact": [
+      "aiohttp/http_parser.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/http_parser.py",
+      "aiohttp/helpers.py",
+      "aiohttp/_http_parser.pyx",
+      "aiohttp/client_proto.py",
+      "aiohttp/web_protocol.py"
+    ]
+  },
+  "session": {
+    "id": "ses_d7516c161ffee44BPEMhvZ67Qa",
+    "title": "[redacted:session-title:ses_d7516c161ffee44BPEMhvZ67Qa]",
+    "tokens": {
+      "input": 464984,
+      "output": 8505,
+      "reasoning": 25282,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    },
+    "cost": 0,
+    "time": {
+      "created": 1797626871462,
+      "updated": 1797627322745,
+      "busy": 1797626871916,
+      "idle": 1797627322753,
+      "archived": 1797626871532
+    }
+  },
+  "usage": {
+    "input": 238615,
+    "output": 8496,
+    "reasoning": 25019,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "steps": [
+    {
+      "input": 238615,
+      "output": 8496,
+      "reasoning": 25019,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  ],
+  "usage_note": null,
+  "answer": "bench/runs/aiohttp-http.200k.answer.md",
+  "score": {
+    "facts": 10,
+    "lexical": "10/10",
+    "strict": "0/10",
+    "lexical_recall": 1.0,
+    "strict_recall": 0.0,
+    "lexical_rows": [
+      {
+        "claim": "`parse_headers` raises `BadHttpMessage` whenever a message carries both `Transfer-Encoding` and `Content-Length` (`Transfer-Encoding can't be present with Content-Length`), so the two framing headers are never both honored",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81
+      },
+      {
+        "claim": "`get_content_length` in `feed_data` trusts `Content-Length` only when the entire value matches ASCII digits (`if not DIGITS.fullmatch(length_hdr):`), rejecting signed, hex, or internally spaced values with `InvalidHeader`",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.5
+      },
+      {
+        "claim": "The request parser's `_is_chunked_te` rejects a repeated `chunked` coding (`if chunked_count > 1:`) and only returns true when the final comma-separated coding is `chunked`, raising `BadHttpMessage` otherwise",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.69
+      },
+      {
+        "claim": "The response parser's `_is_chunked_te` decides chunking from only the last comma-separated coding (`te.rsplit(\",\", maxsplit=1)[-1]`), so an earlier `chunked` is ignored",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.5
+      },
+      {
+        "claim": "Without a `Connection` header, an HTTP/1.1 response with a status outside 1xx/204/304 that has neither `Content-Length` nor `Transfer-Encoding` misses `elif hdrs.CONTENT_LENGTH in headers or hdrs.TRANSFER_ENCODING in headers:` and is marked `close = True`, so the response is the last message on the connection",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.83
+      },
+      {
+        "claim": "`HttpResponseParser` is lax unless `DEBUG` is set, and in that mode `feed_data` splits on bare LF (`SEP = b\"\\r\\n\" if DEBUG else b\"\\n\"`), accepting LF-only line endings",
+        "path": "aiohttp/http_parser.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.73
+      },
+      {
+        "claim": "`must_be_empty_body` returns true for 1xx/204/304, `HEAD`, and 2xx `CONNECT` (`or (200 <= code < 300 and method == hdrs.METH_CONNECT)`), while `should_remove_content_length` is the same set without `HEAD`",
+        "path": "aiohttp/helpers.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.58
+      },
+      {
+        "claim": "Outside `DEBUG`, the C response parser enables llhttp leniency for headers, a missing CR before LF, and spaces after a chunk size (`cparser.llhttp_set_lenient_spaces_after_chunk_size(self._cparser, 1)`), so those malformed responses are accepted",
+        "path": "aiohttp/_http_parser.pyx",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.86
+      },
+      {
+        "claim": "`should_close` is true while the current payload is not at EOF (`self._payload is not None and not self._payload.is_eof()`), so an unfinished body keeps connector.release from pooling the connection even when the parser's own flag is clear",
+        "path": "aiohttp/client_proto.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.65
+      },
+      {
+        "claim": "After each handled request web_protocol.start records the response's keep-alive decision (`self._keepalive = bool(resp.keep_alive)`) and only continues its request loop when `_keepalive`, `_close`, and `_force_close` all allow another request",
+        "path": "aiohttp/web_protocol.py",
+        "status": "COVERED",
+        "path_cited": true,
+        "term_ratio": 0.81
+      }
+    ],
+    "strict_rows": [
+      {
+        "claim": "`parse_headers` raises `BadHttpMessage` whenever a message carries both `Transfer-Encoding` and `Content-Length` (`Transfer-Encoding can't be present with Content-Length`), so the two framing headers are never both honored",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.81,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`get_content_length` in `feed_data` trusts `Content-Length` only when the entire value matches ASCII digits (`if not DIGITS.fullmatch(length_hdr):`), rejecting signed, hex, or internally spaced values with `InvalidHeader`",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.5,
+        "grounded_quote": false
+      },
+      {
+        "claim": "The request parser's `_is_chunked_te` rejects a repeated `chunked` coding (`if chunked_count > 1:`) and only returns true when the final comma-separated coding is `chunked`, raising `BadHttpMessage` otherwise",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.69,
+        "grounded_quote": false
+      },
+      {
+        "claim": "The response parser's `_is_chunked_te` decides chunking from only the last comma-separated coding (`te.rsplit(\",\", maxsplit=1)[-1]`), so an earlier `chunked` is ignored",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.5,
+        "grounded_quote": false
+      },
+      {
+        "claim": "Without a `Connection` header, an HTTP/1.1 response with a status outside 1xx/204/304 that has neither `Content-Length` nor `Transfer-Encoding` misses `elif hdrs.CONTENT_LENGTH in headers or hdrs.TRANSFER_ENCODING in headers:` and is marked `close = True`, so the response is the last message on the connection",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.83,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`HttpResponseParser` is lax unless `DEBUG` is set, and in that mode `feed_data` splits on bare LF (`SEP = b\"\\r\\n\" if DEBUG else b\"\\n\"`), accepting LF-only line endings",
+        "path": "aiohttp/http_parser.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.73,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`must_be_empty_body` returns true for 1xx/204/304, `HEAD`, and 2xx `CONNECT` (`or (200 <= code < 300 and method == hdrs.METH_CONNECT)`), while `should_remove_content_length` is the same set without `HEAD`",
+        "path": "aiohttp/helpers.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.58,
+        "grounded_quote": false
+      },
+      {
+        "claim": "Outside `DEBUG`, the C response parser enables llhttp leniency for headers, a missing CR before LF, and spaces after a chunk size (`cparser.llhttp_set_lenient_spaces_after_chunk_size(self._cparser, 1)`), so those malformed responses are accepted",
+        "path": "aiohttp/_http_parser.pyx",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.86,
+        "grounded_quote": false
+      },
+      {
+        "claim": "`should_close` is true while the current payload is not at EOF (`self._payload is not None and not self._payload.is_eof()`), so an unfinished body keeps connector.release from pooling the connection even when the parser's own flag is clear",
+        "path": "aiohttp/client_proto.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.65,
+        "grounded_quote": false
+      },
+      {
+        "claim": "After each handled request web_protocol.start records the response's keep-alive decision (`self._keepalive = bool(resp.keep_alive)`) and only continues its request loop when `_keepalive`, `_close`, and `_force_close` all allow another request",
+        "path": "aiohttp/web_protocol.py",
+        "status": "UNGROUNDED",
+        "path_cited": true,
+        "term_ratio": 0.81,
+        "grounded_quote": false
+      }
+    ],
+    "citations": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    },
+    "quotes": {
+      "checked": 0,
+      "ok": 0,
+      "bad": 0
+    }
+  }
+}
