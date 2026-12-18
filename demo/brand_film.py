@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from style_lab import F, appear, ease, grain, lerp, solid, tracked, vignette  # noqa: E402
 
 W, H, FPS = 1920, 1080, 30
-REPO_URL = "github.com/you/resident"
+REPO_URL = "github.com/tejas0111/resident"
 
 CREAM = (244, 241, 236)
 INK = (17, 17, 17)

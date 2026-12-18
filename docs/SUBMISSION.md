@@ -35,7 +35,7 @@ Fill every `[...]` with a real, measured number. Never post an unmeasured claim.
 >
 > Top-k retrieval showed it 1.8% of the repo. The full 4M window: 100%. It read 156/168 files in full, and all 87 line citations it wrote resolved against the source.
 >
-> Repo: github.com/[you]/resident
+> Repo: github.com/tejas0111/resident
 >
 > #BuiltWithSavant #contest @subquadratic
 
@@ -45,7 +45,7 @@ Fill every `[...]` with a real, measured number. Never post an unmeasured claim.
 >
 > Resident: whole-repo residency, numbered invariants, checkpoints that actually resume, and verifiers that fork from the map instead of the diff.
 >
-> Built on Savant's 4M window: github.com/[you]/resident
+> Built on Savant's 4M window: github.com/tejas0111/resident
 >
 > #BuiltWithSavant #contest @subquadratic
 
@@ -55,7 +55,7 @@ Fill every `[...]` with a real, measured number. Never post an unmeasured claim.
 >
 > Resident does the opposite: every role shares one resident prefix, verifiers stay independent, and truth is never evicted at compaction.
 >
-> github.com/[you]/resident
+> github.com/tejas0111/resident
 >
 > #BuiltWithSavant #contest @subquadratic
 

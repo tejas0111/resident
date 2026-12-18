@@ -28,7 +28,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 # ------------------------------------------------------------------ format
 
 W, H = 1920, 1080
-REPO_URL = "github.com/you/resident"
+REPO_URL = "github.com/tejas0111/resident"
 FPS = 24
 MARGIN = 120
 FADE = 0.4                       # seconds, every scene fades in/out

@@ -7,7 +7,7 @@ Thanks for helping. This repo is a skill, a small CLI, and the docs that keep th
 No dependencies. Python 3.10+ and git.
 
 ```bash
-git clone <repo> && cd resident
+git clone https://github.com/tejas0111/resident && cd resident
 make test
 ```
 

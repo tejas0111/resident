@@ -14,7 +14,7 @@ CREAM = (237, 233, 222, 255)
 MUTED = (158, 152, 140, 255)
 ACCENT = (255, 226, 55, 255)
 
-REPO_URL = "github.com/you/resident"
+REPO_URL = "github.com/tejas0111/resident"
 
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"

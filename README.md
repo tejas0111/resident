@@ -59,7 +59,7 @@ Full workflow: [`SKILL.md`](SKILL.md). The reasoning behind it: [`docs/WHY-LONG-
 ## Quickstart
 
 ```bash
-git clone <your-repo-url> resident && cd resident
+git clone https://github.com/tejas0111/resident resident && cd resident
 
 # 1. Size a repository against a 4M-token window and get a load plan
 python3 scripts/resident.py manifest /path/to/repo --window 4000000

@@ -22,7 +22,7 @@ from mathutils import Vector
 
 # ---------------------------------------------------------------- brand
 
-REPO_URL = "github.com/you/resident"
+REPO_URL = "github.com/tejas0111/resident"
 CREAM = (0.93, 0.91, 0.86)
 BLUE = (0.031, 0.204, 0.737)
 ORANGE = (0.922, 0.322, 0.118)

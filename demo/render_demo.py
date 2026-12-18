@@ -32,7 +32,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1920, 1080, 30
 M = 140
-REPO_URL = "github.com/you/resident"
+REPO_URL = "github.com/tejas0111/resident"
 
 BG = (11, 14, 20)
 BG2 = (14, 20, 32)
