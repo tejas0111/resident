@@ -60,7 +60,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 1 | One request carried 1.37M input tokens | `examples/run-aiohttp-1m/meta.json`, `session.json` | `make judge` asserts it | supported |
 | 2 | The packed prompt is reproducible | `prompt.sha256` + `repro.sh` | `bash examples/run-aiohttp-1m/repro.sh` | supported |
 | 3 | The answer is citation-grounded | `answer.md`, `verify.json` | `AIOHTTP_ROOT=... make judge` | supported |
-| 4 | Sealed-key recall 15/16 strict | `key.md`, score files | `make judge` re-scores the four arms | supported |
+| 4 | Sealed-key recall 15/16 strict, twice | `key.md`, `key-b.md`, score files | `make judge` re-scores the four arms and both keys | supported |
 | 5 | 781k coverage 1.8 / 25.6 / 100 | `docs/WHY-LONG-CONTEXT.md` | `run_eval.py` | supported |
 | 6 | Calibration 6/6 vs 4/6, 9/9 vs 7/9 | `calibration/` | `make judge` | supported |
 | 7 | 53 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |

@@ -54,6 +54,10 @@ The key is published at [`key.md`](key.md) now that every comparison arm (200k
 truncation, iterative retrieval, top-k) has been scored: see
 [`../../docs/SPLIT-TEST.md`](../../docs/SPLIT-TEST.md).
 
+A second key ([`key-b.md`](key-b.md)) was written independently -- the author never saw
+key A or any answer -- and scores the same answer **15/16 in both modes**. Two keys that
+agree on the total are evidence that the score is not an artifact of one key.
+
 ## What this proves
 
 - One request carried **1.37M provider-reported input tokens** -- more than a third of a

@@ -1,0 +1,119 @@
+{
+  "recall": 0.9375,
+  "covered": 15,
+  "total": 16,
+  "rows": [
+    {
+      "claim": "Every HTTP call funnels through `_request`: `ClientSession.request` returns `_RequestContextManager(self._request(method, url, **kwargs))`, `get` calls `self._request(hdrs.METH_GET, url, ...)`, and `_request` resolves `real_timeout = self._timeout if timeout is sentinel or timeout is None else timeout`.",
+      "path": "aiohttp/client.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.77
+    },
+    {
+      "claim": "`_request` builds `TimeoutHandle(self._loop, real_timeout.total, ceil_threshold=real_timeout.ceil_threshold)`, starts it with `tm.start()`, and enters `tm.timer()` as `with timer:` around the whole request loop.",
+      "path": "aiohttp/client.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.75
+    },
+    {
+      "claim": "`TimeoutHandle.__call__` invokes registered callbacks such as `TimerContext.timeout`, which cancels every task entered in the timer and sets `_cancelled`, while `TimerContext.assert_timeout` raises `TimeoutError` once `_cancelled` is set.",
+      "path": "aiohttp/helpers.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.67
+    },
+    {
+      "claim": "`response_params` carries `\"read_timeout\": real_timeout.sock_read` and `\"timeout_ceil_threshold\": self._connector._timeout_ceil_threshold`; `ResponseHandler.set_response_params` stores them as `self._read_timeout` and `self._timeout_ceil_threshold` and builds `HttpResponseParser(..., timer=timer)`, but `_timeout_ceil_threshold` is never read afterwards.",
+      "path": "aiohttp/client_proto.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.84
+    },
+    {
+      "claim": "`ClientRequest.__init__` stores `self._timeout = timeout` and `self._timer = timer`, and `_connect_and_send_request` forwards exactly `timeout=req._timeout` to `connector.connect`.",
+      "path": "aiohttp/client_reqrep.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.62
+    },
+    {
+      "claim": "`BaseConnector.connect` returns an already-pooled connection without any timeout, and otherwise wraps pool waiting and creation in `async with ceil_timeout(timeout.connect, timeout.ceil_threshold)`, while `_wrap_create_connection` wraps `aiohappyeyeballs.start_connection` in `ceil_timeout(timeout.sock_connect, ceil_threshold=timeout.ceil_threshold)`.",
+      "path": "aiohttp/connector.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.62
+    },
+    {
+      "claim": "`_start_tls_connection` runs `start_tls` inside `ceil_timeout(timeout.sock_connect, ...)` but passes `ssl_handshake_timeout=timeout.total`, so the handshake parameter uses the total timeout rather than `sock_connect`.",
+      "path": "aiohttp/connector.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.79
+    },
+    {
+      "claim": "`ClientRequestBase._send` calls `protocol.start_timeout()` when there is no body to write and `ClientRequest._write_bytes` calls it after `write_eof()`, and `_reschedule_timeout` then arms `self._loop.call_later(timeout, self._on_read_timeout)` with the raw timeout, re-arming on non-empty `data_received`; `_on_read_timeout` sets `SocketTimeoutError(\"Timeout on reading data from socket\")` on both the protocol and `self._payload`.",
+      "path": "aiohttp/client_proto.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.64
+    },
+    {
+      "claim": "`HttpResponseParser` constructs body `StreamReader`s with `timer=self.timer`, and `StreamReader._wait` awaits inside `with self._timer:` while `_read_nowait` calls `self._timer.assert_timeout()`, so a body read that never receives data is governed by `sock_read` through the `ResponseHandler` read timer when set and otherwise by the default five-minute `total` deadline.",
+      "path": "aiohttp/streams.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.68
+    },
+    {
+      "claim": "`ClientTimeout.__post_init__` rejects only `total == 0`; `connect`, `sock_read`, `sock_connect` and `ceil_threshold` are never range-checked, and `total` is silently raised to the maximum of the specific timeouts.",
+      "path": "aiohttp/client_reqrep.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.81
+    },
+    {
+      "claim": "`ClientSession.__init__` rejects non-`ClientTimeout` values via `isinstance(timeout, ClientTimeout)`, but `_request` performs no such check before reading `real_timeout.total`.",
+      "path": "aiohttp/client.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.71
+    },
+    {
+      "claim": "`ceil_timeout` returns `asyncio.timeout(None)` for any `delay is None or delay <= 0`, silently disabling the bound instead of rejecting zero or negative timeouts.",
+      "path": "aiohttp/helpers.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.64
+    },
+    {
+      "claim": "`RequestHandler` has its own `keepalive_timeout` (default 3630, while `run_app` passes 75.0) armed via `loop.call_at(close_time, self._process_keepalive)` in `connection_made` and after each request.",
+      "path": "aiohttp/web_protocol.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.81
+    },
+    {
+      "claim": "`RequestHandler.lingering_time` (default 10.0) bounds the lingering-close drain of an unread request body with `ceil_timeout(end_t - now)`.",
+      "path": "aiohttp/web_protocol.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.92
+    },
+    {
+      "claim": "`AppRunner`'s `shutdown_timeout` (default 60.0) is passed through `Server.shutdown` to `RequestHandler.shutdown`, whose signature default is `timeout=15.0`, and both waits there run under `ceil_timeout(timeout)`.",
+      "path": "aiohttp/web_runner.py",
+      "status": "PATH-MISSING",
+      "path_cited": false,
+      "term_ratio": 0.53
+    },
+    {
+      "claim": "`WebSocketResponse` on the server side has its own close `timeout` (default 10.0), `receive_timeout` and heartbeat/pong timers, configured separately from `ClientTimeout`.",
+      "path": "aiohttp/web_ws.py",
+      "status": "COVERED",
+      "path_cited": true,
+      "term_ratio": 0.85
+    }
+  ]
+}

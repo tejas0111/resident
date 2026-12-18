@@ -110,6 +110,11 @@ def check_aiohttp() -> None:
         got = round(recall * facts)
         claimed = int(meta["score"][field].split("/")[0])
         add(got == claimed, f"aiohttp score ({mode})", f"score file {got}/{facts}, meta {claimed}/{facts}")
+    r = run([PY, "scripts/score_run.py", "--key", "examples/run-aiohttp-1m/key-b.md",
+             "--answer", "examples/run-aiohttp-1m/answer.md"])
+    m = re.search(r"recall: (\d+/\d+)", r.stdout)
+    got = m.group(1) if m else "none"
+    add(got == "15/16", "aiohttp key B", f"{got} (expected 15/16)")
     root = os.environ.get("AIOHTTP_ROOT")
     if not root:
         skip("aiohttp citations", "set AIOHTTP_ROOT to an aiohttp checkout")
