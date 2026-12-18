@@ -9,32 +9,40 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](scripts/resident.py)
 
-Most long-context entries stop at the audit: one question, one repo, one answer. Resident
-is the session around it. It loads the working set once, keeps it resident, maps the
-modules it will touch with numbered invariants, checkpoints a resume contract when the
-window gets tight, forks independent verifiers from the map instead of the diff, and lets
-a fresh agent resume from the contract instead of the transcript.
+**The threshold, measured (strict first).** On a 1.30M-token aiohttp repository, strict
+recall against a sealed 16-fact key runs **0/16 at 100k, 3/16 at 200k, 13/16 at 400k and
+15/16 from 700k up** -- the knee is between 200k and 400k, and it saturates at 700k because
+every key evidence file sits before 350k. On prometheus the evidence is late (11 of 12 key
+files after 1.84M tokens): the whole 3.33M request scores **10/12** strict while the 200k
+and 1M arms score **0/12**.
+
+**Three commands a judge runs:**
+
+```bash
+make test
+make judge
+python3 scripts/resident.py dose . --task "where does pack enforce the repo root?" --dry-run
+```
+
+**What this does not show.** That a 4M window is required for every task -- the aiohttp
+task saturates at 700k. It is n=1 per cell, the keys were written by agents, and there is
+no external user; [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) lists all of it.
 
 Why the long window is the point: the questions it is built for quantify over the
 artifact -- "every place a token is trusted without validation", "nothing else calls
 this". On a real 781k-token repo, top-k retrieval covered 1.8%, a 200k window 25.6%, and
-the 4M window 100%. Iterative retrieval at the same 200k budget reached 25.5%. At k=400
-the same retriever reaches 65% -- with a 507.5k payload no 200k window can hold: to close
-the gap, retrieval has to become a long-context system itself.
+the 4M window 100%; iterative retrieval at the same 200k budget reached 25.5%. At k=400 the
+same retriever reaches 65% -- with a 507.5k payload no 200k window can hold.
 
-**The threshold, measured.** On a 1.30M-token aiohttp repository, strict recall against a
-sealed 16-fact key runs 0/16 at 100k, 3/16 at 200k, 13/16 at 400k and 15/16 from 700k up --
-flat after that, because all nine key evidence files sit before 350k. On prometheus the
-evidence is late: 11 of 12 key files start after 1.84M tokens, so both 200k and 1M score
-0/12 strict while the whole 3.33M request scores 10/12. The knee depends on where the
-evidence lives; the window is what lets you reach it. `resident.py dose --dry-run` plans a
-sweep; live mode needs a SubQ API key.
-
-The only thing Resident summarizes is its own scratch work. Source truth stays.
+The workflow: Resident is the session around the audit. It loads the working set once,
+keeps it resident, maps the modules it will touch with numbered invariants, checkpoints a
+resume contract when the window gets tight, forks independent verifiers from the map
+instead of the diff, and lets a fresh agent resume from the contract instead of the
+transcript. The only thing it summarizes is its own scratch work -- source truth stays.
 
 **Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · 10/12 on a second sealed key · sealed-key **15/16 strict**
 (split arms -- strict 0-3/16 · lexical 3-10/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 71 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 72 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -137,7 +145,7 @@ resident/
 │   ├── split_report.py       # per-fact HTML: what each window could recover
 │   ├── resident_mcp.py       # the CLI as five MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
-│   └── test_resident.py      # stdlib unittest suite (71 cases)
+│   └── test_resident.py      # stdlib unittest suite (72 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -156,7 +164,7 @@ resident/
 4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
 6. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-7. `make test` -- 71 tests, stdlib, no key, no network.
+7. `make test` -- 72 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -215,7 +223,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
-| Test suite | 71 tests | `scripts/test_resident.py` |
+| Test suite | 72 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 

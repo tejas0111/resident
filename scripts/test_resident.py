@@ -437,6 +437,21 @@ class SeamCliTests(unittest.TestCase):
             self.assertEqual(resident.cmd_seam(args), 0)
 
 
+class PathSafetyTests(unittest.TestCase):
+    def test_unusual_names_do_not_break_the_prompt(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "back`tick.py").write_text("x = 1\n")
+            (root / "x|y.py").write_text("y = 2\n")
+            files, _ = resident.collect_files(root)
+
+            prompt, _, _ = resident.build_pack(root, files, "q", 4_000_000)
+
+            self.assertIn("### `back'tick.py`", prompt)
+            self.assertIn("`x/y.py`", prompt)
+            self.assertNotIn("back`tick", prompt)
+
+
 class DoseTests(unittest.TestCase):
     def test_parse_budget(self):
         self.assertEqual(dose.parse_budget("100k", 1_234_567), 100_000)

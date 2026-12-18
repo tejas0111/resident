@@ -89,7 +89,15 @@ def render(rows: list[dict], key: str | None, scores: dict[int, dict] | None = N
         k = knee(pts, whole)
         out += ["", f"Knee: {resident.fmt_tokens(k) if k else 'no knee in tested budgets.'}"]
     else:
-        out += ["", "Coverage only: recall was not measured (no key given)."]
+        cost = sum(r["est_cost_usd"] for r in rows)
+        last = rows[-1]
+        out += [
+            "",
+            f"Would run {len(rows)} budgets over up to {last['files']} files "
+            f"({resident.fmt_tokens(last['tokens'])} tokens); estimated input cost ${cost:.3f} "
+            "at $0.10 per million input tokens.",
+            "Without --key this measures what each budget can see (coverage), not recall.",
+        ]
     return "\n".join(out)
 
 

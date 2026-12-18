@@ -17,7 +17,7 @@ python3 scripts/resident.py dose . --task "where does pack enforce the repo root
 
 ```
 $ make test
-Ran 71 tests in 0.078s
+Ran 72 tests in 0.078s
 OK
 
 $ make judge
@@ -37,4 +37,4 @@ Coverage only: recall was not measured (no key given).
 
 ## Mismatches with the README
 
-None. The README says 71 tests; the judge says 27/27 offline (3 skips need the checkouts) and 37/37 with them. The three skips are network-dependent, not failures.
+None. The README says 72 tests; the judge says 27/27 offline (3 skips need the checkouts) and 37/37 with them. The three skips are network-dependent, not failures.

@@ -250,6 +250,11 @@ def suggest_load_order(files: list[FileInfo]) -> list[FileInfo]:
     return order
 
 
+def safe_path(s: str) -> str:
+    """A path is data, not markup: never let it break a fence, heading or table."""
+    return s.replace("`", "'").replace("|", "/").replace("\n", " ").replace("\r", " ")
+
+
 def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
     out = ["| " + " | ".join(headers) + " |"]
     out.append("| " + " | ".join("---" for _ in headers) + " |")
@@ -292,13 +297,13 @@ def render_manifest(root: Path, files: list[FileInfo], skipped: list[tuple[str, 
     out += ["## Largest files", ""]
     out += _table(
         ["File", "Lines", "~Tokens"],
-        [[f"`{f.path}`", str(f.lines), fmt_tokens(f.tokens)] for f in sorted(files, key=lambda f: -f.tokens)[:15]],
+        [[f"`{safe_path(f.path)}`", str(f.lines), fmt_tokens(f.tokens)] for f in sorted(files, key=lambda f: -f.tokens)[:15]],
     ) + [""]
 
     order = suggest_load_order(files)
     out += ["## Suggested load order", "", "Manifests and READMEs first, then entry points, then source, then tests.", ""]
     for i, f in enumerate(order[:25], 1):
-        out.append(f"{i}. `{f.path}` -- {fmt_tokens(f.tokens)} tokens")
+        out.append(f"{i}. `{safe_path(f.path)}` -- {fmt_tokens(f.tokens)} tokens")
     if len(order) > 25:
         out.append(f"... and {len(order) - 25} more files.")
     out.append("")
@@ -351,13 +356,13 @@ def build_map(files: list[FileInfo], root: Path, window: int) -> str:
 
     out += ["", "## Entry points", ""]
     if entries:
-        out += _table(["Entry", "~Tokens"], [[f"`{f.path}`", fmt_tokens(f.tokens)] for f in entries[:20]])
+        out += _table(["Entry", "~Tokens"], [[f"`{safe_path(f.path)}`", fmt_tokens(f.tokens)] for f in entries[:20]])
     else:
         out.append("- None matched by name; list them by hand from the framework in use.")
 
     out += ["", "## Manifests", ""]
     if manifests:
-        out += [f"- `{f.path}`" for f in manifests]
+        out += [f"- `{safe_path(f.path)}`" for f in manifests]
     else:
         out.append("- None found.")
 
@@ -377,9 +382,9 @@ def build_map(files: list[FileInfo], root: Path, window: int) -> str:
     ]
     risky = [f for f in files if re.search(r"(auth|acl|token|payment|admin|migration|config|secret)", f.path.lower())]
     for f in sorted(risky, key=lambda f: -f.tokens)[:10]:
-        out.append(f"- `{f.path}` -- {fmt_tokens(f.tokens)} tokens; <why it is risky>")
+        out.append(f"- `{safe_path(f.path)}` -- {fmt_tokens(f.tokens)} tokens; <why it is risky>")
     for f in sorted(files, key=lambda f: -f.tokens)[:5]:
-        out.append(f"- `{f.path}` -- largest file ({fmt_tokens(f.tokens)} tokens)")
+        out.append(f"- `{safe_path(f.path)}` -- largest file ({fmt_tokens(f.tokens)} tokens)")
 
     out += [
         "",
@@ -396,7 +401,7 @@ def build_map(files: list[FileInfo], root: Path, window: int) -> str:
         "## Suggested load order",
         "",
     ]
-    out += [f"{i}. `{f.path}` -- {fmt_tokens(f.tokens)}" for i, f in enumerate(order[:20], 1)]
+    out += [f"{i}. `{safe_path(f.path)}` -- {fmt_tokens(f.tokens)}" for i, f in enumerate(order[:20], 1)]
     out.append("")
     return "\n".join(out)
 
@@ -500,7 +505,7 @@ def build_pack(
     out += ["", "## Repository map", ""]
     out += _table(
         ["File", "Lines", "~Tokens"],
-        [[f"`{f.path}`", str(f.lines), fmt_tokens(f.tokens)] for f in included],
+        [[f"`{safe_path(f.path)}`", str(f.lines), fmt_tokens(f.tokens)] for f in included],
     )
     out += ["", "## Files", ""]
 
@@ -511,20 +516,20 @@ def build_pack(
             target.relative_to(root)
             text = target.read_text(encoding="utf-8", errors="replace")
         except ValueError:
-            out.append(f"### `{f.path}`")
+            out.append(f"### `{safe_path(f.path)}`")
             out.append("")
             out.append("(outside root)")
             out.append("")
             continue
         except OSError:
-            out.append(f"### `{f.path}`")
+            out.append(f"### `{safe_path(f.path)}`")
             out.append("")
             out.append("(unreadable)")
             out.append("")
             continue
         fence = _fence(text)
         lang = _lang(f.ext)
-        out.append(f"### `{f.path}`")
+        out.append(f"### `{safe_path(f.path)}`")
         out.append("")
         out.append(fence + lang)
         out.append(text.rstrip("\n"))
