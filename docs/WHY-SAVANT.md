@@ -19,6 +19,14 @@ At 1M it is over budget before the model reasons at all. At 4M it is a third of 
 window, with 2.63M tokens of headroom for the answer, verifier forks and a resumed
 session.
 
+The packer refuses rather than truncating silently:
+
+```
+$ python3 scripts/resident.py pack <aiohttp> --task ... --window 1000000
+error: packed request is ~1.31M tokens, over the 1.00M window. Use --exclude,
+--max-file-tokens, selective residency, or --force.
+```
+
 ## What the extra window buys
 
 - **Whole artifacts, not slices.** A 1.3M-token repository, a 2-4M-token monorepo, a full

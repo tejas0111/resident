@@ -4,12 +4,17 @@ Same pinned repository (`aiohttp` at `cd2f26d`), same task
 ([`task.md`](../examples/run-aiohttp-1m/task.md)), same model (SubQ Savant 1.4), same
 16-fact sealed key, same scorer. One variable: what the model can see.
 
-| Condition | What it sees | Input tokens | Lexical | Strict |
-| --- | --- | --- | --- | --- |
-| **whole repo, one request** | 556 files | **1,371,199** | **15/16** | **15/16 (93.8%)** |
-| 200k truncation | first 200k tokens in dependency order | 236,434 | 9/16 | 3/16 (18.8%) |
-| rag-iter (200k) | iterative lexical retrieval, same budget | 234,258 | 10/16 | **0/16 (0%)** |
-| rag-topk | top-k lexical retrieval | 40,511 | 3/16 | **0/16 (0%)** |
+| Condition | What it sees | Input tokens | List cost | Lexical | Strict |
+| --- | --- | --- | --- | --- | --- |
+| **whole repo, one request** | 556 files | **1,371,199** | $0.14 | **15/16** | **15/16 (93.8%)** |
+| 200k truncation | first 200k tokens in dependency order | 236,434 | $0.02 | 9/16 | 3/16 (18.8%) |
+| rag-iter (200k) | iterative lexical retrieval, same budget | 234,258 | $0.02 | 10/16 | **0/16 (0%)** |
+| rag-topk | top-k lexical retrieval | 40,511 | $0.004 | 3/16 | **0/16 (0%)** |
+
+List cost is arithmetic at $0.10 per million input tokens, not a bill (the run was on the
+free period). The whole request costs about 2.7x the 200k arm and recovers five times the
+strictly grounded facts; iterative retrieval costs the same as truncation and recovers
+none.
 
 Strict recall requires a verbatim quote grounded in the cited file. At the same model,
 task and key, the whole artifact recovers 15 of 16 facts; the budgeted conditions recover
