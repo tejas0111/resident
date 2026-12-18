@@ -1,0 +1,102 @@
+{
+  "info": {
+    "id": "ses_d77dd31ceffecn0LA4MJNGQwPk",
+    "projectID": "a6c14ab6260c36150219a5a22ef259022241c20e",
+    "model": {
+      "id": "subq-savant-1.4-free",
+      "providerID": "opencode-go",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 3330001,
+      "output": 7886,
+      "reasoning": 100411,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797580312115,
+      "updated": 1797581506258,
+      "busy": 1797580312462,
+      "idle": 1797581506452,
+      "archived": 1797580312119
+    },
+    "title": "[redacted:session-title:ses_d77dd31ceffecn0LA4MJNGQwPk]",
+    "location": {
+      "directory": "/[redacted:session-directory:ses_d77dd31ceffecn0LA4MJNGQwPk]"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_28822ce43001c6G2KlbIPuzJFG",
+      "time": {
+        "created": 1797580312661
+      },
+      "text": "[redacted:text:msg_28822ce43001c6G2KlbIPuzJFG]",
+      "files": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_28822d134001NxE4QMmOIv5aXp",
+      "time": {
+        "created": 1797580312891,
+        "firstToken": 1797580411109,
+        "streamed": 1797581506256,
+        "completed": 1797581506258
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "subq-savant-1.4-free",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "",
+          "native": {
+            "redacted": "reasoning-native:msg_28822d134001NxE4QMmOIv5aXp"
+          },
+          "time": {
+            "created": 1797580411110,
+            "completed": 1797581434504
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_28822d134001NxE4QMmOIv5aXp]",
+          "native": {
+            "redacted": "text-native:msg_28822d134001NxE4QMmOIv5aXp"
+          }
+        }
+      ],
+      "finish": "stop",
+      "native": {
+        "responseId": "resp_01a28822d9dd726e9b59ae1260f046be"
+      },
+      "cost": 0,
+      "tokens": {
+        "input": 3330001,
+        "output": 7886,
+        "reasoning": 100411,
+        "cache": {
+          "read": 768,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_288350794001rD2euoFiRPfMwK",
+      "time": {
+        "created": 1797581506452
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}

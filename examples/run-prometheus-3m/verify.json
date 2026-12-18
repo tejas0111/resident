@@ -1,0 +1,1008 @@
+{
+  "total": 143,
+  "ok": 143,
+  "bad": 0,
+  "rows": [
+    {
+      "path": "scrape/target.go",
+      "start": 654,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 656,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 660,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 739,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2009,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2114,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2175,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2187,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2224,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2225,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 870,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2233,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 879,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 928,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 932,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 197,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 202,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 225,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 216,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 104,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 192,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 245,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 243,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 262,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 283,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 287,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 247,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 248,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 250,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 251,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2161,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 275,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 343,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 661,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 673,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 158,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 43,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 134,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 534,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 499,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "storage/interface_append.go",
+      "start": 218,
+      "end": null,
+      "status": "ok",
+      "file_lines": 267
+    },
+    {
+      "path": "storage/fanout.go",
+      "start": 349,
+      "end": null,
+      "status": "ok",
+      "file_lines": 458
+    },
+    {
+      "path": "storage/fanout.go",
+      "start": 358,
+      "end": null,
+      "status": "ok",
+      "file_lines": 458
+    },
+    {
+      "path": "storage/remote/write.go",
+      "start": 632,
+      "end": null,
+      "status": "ok",
+      "file_lines": 653
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2275,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "storage/fanout.go",
+      "start": 431,
+      "end": null,
+      "status": "ok",
+      "file_lines": 458
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 250,
+      "end": 252,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 533,
+      "end": 536,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 283,
+      "end": 290,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "model/labels/labels_common.go",
+      "start": 118,
+      "end": null,
+      "status": "ok",
+      "file_lines": 245
+    },
+    {
+      "path": "model/labels/labels_common.go",
+      "start": 127,
+      "end": null,
+      "status": "ok",
+      "file_lines": 245
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 482,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 483,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 696,
+      "end": 703,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 719,
+      "end": 726,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 668,
+      "end": null,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 1232,
+      "end": 1244,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 392,
+      "end": 394,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "storage/fanout.go",
+      "start": 349,
+      "end": 366,
+      "status": "ok",
+      "file_lines": 458
+    },
+    {
+      "path": "storage/remote/write.go",
+      "start": 632,
+      "end": 645,
+      "status": "ok",
+      "file_lines": 653
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 437,
+      "end": 452,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 35,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 44,
+      "end": null,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 656,
+      "end": 661,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 662,
+      "end": 670,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 672,
+      "end": 692,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 694,
+      "end": 704,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 720,
+      "end": 728,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 602,
+      "end": 610,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2218,
+      "end": 2220,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/manager.go",
+      "start": 252,
+      "end": 256,
+      "status": "ok",
+      "file_lines": 565
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 879,
+      "end": 881,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 929,
+      "end": 931,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 932,
+      "end": 935,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 904,
+      "end": 909,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 108,
+      "end": 113,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 129,
+      "end": 134,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 143,
+      "end": 147,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 113,
+      "end": 121,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 192,
+      "end": 197,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2324,
+      "end": 2341,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2306,
+      "end": 2310,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 106,
+      "end": null,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "model/textparse/interface.go",
+      "start": 154,
+      "end": 163,
+      "status": "ok",
+      "file_lines": 251
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 107,
+      "end": 108,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2070,
+      "end": 2072,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 265,
+      "end": 266,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 323,
+      "end": 324,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 278,
+      "end": 281,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 348,
+      "end": 354,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 356,
+      "end": 363,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 293,
+      "end": 296,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 366,
+      "end": 369,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 564,
+      "end": 570,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 515,
+      "end": 525,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 571,
+      "end": 577,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 548,
+      "end": 580,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 399,
+      "end": 400,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 405,
+      "end": 408,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 509,
+      "end": 515,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 578,
+      "end": 586,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 418,
+      "end": 433,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 437,
+      "end": 449,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 587,
+      "end": 589,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 553,
+      "end": 556,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 71,
+      "end": 84,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2406,
+      "end": 2408,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 516,
+      "end": 518,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2134,
+      "end": 2145,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 179,
+      "end": 193,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/manager.go",
+      "start": 191,
+      "end": null,
+      "status": "ok",
+      "file_lines": 565
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2093,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2117,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2162,
+      "end": 2163,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "storage/remote/queue_manager.go",
+      "start": 58,
+      "end": 76,
+      "status": "ok",
+      "file_lines": 3152
+    },
+    {
+      "path": "storage/remote/queue_manager.go",
+      "start": 61,
+      "end": 62,
+      "status": "ok",
+      "file_lines": 3152
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 325,
+      "end": 341,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 629,
+      "end": 630,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 390,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 883,
+      "end": 884,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2059,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 47,
+      "end": 51,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2060,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 54,
+      "end": 58,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2061,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 61,
+      "end": 65,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 588,
+      "end": 591,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2062,
+      "end": 2066,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 629,
+      "end": 632,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 743,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "storage/remote/write_handler.go",
+      "start": 62,
+      "end": null,
+      "status": "ok",
+      "file_lines": 880
+    },
+    {
+      "path": "storage/remote/write_handler.go",
+      "start": 66,
+      "end": null,
+      "status": "ok",
+      "file_lines": 880
+    },
+    {
+      "path": "storage/remote/write_handler.go",
+      "start": 68,
+      "end": null,
+      "status": "ok",
+      "file_lines": 880
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 74,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 77,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2161,
+      "end": 2163,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 804,
+      "end": null,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2080,
+      "end": 2093,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/manager.go",
+      "start": 111,
+      "end": 117,
+      "status": "ok",
+      "file_lines": 565
+    },
+    {
+      "path": "scrape/scrape_append_v2.go",
+      "start": 40,
+      "end": 69,
+      "status": "ok",
+      "file_lines": 825
+    },
+    {
+      "path": "scrape/scrape.go",
+      "start": 2059,
+      "end": 2066,
+      "status": "ok",
+      "file_lines": 3270
+    },
+    {
+      "path": "scrape/target.go",
+      "start": 533,
+      "end": 539,
+      "status": "ok",
+      "file_lines": 749
+    },
+    {
+      "path": "plugins/plugin_kubernetes.go",
+      "start": 16,
+      "end": 20,
+      "status": "ok",
+      "file_lines": 20
+    }
+  ]
+}

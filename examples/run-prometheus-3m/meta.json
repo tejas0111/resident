@@ -1,0 +1,48 @@
+{
+  "task": "scraped-sample lifecycle: scrape -> ingest -> storage interface",
+  "target": {
+    "repo": "prometheus/prometheus",
+    "commit": "e4a0707fa516e4a9f7d59ac6f5d167827ef6a86e"
+  },
+  "model": {
+    "provider": "opencode-go",
+    "id": "subq-savant-1.4-free"
+  },
+  "session_id": "ses_d77dd31ceffecn0LA4MJNGQwPk",
+  "start_utc": "2026-12-18T07:51:52Z",
+  "end_utc": "2026-12-18T08:11:46Z",
+  "request": {
+    "packed_files": 856,
+    "packed_tokens_estimate": 2610000,
+    "prompt_sha256": "f59510e5aefdd294956d5cce7a398984d01f347dc0c9b451cf064825238b9129"
+  },
+  "usage": {
+    "input": 3330001,
+    "output": 7886,
+    "reasoning": 100411,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "cost_usd": 0,
+  "outcome": "succeeded",
+  "scope": {
+    "excluded": [
+      "tsdb",
+      "web",
+      "discovery",
+      "documentation",
+      "*.md",
+      ".github",
+      ".agents"
+    ]
+  },
+  "citations": {
+    "checked": 143,
+    "ok": 143,
+    "bad": 0
+  },
+  "sealed_key": null,
+  "note": "Provider-reported usage. The prompt is reproducible from the pinned commit plus the pack command (not committed). This run is unscored: no sealed key was written for this repository."
+}

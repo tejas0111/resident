@@ -1,0 +1,66 @@
+# Recorded run: 3.33M tokens in a single request
+
+- **Date:** 2026-12-18, 07:51-08:11 UTC (20 minutes)
+- **Model:** SubQ Savant 1.4 via OpenCode (`opencode-go/subq-savant-1.4-free`)
+- **Target:** `prometheus/prometheus` at commit `e4a0707fa516e4a9f7d59ac6f5d167827ef6a86e` (Apache-2.0)
+- **Working set:** 856 text files. Scope excludes the TSDB implementation, web UI, discovery integrations, docs and generated markdown so the run stays inside one window.
+- **Task:** trace a scraped sample from the scrape loop through ingestion to the storage interface; list unvalidated trust points, drop reasons and separately configured limits. Full text in [`task.md`](task.md).
+
+## The request
+
+One `pack` over the pinned checkout:
+
+```
+packed 856 files, ~2.61M tokens (65.3% of window, Red) -> prompt.md
+sha256 f59510e5aefdd294956d5cce7a398984d01f347dc0c9b451cf064825238b9129
+```
+
+The 2.61M is the `chars/4` planning estimate. The provider's count is the number below --
+and it is 27% higher, which is exactly why the repo never reports the estimate as usage.
+
+## Provider-reported usage
+
+From the exported OpenCode session (`meta.json`, [`session.json`](session.json) -- sanitized,
+metadata only):
+
+| Input | Output | Reasoning | Cache read | Cost |
+| --- | --- | --- | --- | --- |
+| **3,330,001 tokens** | 7,886 | 100,411 | 768 | $0 (free period) |
+
+**3,330,001 input tokens is 83.3% of the 4M window** -- a Red-zone request, accepted and
+answered in one call.
+
+## The answer
+
+[`answer.md`](answer.md), 26.5k characters. Every line-anchored citation was checked
+against the pinned checkout:
+
+```
+checked 143 citations: 143 ok, 0 bad
+```
+
+## What this proves
+
+- One request carried **3.33M provider-reported input tokens** on a real third-party
+  repository -- more than any other public entry except Remand and evidence-gate.
+- The answer is citation-grounded at that scale: 143/143 line anchors resolve.
+
+## What it does not prove
+
+- **No sealed key.** This run is unscored: quality is shown by citation validity, not by
+  recall against an answer key.
+- n=1: one repository, one task, one run.
+- The model may have seen prometheus during training; quote grounding against the pinned
+  snapshot limits, but does not eliminate, that.
+
+## Reproduce
+
+```bash
+git clone https://github.com/prometheus/prometheus && cd prometheus
+git checkout e4a0707fa516e4a9f7d59ac6f5d167827ef6a86e
+python3 /path/to/resident/scripts/resident.py pack . --task "$(cat task.md)" \
+  --window 4000000 --exclude 'web/*' --exclude 'documentation/*' --exclude '*.md' \
+  --exclude '.github/*' --exclude '.agents/*' --exclude 'discovery/*' --exclude 'tsdb/*' \
+  --out prompt.md
+sha256sum prompt.md   # f59510e5...b9129
+```

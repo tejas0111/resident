@@ -24,7 +24,7 @@ the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
-**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **15/16 strict**
+**Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · sealed-key **15/16 strict**
 (split arms: 0-3/16) · 89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
 calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 53 tests · MIT
 
