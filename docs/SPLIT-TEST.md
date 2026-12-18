@@ -12,9 +12,11 @@ Same pinned repository (`aiohttp` at `cd2f26d`), same task
 | rag-topk | top-k lexical retrieval | 40,511 | $0.004 | 3/16 | **0/16 (0%)** |
 
 List cost is arithmetic at $0.10 per million input tokens, not a bill (the run was on the
-free period). The whole request costs about 2.7x the 200k arm and recovers five times the
-strictly grounded facts; iterative retrieval costs the same as truncation and recovers
-none.
+free period). The whole request costs **5.8x** the 200k arm in input tokens (2.7x all three
+split arms combined) and recovers five times the strictly grounded facts; iterative
+retrieval costs the same as truncation and recovers none. Per strictly grounded fact that
+is $0.0091 for the whole request vs $0.0080 for 200k truncation -- the win is recall, not
+cost per fact.
 
 Strict recall requires a verbatim quote grounded in the cited file. At the same model,
 task and key, the whole artifact recovers 15 of 16 facts; the budgeted conditions recover

@@ -91,4 +91,7 @@ those two, which is why the tests are fast and the output is deterministic.
 - Token counts are estimates (~4 chars/token). Good for planning, not for billing.
 - The retrieval baselines (`rag-topk`, `rag-iter`) are lexical and deterministic; they
   ship in `run_eval.py`, and they are not a production RAG agent.
+- `pack` puts the mission first, so changing the task invalidates the provider's prefix
+  cache for the whole working set. A cache-ordered variant (stable set first, mission and
+  output contract last) is future work.
 - `call` needs a real endpoint and key; without them the rest of the CLI still works.
