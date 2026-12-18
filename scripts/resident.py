@@ -1134,7 +1134,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     if not root.is_dir():
         print(f"error: not a directory: {root}", file=sys.stderr)
         return 2
-    task = Path(args.task).read_text(encoding="utf-8") if args.task else ""
+    task = ""
+    if args.task:
+        tp = Path(args.task)
+        task = tp.read_text(encoding="utf-8") if tp.is_file() else args.task
     rep = build_report(root, task, args.answer, args.window)
     print(json.dumps(rep, indent=2) if args.json else render_report(rep))
     return 0
@@ -1300,7 +1303,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     rep = sub.add_parser("report", help="a report card for any repository (judge mode)")
     rep.add_argument("root")
-    rep.add_argument("--task", help="also show what a 200k and 1M budget can see for this task")
+    rep.add_argument("--task", help="also show what a 200k and 1M budget can see for this task (a file or the text)")
     rep.add_argument("--answer", help="also check the answer's path:line citations")
     rep.add_argument("--window", type=int, default=WINDOW_DEFAULT)
     rep.add_argument("--json", action="store_true")
