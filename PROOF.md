@@ -52,7 +52,11 @@ tokens** for that single request on 2026-12-18T06:27Z.
   sealed-key scored) and [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) (whole-repo
   audit, 87/87 citations).
 - A recorded terminal session: [`examples/session-2026-12-18/`](examples/session-2026-12-18/)
-  (author-run, replayable). An OpenCode/Savant screen session: **pending**.
+  (author-run, replayable).
+- A real two-phase OpenCode + Savant session:
+  [`examples/session-savant-2026-12-18/`](examples/session-savant-2026-12-18/) -- map,
+  validated checkpoint, wipe, resume from the checkpoint only. Author-run; a screen
+  recording and an external user are still **pending**.
 
 ## The claim ladder
 

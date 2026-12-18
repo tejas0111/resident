@@ -1,0 +1,29 @@
+# Checkpoint 1
+
+- Mission: Map how an aiohttp client request timeout travels from the public API through the session and connector down to the bound on a socket read, and checkpoint before answering.
+- Occupancy: ~60k / 4M (1.5%) - Green
+- Resident set: aiohttp/{client,connector,client_proto,base_protocol,helpers,client_reqrep,streams,http_parser}.py (8 files, ~81k tokens if fully hydrated, ~50k loaded), .opencode/skills/resident docs (~4k), REPO_MAP.md (~5k), CHECKPOINT.md (~1k)
+- Decisions:
+  - D1: Treat `ClientSession._request` (aiohttp/client.py:515) as the single funnel; every public verb forwards there, so one path covers all of them.
+  - D2: Map three independent timeout layers -- total, connect, sock_read -- because they are enforced in three different modules.
+  - D3: Stop after mapping and checkpointing, per the user's Phase 1 instruction; the final answer is Phase 2 work.
+- Invariants:
+  - INV-1: total defaults to 300 s; connect/sock_read/sock_connect default to None (aiohttp/client_reqrep.py:92-96)
+  - INV-2: total is raised to the largest narrower timeout; total==0 is rejected (aiohttp/client_reqrep.py:111-133)
+  - INV-4: one TimeoutHandle owns the total deadline for the whole _request loop (aiohttp/client.py:635-640)
+  - INV-7: the same TimerContext reaches payload StreamReaders, so total bounds body reads (aiohttp/streams.py:365-366)
+  - INV-13: sock_read is an inactivity timer rescheduled on every data_received (aiohttp/client_proto.py:294-304)
+  - INV-6, INV-8..INV-12, INV-14..INV-16: recorded in REPO_MAP.md
+- Evidence:
+  - aiohttp/client.py:743 -> sock_read enters ResponseParams as read_timeout
+  - aiohttp/client_proto.py:300-302 -> sock_read armed with loop.call_later
+  - aiohttp/helpers.py:724-729 -> total timer cancels the request task
+  - aiohttp/connector.py:1329-1331 -> sock_connect bounds TCP connect
+  - `resident.py manifest .` -> 577 files, ~1.33M tokens, 33.3% of 4M (exit 0)
+  - `context_status` -> 51.6k / 4.19M measured at 2026-12-18T09:17:33Z
+- Open:
+  - Q1: is the unused ceil threshold for sock_read intentional? (_timeout_ceil_threshold stored at aiohttp/client_proto.py:271, plain call_later at 300-302)
+  - Q2: WebSocket receive timeout path (ClientWSTimeout) is not mapped (aiohttp/client.py:1255-1263)
+  - Q3: proxy CONNECT timeout path not traced in detail (aiohttp/connector.py:1541)
+- Next: In a fresh session, write ANSWER.md answering the end-to-end timeout question from REPO_MAP.md INV-1..INV-16, re-reading aiohttp/client.py:630-669 and aiohttp/client_proto.py:289-321 first, then run `python3 .opencode/skills/resident/scripts/resident.py verify ANSWER.md --root .`.
+- Evictable: the skill and reference text (re-readable from .opencode/skills/resident), the manifest output (regenerate with `resident.py manifest .`), and the git log line; no task-derived evidence is evictable.
