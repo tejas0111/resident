@@ -18,8 +18,8 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Near-window single request, prometheus: 3,330,001 input tokens, 143/143 citations, 10/12 strict | README, `examples/run-prometheus-3m/` | provider usage in `meta.json`/`session.json`; prompt sha256; sealed 12-fact key published at `key.md` | supported |
 | Sealed-key recall on that run: 15/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key shipped at `examples/run-aiohttp-1m/key.md` | supported |
 | Second independent key for the same answer: 15/16 strict | `examples/run-aiohttp-1m/key-b.md` | written by an agent that never saw key A or any answer | supported |
-| Split comparison, same key: whole 15/16 strict vs 200k 3/16, rag-iter 0/16, top-k 0/16 |
-| Second-repo split: prometheus whole 3.33M 10/12 vs 200k 0/12 strict; 11/12 key files start after 1.84M | `examples/run-prometheus-3m/` | dependency-order truncation; one arm, n=1 | supported | `docs/SPLIT-TEST.md` | four arms, one task, one key, per-fact table shipped | supported |
+| Split comparison, same key: whole 15/16 strict vs 200k 3/16, rag-iter 0/16, top-k 0/16 | `docs/SPLIT-TEST.md` | four arms, one task, one key, per-fact table shipped | supported |
+| Second-repo split: prometheus whole 3.33M 10/12 vs 200k and 1M 0/12 strict; 11/12 key files start after 1.84M | `examples/run-prometheus-3m/` | dependency-order truncation; one arm each, n=1 | supported |
 | 781k-token repo: retrieval 1.8% · 200k window 25.6% · 4M window 100% | README, `docs/WHY-LONG-CONTEXT.md` | `run_eval.py --repo <fhevm@v0.7.0-4> --task tasks/T1.md --budget 200000` (reproduced exactly) | supported |
 | Iterative retrieval at the same 200k budget: 25.5% | README, `docs/WHY-LONG-CONTEXT.md` | same command, `rag-iter` row (reproduced 25.6%; 0.1 rounding) | supported |
 | At k=400 retrieval reaches 65.0% with a 507.5k payload | `docs/WHY-LONG-CONTEXT.md` | same command with `--k 400 --budget 4000000` (reproduced 64.9% / 507.4k) | supported |

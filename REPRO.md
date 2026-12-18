@@ -7,7 +7,7 @@ optional clones.
 git clone https://github.com/tejas0111/resident && cd resident
 
 make test          # 63 tests, stdlib only
-make judge         # every number that must agree: 13/13, 2 skipped
+make judge         # every number that must agree: 27/27, 3 skipped
 ```
 
 The skipped rows are the citation checks, which need a checkout of the recorded targets:
@@ -51,7 +51,7 @@ $ make judge
 ...
 [SKIP] aiohttp citations                        set AIOHTTP_ROOT to an aiohttp checkout
 [SKIP] citation verify                          set FHEVM_ROOT to a fhevm-solidity checkout
-13/13 checks passed, 2 skipped
+27/27 checks passed, 3 skipped
 ```
 
 ## Troubleshooting
