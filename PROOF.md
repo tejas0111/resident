@@ -51,7 +51,8 @@ tokens** for that single request on 2026-12-18T06:27Z.
 - Recorded runs: [`examples/run-aiohttp-1m/`](examples/run-aiohttp-1m/) (Savant answer,
   sealed-key scored) and [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) (whole-repo
   audit, 87/87 citations).
-- A recorded screen session: **pending**.
+- A recorded terminal session: [`examples/session-2026-12-18/`](examples/session-2026-12-18/)
+  (author-run, replayable). An OpenCode/Savant screen session: **pending**.
 
 ## The claim ladder
 

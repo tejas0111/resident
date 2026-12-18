@@ -1,0 +1,65 @@
+Script started on 2026-12-18 08:58:10+00:00 [COMMAND="bash examples/session-2026-12-18/session.sh" <not executed on terminal>]
+$ resident init .
+installed 20 files for opencode into /data/tmp/opencode/session-demo
+  skill:    /data/tmp/opencode/session-demo/.opencode/skills/resident
+  commands: /data/tmp/opencode/session-demo/.opencode/commands  (/resident-map, /resident-checkpoint, /resident-verify)
+
+$ resident manifest $TARGET --window 4000000
+# Resident manifest: `/data/tmp/opencode/resident-skill/resident/calibration/fixture-02`
+
+- Files: 14 text files
+- Size: 0.00 MB, ~1.1k tokens
+- Window: 4.00M tokens -> 0.0% (Green)
+- Policy: Load freely. Explore; the window is not the constraint yet.
+
+$ resident map $TARGET --out REPO_MAP.md
+wrote REPO_MAP.md
+
+$ resident pack $TARGET --task "..." --out request.md --cache-order --receipt request.receipt.json
+packed 14 files, ~1.6k tokens (0.0% of window, Green) -> request.md
+
+$ resident prefix --receipt request.receipt.json
+prefix:  4808bcab99ce6801  14 files  ~1.1k tokens
+mission: 3aa55ae3df322c91  prompt: ecfbc4c32f85fc75  cache-order: True
+
+$ resident check CHECKPOINT.md --window 4000000
+[x] EVIDENCE
+[x] OPEN
+[x] NEXT
+PASS: checkpoint has every resume field.
+
+$ resident verify demo-answer.md --root $TARGET   # one bad citation
+[BAD] billing/nope.py:3 -- missing
+checked 2 citations: 1 ok, 1 bad
+exit=1 (the gate refused)
+
+$ edit: drop the bad citation, verify again
+checked 1 citations: 1 ok, 0 bad
+
+$ resident report $TARGET --task "..." --answer demo-answer.md
+# Resident report: `/data/tmp/opencode/resident-skill/resident/calibration/fixture-02`
+
+- Text files: 14 (0 skipped)
+- Size: ~1.1k tokens (estimate)
+
+## What fits
+
+| Window | Occupancy | Zone |
+| --- | --- | --- |
+| 1.00M | 0.1% | Green |
+| 2.00M | 0.1% | Green |
+| 4.00M | 0.0% | Green |
+
+## What a budget can see
+
+| Budget | Files | ~Tokens | Coverage |
+| --- | --- | --- | --- |
+| 1.00M | 14 | 1.1k | 100.0% |
+| 200.0k | 14 | 1.1k | 100.0% |
+
+## Citations in the answer
+
+- checked: 1
+- bad: 0
+
+Script done on 2026-12-18 08:58:11+00:00 [COMMAND_EXIT_CODE="0"]
