@@ -1,0 +1,53 @@
+Script started on 2026-12-18 15:51:38+00:00 [COMMAND="bash examples/session-2026-12-18/judge-dose.sh" <not executed on terminal>]
+python3 scripts/judge.py
+[PASS] test suite                               71 tests, exit 0
+[PASS] calibration: fixture-01 resident         6/6 (expected 6/6)
+[PASS] calibration: fixture-01 rag-iter         4/6 (expected 4/6)
+[PASS] calibration: fixture-01 resident strict  5/6 (expected 5/6)
+[PASS] calibration: fixture-01 rag-iter strict  4/6 (expected 4/6)
+[PASS] calibration: fixture-02 resident         9/9 (expected 9/9)
+[PASS] calibration: fixture-02 rag-iter         7/9 (expected 7/9)
+[PASS] calibration: fixture-02 resident strict  6/9 (expected 6/9)
+[PASS] calibration: fixture-02 rag-iter strict  4/9 (expected 4/9)
+[PASS] paired test (fixture-02)                 p = 0.5 (expected 0.5, descriptive only)
+[PASS] counted prose                            every test count matches
+[PASS] manifest                                 175 text files
+[PASS] aiohttp receipt                          1,371,199 input tokens, prompt 5b2691993122
+[PASS] aiohttp score (lexical)                  score file 15/16, meta 15/16
+[PASS] aiohttp score (strict)                   score file 15/16, meta 15/16
+[PASS] aiohttp key B                            15/16 (expected 15/16)
+[PASS] aiohttp citations                        89 checked, 0 bad
+[PASS] prometheus receipt                       3,330,001 input tokens, prompt f59510e5aefd
+[PASS] prometheus score (lexical)               score file 10/12, meta 10/12
+[PASS] prometheus score (strict)                score file 10/12, meta 10/12
+[PASS] split lexical (whole)                    15/16 (expected 15/16)
+[PASS] split strict (whole)                     15/16 (expected 15/16)
+[PASS] split lexical (200k)                     9/16 (expected 9/16)
+[PASS] split strict (200k)                      3/16 (expected 3/16)
+[PASS] split lexical (rag-iter)                 10/16 (expected 10/16)
+[PASS] split strict (rag-iter)                  0/16 (expected 0/16)
+[PASS] split lexical (rag-topk)                 3/16 (expected 3/16)
+[PASS] split strict (rag-topk)                  0/16 (expected 0/16)
+[PASS] split lexical (1M)                       15/16 (expected 15/16)
+[PASS] split strict (1M)                        15/16 (expected 15/16)
+[PASS] split lexical (100k)                     8/16 (expected 8/16)
+[PASS] split strict (100k)                      0/16 (expected 0/16)
+[PASS] split lexical (400k)                     13/16 (expected 13/16)
+[PASS] split strict (400k)                      13/16 (expected 13/16)
+[PASS] split lexical (700k)                     15/16 (expected 15/16)
+[PASS] split strict (700k)                      15/16 (expected 15/16)
+[PASS] citation verify                          87 checked, 0 bad
+
+37/37 checks passed
+
+# Dose report
+
+| Budget | Files | ~Tokens | Coverage | Est. input | Est. cost |
+| --- | --- | --- | --- | --- | --- |
+| 100.0k | 101 | 100.0k | 36.2% | 102.7k | $0.010 |
+| 200.0k | 157 | 200.0k | 72.4% | 204.5k | $0.020 |
+| 276.2k | 175 | 276.2k | 100.0% | 281.2k | $0.028 |
+
+Coverage only: recall was not measured (no key given).
+
+Script done on 2026-12-18 15:51:40+00:00 [COMMAND_EXIT_CODE="0"]

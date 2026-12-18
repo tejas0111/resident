@@ -1,35 +1,35 @@
 {
   "root": "/data/tmp/opencode/resident-skill/resident",
-  "files": 165,
-  "tokens": 267359,
+  "files": 175,
+  "tokens": 276229,
   "knee": null,
   "rows": [
     {
       "budget": 100000,
-      "files": 100,
-      "tokens": 99996,
-      "coverage": 37.4,
-      "est_input_tokens": 102731,
+      "files": 101,
+      "tokens": 99977,
+      "coverage": 36.2,
+      "est_input_tokens": 102729,
       "est_cost_usd": 0.01,
-      "prompt_sha256": "b1d7286d878cb79aa20c1c5df17ab4d9f4e7d63263d691c8ec96a60860d0ff91"
+      "prompt_sha256": "27e5c42fc254c2b0d2095831fc404cd8adaadc97bb5a4d4f7e60dc11ae645422"
     },
     {
       "budget": 200000,
-      "files": 154,
-      "tokens": 200000,
-      "coverage": 74.8,
-      "est_input_tokens": 204347,
+      "files": 157,
+      "tokens": 199992,
+      "coverage": 72.4,
+      "est_input_tokens": 204540,
       "est_cost_usd": 0.02,
-      "prompt_sha256": "3f5b9e7d4ce00974bf52eae65da5eec81dcd06c73da137ddfc1da78a82a9e576"
+      "prompt_sha256": "5b20e8ac923c9802710e5600e436dfbd2b185f13c8c8644e95c5dfb2febcd6a4"
     },
     {
-      "budget": 267359,
-      "files": 165,
-      "tokens": 267359,
+      "budget": 276229,
+      "files": 175,
+      "tokens": 276229,
       "coverage": 100.0,
-      "est_input_tokens": 271974,
-      "est_cost_usd": 0.027,
-      "prompt_sha256": "2ca4f0fa7d9236d3830663480a2f3c005707f189e5c1d9ec2ad2393ea00a9d07"
+      "est_input_tokens": 281173,
+      "est_cost_usd": 0.028,
+      "prompt_sha256": "3b403cd99824d31fb919f0c3b0d19f4fd76477988da87730ed6f1d56708ecedd"
     }
   ]
 }

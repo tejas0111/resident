@@ -22,6 +22,14 @@ the 4M window 100%. Iterative retrieval at the same 200k budget reached 25.5%. A
 the same retriever reaches 65% -- with a 507.5k payload no 200k window can hold: to close
 the gap, retrieval has to become a long-context system itself.
 
+**The threshold, measured.** On a 1.30M-token aiohttp repository, strict recall against a
+sealed 16-fact key runs 0/16 at 100k, 3/16 at 200k, 13/16 at 400k and 15/16 from 700k up --
+flat after that, because all nine key evidence files sit before 350k. On prometheus the
+evidence is late: 11 of 12 key files start after 1.84M tokens, so both 200k and 1M score
+0/12 strict while the whole 3.33M request scores 10/12. The knee depends on where the
+evidence lives; the window is what lets you reach it. `resident.py dose --dry-run` plans a
+sweep; live mode needs a SubQ API key.
+
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
 **Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · 10/12 on a second sealed key · sealed-key **15/16 strict**

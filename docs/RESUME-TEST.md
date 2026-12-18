@@ -68,6 +68,9 @@ The first test was flat because the repository was enough. This one puts the che
   - **1M + checkpoint**: strict **2/12**, lexical 8/12.
   - **whole 3.33M** (ceiling): strict **10/12**.
 
+**Artifacts (shipped).** `examples/run-prometheus-3m/resume/`: the checkpoint, the
+phase-2 answer, both usage files and the score files (8/12 lexical, 2/12 strict).
+
 **What it shows.** The checkpoint is not empty: it moved strict recall from 0 to 2 at the same budget. It is also not a substitute for the window: it recovered a fifth of the ceiling.
 
 **What it does not show.** That resume is a win. n=1 per arm, one repository, one checkpoint written in one pass, and phase 2 is still capped at 1M. The strict scores are small and noisy.
