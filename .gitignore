@@ -1,0 +1,22 @@
+# Local scratch: never shipped, never committed.
+tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Build artifacts
+*.zip
+dist/
+/runs/
+demo/*.mp4
+demo/audio/
+demo/audio-brand/
+demo/frames/

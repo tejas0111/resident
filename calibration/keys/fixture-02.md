@@ -1,0 +1,9 @@
+- FACT: models.Invoice.total_cents returns only the subtotal and forgets tax and discount | billing/models.py
+- FACT: auth.can_issue_refund is always true because the expression is role == admin or billing | billing/auth.py
+- FACT: pricing.apply_discount applies the discount twice | billing/pricing.py
+- FACT: tax.tax_for hardcodes 0.08 instead of config.TAX_RATE_PERCENT which is 8.25 | billing/tax.py
+- FACT: invoices.build_invoice computes tax on the pre-discount subtotal | billing/invoices.py
+- FACT: api.read_total reads total_cents but payments.capture returns amount_cents | billing/api.py
+- FACT: refunds.refund never checks the payment status before refunding | billing/refunds.py
+- FACT: README says 8 percent tax but config.TAX_RATE_PERCENT is 8.25 | billing/config.py
+- FACT: tests/test_pricing asserts the buggy double-discount output 810 | tests/test_pricing.py

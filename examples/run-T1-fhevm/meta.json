@@ -1,0 +1,35 @@
+{
+  "task": "T1 -- input verification map",
+  "target": "/data/workspace/fhevm-solidity",
+  "start_time": "2026-12-16T19:29:37Z",
+  "end_time": "2026-12-16T19:56:17Z",
+  "files_read": {
+    "total_text_files": 168,
+    "fully_read": 156,
+    "read_partially_and_verified_structurally": [
+      "test/fhevmOperations/fhevmOperations2.ts"
+    ],
+    "verified_structurally_not_read_line_by_line": [
+      "test/fhevmOperations/fhevmOperations4.ts",
+      "test/fhevmOperations/fhevmOperations5.ts",
+      "test/fhevmOperations/fhevmOperations6.ts",
+      "test/fhevmOperations/fhevmOperations7.ts",
+      "test/fhevmOperations/fhevmOperations8.ts",
+      "test/fhevmOperations/fhevmOperations9.ts",
+      "test/fhevmOperations/fhevmOperations10.ts",
+      "test/fhevmOperations/fhevmOperations11.ts",
+      "test/fhevmOperations/fhevmOperations12.ts",
+      "codegen/overloads.json"
+    ],
+    "skipped": [
+      "package-lock.json (lockfile, 12285 lines)"
+    ],
+    "binary_assets_skipped": 42,
+    "notes": "Structural verification of the generated test files parsed all 13 fhevmOperations*.ts files: 4788 'await this.contractN.method(...)' calls, every state-changing call carries encryptedAmount.inputProof, no raw 32-byte handle literals passed; the only proof-less calls are trailing view getters. codegen/overloads.json: 625 top-level keys, 2394 test vectors, all entries well-formed {inputs, output}. The repo snapshot has no lib/ and no node_modules/, so FHE.sol/Impl.sol/InputVerifier/FHEVMExecutor implementations are not present."
+  },
+  "tokens_estimate": {
+    "repo_total": 781300,
+    "my_read_estimate": 270000,
+    "unit": "tokens (approximate; repo_total from resident.py manifest scan of 168 text files, my_read_estimate is an estimate of source actually read)"
+  }
+}

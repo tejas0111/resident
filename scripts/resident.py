@@ -1,0 +1,1033 @@
+#!/usr/bin/env python3
+"""resident.py -- whole-repo context tooling for long-context agents.
+
+Stdlib only. Python 3.10+.
+
+Commands:
+  manifest ROOT            inventory a repo, plan a load order, check the window
+  pack ROOT --task TEXT    build one request containing the whole working set
+  zone --tokens N          occupancy, zone, policy and headroom
+  check CHECKPOINT.md      validate a checkpoint before resuming
+  call --prompt FILE       send a packed prompt to an OpenAI-compatible endpoint
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+VERSION = "0.1.0"
+WINDOW_DEFAULT = 4_000_000
+CHARS_PER_TOKEN = 4.0
+MAX_FILE_BYTES = 8 * 1024 * 1024
+
+SKIP_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv",
+    "dist", "build", "target", ".next", ".nuxt", ".cache", ".idea", ".vscode",
+    ".mypy_cache", ".pytest_cache", ".ruff_cache", "coverage", ".tox",
+}
+
+MANIFEST_NAMES = {
+    "readme.md", "readme.rst", "readme", "skill.md", "package.json",
+    "pyproject.toml", "setup.py", "setup.cfg", "cargo.toml", "go.mod",
+    "requirements.txt", "makefile", "dockerfile", "compose.yml",
+    "docker-compose.yml", "tsconfig.json", "gemfile", "pom.xml",
+}
+
+SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".keystore", ".jks", ".kdbx"}
+SECRET_NAMES = {
+    "id_rsa", "id_ed25519", "id_ecdsa", "credentials", "credentials.json",
+    ".netrc", ".npmrc", ".pypirc", "secrets.yaml", "secrets.yml", "service-account.json",
+}
+
+
+def secret_like(rel: str) -> bool:
+    """Conservative: flag things that usually hold credentials, before packing."""
+    base = rel.rsplit("/", 1)[-1]
+    if base == ".env" or (base.startswith(".env.") and base != ".env.example"):
+        return True
+    if base in SECRET_NAMES or base.startswith("id_rsa"):
+        return True
+    return Path(base).suffix.lower() in SECRET_SUFFIXES
+
+
+ENTRY_RE = re.compile(
+    r"(^|/)(main|index|app|cli|server|entry|__main__|manage)\."
+    r"(py|ts|tsx|js|jsx|mjs|go|rs|java|rb|php|sh)$"
+)
+
+CITE_EXTS = r"(?:sol|ts|tsx|js|jsx|py|go|rs|java|rb|php|md|json|toml|ya?ml|sh|txt|sql|move|clarity|cs|kt|swift|c|h|cpp|hpp|xml|ini|cfg|env)"
+CITE_RE = re.compile(rf"`?([A-Za-z0-9_./-]+\.{CITE_EXTS})(?![A-Za-z0-9])(?::(\d+)(?:-(\d+))?)?`?", re.IGNORECASE)
+
+LANG = {
+    ".py": "python", ".ts": "typescript", ".tsx": "tsx", ".js": "javascript",
+    ".jsx": "jsx", ".mjs": "javascript", ".json": "json", ".md": "markdown",
+    ".sh": "bash", ".bash": "bash", ".zsh": "bash", ".yml": "yaml",
+    ".yaml": "yaml", ".toml": "toml", ".rs": "rust", ".go": "go",
+    ".java": "java", ".rb": "ruby", ".php": "php", ".sql": "sql",
+    ".html": "html", ".css": "css", ".scss": "scss", ".xml": "xml",
+    ".c": "c", ".h": "c", ".cpp": "cpp", ".hpp": "cpp", ".cs": "csharp",
+    ".kt": "kotlin", ".swift": "swift", ".sol": "solidity", ".move": "move",
+    ".clarity": "clarity", ".tf": "hcl", ".proto": "protobuf", ".ini": "ini",
+    ".cfg": "ini", ".txt": "text",
+}
+
+
+# --------------------------------------------------------------------------- model
+
+
+@dataclass
+class FileInfo:
+    path: str
+    bytes: int
+    lines: int
+    tokens: int
+    ext: str
+
+
+@dataclass
+class Zone:
+    name: str
+    pct: float
+    policy: str
+
+
+def estimate_tokens(text: str) -> int:
+    """Cheap token estimate. Good enough for planning; never a billing number."""
+    return max(1, int(len(text) / CHARS_PER_TOKEN))
+
+
+def fmt_tokens(n: float) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.2f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}k"
+    return str(int(n))
+
+
+def zone_for(tokens: int, window: int) -> Zone:
+    pct = (tokens / window * 100.0) if window else 0.0
+    if pct < 40:
+        return Zone("Green", pct, "Load freely. Explore; the window is not the constraint yet.")
+    if pct < 65:
+        return Zone("Amber", pct, "Stop exploratory reads. Batch every remaining question into one pass.")
+    if pct <= 85:
+        return Zone("Red", pct, "Write a checkpoint now. Evict tool noise only; keep source, corrections, invariants.")
+    return Zone("Black", pct, "No new source. Finish the current edit, checkpoint, then re-hydrate deliberately.")
+
+
+# --------------------------------------------------------------------------- files
+
+
+def _git_paths(root: Path) -> list[Path] | None:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    names = [n for n in proc.stdout.decode("utf-8", "replace").split("\0") if n]
+    return [root / n for n in names]
+
+
+def _walk_paths(root: Path):
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            yield Path(dirpath) / name
+
+
+def _excluded(rel: str, patterns: list[str]) -> bool:
+    base = rel.rsplit("/", 1)[-1]
+    for pat in patterns:
+        if fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(base, pat):
+            return True
+        if rel == pat or rel.startswith(pat.rstrip("/") + "/"):
+            return True
+    return False
+
+
+def collect_files(root: Path, excludes: list[str] | None = None) -> tuple[list[FileInfo], list[tuple[str, str]]]:
+    root = Path(root).resolve()
+    excludes = excludes or []
+    files: list[FileInfo] = []
+    skipped: list[tuple[str, str]] = []
+
+    git_files = _git_paths(root)
+    paths = git_files if git_files is not None else _walk_paths(root)
+    for path in paths:
+        if not path.is_file():
+            continue
+        try:
+            rel = path.relative_to(root).as_posix()
+        except ValueError:
+            continue
+        if _excluded(rel, excludes):
+            continue
+        try:
+            size = path.stat().st_size
+        except OSError:
+            skipped.append((rel, "unreadable"))
+            continue
+        if size > MAX_FILE_BYTES:
+            skipped.append((rel, f"larger than {MAX_FILE_BYTES} bytes"))
+            continue
+        try:
+            data = path.read_bytes()
+        except OSError:
+            skipped.append((rel, "unreadable"))
+            continue
+        if b"\0" in data[:8192]:
+            skipped.append((rel, "binary"))
+            continue
+        text = data.decode("utf-8", "replace")
+        files.append(
+            FileInfo(
+                path=rel,
+                bytes=size,
+                lines=len(text.splitlines()),
+                tokens=estimate_tokens(text),
+                ext=path.suffix.lower() or "[none]",
+            )
+        )
+
+    files.sort(key=lambda f: f.path)
+    return files, skipped
+
+
+# --------------------------------------------------------------------------- manifest
+
+
+def suggest_load_order(files: list[FileInfo]) -> list[FileInfo]:
+    def bucket(f: FileInfo) -> int:
+        name = f.path.lower()
+        base = name.rsplit("/", 1)[-1]
+        if base in MANIFEST_NAMES:
+            return 0
+        if ENTRY_RE.search(name):
+            return 1
+        if "/tests/" in name or "/test/" in name or base.startswith("test_") or base.endswith("_test.py"):
+            return 3
+        return 2
+
+    groups: dict[int, list[FileInfo]] = {}
+    for f in files:
+        groups.setdefault(bucket(f), []).append(f)
+    order: list[FileInfo] = []
+    for b in sorted(groups):
+        order.extend(sorted(groups[b], key=lambda f: f.path))
+    return order
+
+
+def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
+    out = ["| " + " | ".join(headers) + " |"]
+    out.append("| " + " | ".join("---" for _ in headers) + " |")
+    for row in rows:
+        out.append("| " + " | ".join(row) + " |")
+    return out
+
+
+def render_manifest(root: Path, files: list[FileInfo], skipped: list[tuple[str, str]], window: int) -> str:
+    total_tokens = sum(f.tokens for f in files)
+    total_bytes = sum(f.bytes for f in files)
+    zone = zone_for(total_tokens, window)
+
+    out = [f"# Resident manifest: `{root}`", ""]
+    out.append(f"- Files: {len(files)} text files" + (f" ({len(skipped)} skipped)" if skipped else ""))
+    out.append(f"- Size: {total_bytes / 1_000_000:.2f} MB, ~{fmt_tokens(total_tokens)} tokens")
+    out.append(f"- Window: {fmt_tokens(window)} tokens -> {zone.pct:.1f}% ({zone.name})")
+    out.append(f"- Policy: {zone.policy}")
+    out.append("")
+
+    by_ext: dict[str, list[FileInfo]] = {}
+    for f in files:
+        by_ext.setdefault(f.ext, []).append(f)
+    ext_rows = []
+    for ext, group in sorted(by_ext.items(), key=lambda kv: -sum(f.tokens for f in kv[1]))[:15]:
+        tokens = sum(f.tokens for f in group)
+        ext_rows.append([ext, str(len(group)), fmt_tokens(tokens), f"{tokens / total_tokens * 100:.1f}%" if total_tokens else "0%"])
+    out += ["## By extension", ""] + _table(["Ext", "Files", "~Tokens", "Share"], ext_rows) + [""]
+
+    by_dir: dict[str, list[FileInfo]] = {}
+    for f in files:
+        top = f.path.split("/", 1)[0] if "/" in f.path else "(root)"
+        by_dir.setdefault(top, []).append(f)
+    dir_rows = []
+    for name, group in sorted(by_dir.items(), key=lambda kv: -sum(f.tokens for f in kv[1]))[:20]:
+        tokens = sum(f.tokens for f in group)
+        dir_rows.append([name, str(len(group)), fmt_tokens(tokens), f"{tokens / total_tokens * 100:.1f}%" if total_tokens else "0%"])
+    out += ["## By directory", ""] + _table(["Directory", "Files", "~Tokens", "Share"], dir_rows) + [""]
+
+    out += ["## Largest files", ""]
+    out += _table(
+        ["File", "Lines", "~Tokens"],
+        [[f"`{f.path}`", str(f.lines), fmt_tokens(f.tokens)] for f in sorted(files, key=lambda f: -f.tokens)[:15]],
+    ) + [""]
+
+    order = suggest_load_order(files)
+    out += ["## Suggested load order", "", "Manifests and READMEs first, then entry points, then source, then tests.", ""]
+    for i, f in enumerate(order[:25], 1):
+        out.append(f"{i}. `{f.path}` -- {fmt_tokens(f.tokens)} tokens")
+    if len(order) > 25:
+        out.append(f"... and {len(order) - 25} more files.")
+    out.append("")
+
+    if skipped:
+        out += ["## Skipped", ""]
+        for rel, reason in skipped[:15]:
+            out.append(f"- `{rel}` -- {reason}")
+        if len(skipped) > 15:
+            out.append(f"- ... and {len(skipped) - 15} more.")
+        out.append("")
+
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- map / split
+
+
+def build_map(files: list[FileInfo], root: Path, window: int) -> str:
+    """A REPO_MAP.md skeleton from the manifest: modules, entries, hotspots, placeholders."""
+    total = sum(f.tokens for f in files)
+    zone = zone_for(total, window)
+    mode = "resident" if zone.pct < 90 else "selective"
+    order = suggest_load_order(files)
+
+    dirs: dict[str, list[FileInfo]] = {}
+    for f in files:
+        top = f.path.split("/", 1)[0] if "/" in f.path else "(root)"
+        dirs.setdefault(top, []).append(f)
+    entries = [f for f in files if ENTRY_RE.search(f.path.lower())]
+    manifests = [f for f in files if f.path.lower().rsplit("/", 1)[-1] in MANIFEST_NAMES]
+
+    out = [
+        f"# Repo map: `{root.name}`",
+        "",
+        "- Snapshot: <commit>",
+        f"- Mode: {mode}",
+        f"- Resident set: {len(files)} files, ~{fmt_tokens(total)} tokens ({zone.pct:.1f}% of {fmt_tokens(window)})",
+        "- Map updated: <when>",
+        "",
+        "## Modules",
+        "",
+    ]
+    rows = []
+    for name, group in sorted(dirs.items(), key=lambda kv: -sum(f.tokens for f in kv[1])):
+        tops = [f.path for f in group if ENTRY_RE.search(f.path.lower())][:3]
+        anchor = tops[0] if tops else max(group, key=lambda f: f.tokens).path
+        rows.append([name, str(len(group)), fmt_tokens(sum(f.tokens for f in group)), f"`{anchor}`"])
+    out += _table(["Module", "Files", "~Tokens", "Anchor"], rows)
+
+    out += ["", "## Entry points", ""]
+    if entries:
+        out += _table(["Entry", "~Tokens"], [[f"`{f.path}`", fmt_tokens(f.tokens)] for f in entries[:20]])
+    else:
+        out.append("- None matched by name; list them by hand from the framework in use.")
+
+    out += ["", "## Manifests", ""]
+    if manifests:
+        out += [f"- `{f.path}`" for f in manifests]
+    else:
+        out.append("- None found.")
+
+    out += [
+        "",
+        "## Invariants",
+        "",
+        "| ID | Statement | Evidence | Checked by |",
+        "| --- | --- | --- | --- |",
+        "| INV-1 | <what must always be true> | `path:line` | test / command |",
+        "| INV-2 | <...> | `path:line` | test / command |",
+        "",
+        "Every invariant needs `path:line` evidence. No evidence, no invariant.",
+        "",
+        "## Risk hotspots",
+        "",
+    ]
+    risky = [f for f in files if re.search(r"(auth|acl|token|payment|admin|migration|config|secret)", f.path.lower())]
+    for f in sorted(risky, key=lambda f: -f.tokens)[:10]:
+        out.append(f"- `{f.path}` -- {fmt_tokens(f.tokens)} tokens; <why it is risky>")
+    for f in sorted(files, key=lambda f: -f.tokens)[:5]:
+        out.append(f"- `{f.path}` -- largest file ({fmt_tokens(f.tokens)} tokens)")
+
+    out += [
+        "",
+        "## Archive index (selective mode)",
+        "",
+        "| Path | One line | Load when |",
+        "| --- | --- | --- |",
+        "|  |  |  |",
+        "",
+        "## Open questions",
+        "",
+        "- Q1:",
+        "",
+        "## Suggested load order",
+        "",
+    ]
+    out += [f"{i}. `{f.path}` -- {fmt_tokens(f.tokens)}" for i, f in enumerate(order[:20], 1)]
+    out.append("")
+    return "\n".join(out)
+
+
+def split_files(files: list[FileInfo], parts: int) -> tuple[list[list[FileInfo]], list[int]]:
+    """Greedy balance by token weight: largest file first into the least-loaded part."""
+    bins: list[list[FileInfo]] = [[] for _ in range(max(1, parts))]
+    loads = [0] * len(bins)
+    for f in sorted(files, key=lambda f: (-f.tokens, f.path)):
+        i = loads.index(min(loads))
+        bins[i].append(f)
+        loads[i] += f.tokens
+    return [sorted(b, key=lambda f: f.path) for b in bins], loads
+
+
+OUTPUT_CONTRACT = [
+    "## Output contract",
+    "",
+    "1. Answer the mission directly first.",
+    "2. Cite every claim with a file and line range.",
+    "3. List anything you could not read or could not find.",
+    "4. Mark inferences as inferences.",
+    "5. If the mission needs a change, give a minimal patch plan before code.",
+    "",
+]
+
+# --------------------------------------------------------------------------- pack
+
+
+def _fence(text: str) -> str:
+    longest = max((len(m) for m in re.findall(r"`+", text)), default=0)
+    return "`" * max(3, longest + 1)
+
+
+def _lang(ext: str) -> str:
+    return LANG.get(ext, "")
+
+
+def build_pack(
+    root: Path,
+    files: list[FileInfo],
+    task: str,
+    window: int,
+    max_file_tokens: int = 0,
+    max_total_tokens: int = 0,
+    include_secrets: bool = False,
+    focus: str = "",
+) -> tuple[str, list[FileInfo], list[FileInfo]]:
+    order = suggest_load_order(files)
+    included: list[FileInfo] = []
+    dropped: list[FileInfo] = []
+    budget_dropped: list[FileInfo] = []
+    secret_files: list[FileInfo] = []
+    running = 0
+    for f in order:
+        if not include_secrets and secret_like(f.path):
+            secret_files.append(f)
+            continue
+        if max_file_tokens and f.tokens > max_file_tokens:
+            dropped.append(f)
+            continue
+        if max_total_tokens and running + f.tokens > max_total_tokens:
+            budget_dropped.append(f)
+            continue
+        included.append(f)
+        running += f.tokens
+
+    total = sum(f.tokens for f in included)
+
+    out: list[str] = [
+        "# Resident request",
+        "",
+        "You are working on a whole artifact, not fragments of it. Everything below is the working set.",
+        "",
+        "## Mission",
+        "",
+        task.strip() or "(no task given -- explore the working set and report what matters)",
+        "",
+        "## Operating rules",
+        "",
+        "- The working set is already here. Do not ask for files that are present.",
+        "- Cite claims as `path:line` or `path:start-end`.",
+        "- Never edit from memory: quote the source you are changing.",
+        "- Separate facts from inferences and mark inferences.",
+        "- If something is missing, say what and why it matters.",
+        "",
+        "## Working set",
+        "",
+        f"- {len(included)} files, ~{fmt_tokens(total)} tokens of source text",
+    ]
+    if dropped:
+        out.append(f"- {len(dropped)} files omitted by --max-file-tokens")
+    if budget_dropped:
+        out.append(f"- {len(budget_dropped)} files omitted by --max-total-tokens")
+    if secret_files:
+        out.append(f"- {len(secret_files)} secret-like files excluded (use --include-secrets to override)")
+    out += ["", "## Repository map", ""]
+    out += _table(
+        ["File", "Lines", "~Tokens"],
+        [[f"`{f.path}`", str(f.lines), fmt_tokens(f.tokens)] for f in included],
+    )
+    out += ["", "## Files", ""]
+
+    for f in included:
+        try:
+            text = (root / f.path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            out.append(f"### `{f.path}`")
+            out.append("")
+            out.append("(unreadable)")
+            out.append("")
+            continue
+        fence = _fence(text)
+        lang = _lang(f.ext)
+        out.append(f"### `{f.path}`")
+        out.append("")
+        out.append(fence + lang)
+        out.append(text.rstrip("\n"))
+        out.append(fence)
+        out.append("")
+
+    if focus.strip():
+        out += [
+            "## Focus for this pass",
+            "",
+            focus.strip(),
+            "",
+            "Cross-check this focus against the whole working set, not only its own files.",
+            "",
+        ]
+
+    out += OUTPUT_CONTRACT
+    return "\n".join(out), included, secret_files
+
+
+# --------------------------------------------------------------------------- checkpoint
+
+
+REQUIRED_FIELDS = ["MISSION", "OCCUPANCY", "RESIDENT SET", "DECISIONS", "INVARIANTS", "EVIDENCE", "OPEN", "NEXT"]
+_NUM = r"(\d[\d,]*(?:\.\d+)?)\s*([kKmM]?)"
+
+
+def _mult(suffix: str) -> float:
+    return {"": 1.0, "k": 1_000.0, "m": 1_000_000.0}[suffix.lower()]
+
+
+def parse_occupancy(text: str) -> tuple[int, int] | None:
+    m = re.search(rf"OCCUPANCY[:\s]+~?{_NUM}\s*(?:/|of)\s*~?{_NUM}", text, re.IGNORECASE)
+    if not m:
+        return None
+    used = float(m.group(1).replace(",", "")) * _mult(m.group(2))
+    window = float(m.group(3).replace(",", "")) * _mult(m.group(4))
+    if window <= 0:
+        return None
+    return int(used), int(window)
+
+
+def check_checkpoint(text: str, window_override: int | None = None) -> tuple[list[str], list[str], tuple[int, int] | None]:
+    present: dict[str, str] = {}
+    for line in text.splitlines():
+        norm = line.strip().lstrip("-*# ").strip()
+        if ":" not in norm:
+            continue
+        field = norm.split(":", 1)[0].strip().upper()
+        for req in REQUIRED_FIELDS:
+            if field == req or field.startswith(req + " "):
+                present.setdefault(req, line.strip())
+    missing = [r for r in REQUIRED_FIELDS if r not in present]
+    occupancy = parse_occupancy(text)
+    if occupancy and window_override:
+        occupancy = (occupancy[0], window_override)
+    return missing, list(present), occupancy
+
+
+# --------------------------------------------------------------------------- citations
+
+
+def extract_citations(text: str) -> list[tuple[str, int | None, int | None]]:
+    """Unique path[:line[-end]] citations, in first-seen order."""
+    out: list[tuple[str, int | None, int | None]] = []
+    for m in CITE_RE.finditer(text):
+        item = (m.group(1), int(m.group(2)) if m.group(2) else None, int(m.group(3)) if m.group(3) else None)
+        if item not in out:
+            out.append(item)
+    return out
+
+
+def check_citations(root: Path, text: str) -> list[dict]:
+    """Every cited path must exist under root and every cited line must be in range."""
+    root = root.resolve()
+    rows: list[dict] = []
+    for path, start, end in extract_citations(text):
+        if start is None:
+            continue  # only line-anchored citations are claims about location
+        row: dict = {"path": path, "start": start, "end": end, "status": "ok", "file_lines": None}
+        try:
+            target = (root / path).resolve()
+            target.relative_to(root)
+        except (ValueError, OSError):
+            row["status"] = "outside root"
+            rows.append(row)
+            continue
+        if not target.is_file():
+            row["status"] = "missing"
+            rows.append(row)
+            continue
+        n = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
+        row["file_lines"] = n
+        if start is not None and (start < 1 or start > n or (end is not None and end > n)):
+            row["status"] = f"line out of range (file has {n})"
+        rows.append(row)
+    return rows
+
+
+QUOTE_RE = re.compile(r"`([^`\n]{16,})`")
+
+
+def _fenced_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
+    """(start index, end index, text) for each fenced code block, 0-based."""
+    blocks = []
+    i = 0
+    while i < len(lines):
+        m = re.match(r"\s*`{3,}", lines[i])
+        if not m:
+            i += 1
+            continue
+        fence = m.group(0).strip()
+        j = i + 1
+        while j < len(lines) and not lines[j].strip().startswith(fence[0] * len(fence)):
+            j += 1
+        blocks.append((i, j, "\n".join(lines[i + 1 : j])))
+        i = j + 1
+    return blocks
+
+
+def check_quotes(root: Path, text: str, window: int = 15) -> list[dict]:
+    """Backticked quotes -- inline, or a fenced block just below the citation -- on a
+    line with exactly one citation must appear near that line.
+
+    This is the field's best defense against a confident answer with invented evidence:
+    a quote that is not in the cited file is not evidence.
+    """
+    root = root.resolve()
+    lines_all = text.splitlines()
+    blocks = _fenced_blocks(lines_all)
+    rows: list[dict] = []
+    for answer_line, line in enumerate(lines_all, 1):
+        cites = [
+            (m.group(1), int(m.group(2)), int(m.group(3)) if m.group(3) else None)
+            for m in CITE_RE.finditer(line)
+            if m.group(2)
+        ]
+        if len(cites) != 1:
+            continue
+        path, start, _ = cites[0]
+        try:
+            target = (root / path).resolve()
+            target.relative_to(root)
+        except (ValueError, OSError):
+            continue
+        if not target.is_file():
+            continue
+        lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+        span = " ".join(lines[max(0, start - 1 - window) : start + window])
+        span_norm = " ".join(span.split())
+
+        candidates = [(q, "inline") for q in QUOTE_RE.findall(line)]
+        for bstart, _, btext in blocks:
+            if answer_line - 1 <= bstart <= answer_line + 3:
+                longest = max((ln.strip() for ln in btext.splitlines()), key=len, default="")
+                if longest:
+                    candidates.append((longest, "block"))
+
+        seen: set[str] = set()
+        for quote, kind in candidates:
+            q = " ".join(quote.split())
+            if q in seen or len(q) < 16 or CITE_RE.fullmatch(q) or "..." in q:
+                continue
+            seen.add(q)
+            probe = q.rstrip(".")
+            rows.append(
+                {
+                    "answer_line": answer_line,
+                    "path": path,
+                    "line": start,
+                    "quote": q[:80],
+                    "kind": kind,
+                    "status": "ok" if probe in span_norm else "quote-not-near",
+                }
+            )
+    return rows
+
+
+# --------------------------------------------------------------------------- commands
+
+
+def cmd_manifest(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    files, skipped = collect_files(root, args.exclude)
+    if args.json:
+        payload = {
+            "root": str(root.resolve()),
+            "window": args.window,
+            "totals": {
+                "files": len(files),
+                "bytes": sum(f.bytes for f in files),
+                "tokens": sum(f.tokens for f in files),
+            },
+            "zone": asdict(zone_for(sum(f.tokens for f in files), args.window)),
+            "files": [asdict(f) for f in files],
+            "skipped": [{"path": p, "reason": r} for p, r in skipped],
+        }
+        print(json.dumps(payload, indent=2))
+    else:
+        print(render_manifest(root.resolve(), files, skipped, args.window))
+    return 0
+
+
+def cmd_map(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    files, _ = collect_files(root, args.exclude)
+    if not files:
+        print("error: no text files found", file=sys.stderr)
+        return 2
+    text = build_map(files, root.resolve(), args.window)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"wrote {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+def cmd_split(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    files, _ = collect_files(root, args.exclude)
+    if not files:
+        print("error: no text files found", file=sys.stderr)
+        return 2
+    bins, loads = split_files(files, args.parts)
+    total = sum(loads)
+    for i, (group, load) in enumerate(zip(bins, loads), 1):
+        share = (load / total * 100) if total else 0.0
+        print(f"part {i:02d}: {len(group):4d} files  ~{fmt_tokens(load):>6} tokens  ({share:.1f}%)")
+    if args.out_dir:
+        out = Path(args.out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        for i, group in enumerate(bins, 1):
+            (out / f"part-{i:02d}.txt").write_text("\n".join(f.path for f in group) + "\n", encoding="utf-8")
+        print(f"wrote {len(bins)} file lists to {out}")
+    return 0
+
+
+def cmd_pack(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    files, skipped = collect_files(root, args.exclude)
+    if not files:
+        print("error: no text files found", file=sys.stderr)
+        return 2
+    prompt, included, secret_files = build_pack(
+        root.resolve(),
+        files,
+        args.task,
+        args.window,
+        args.max_file_tokens,
+        args.max_total_tokens,
+        args.include_secrets,
+        args.focus,
+    )
+    request_tokens = estimate_tokens(prompt)
+    zone = zone_for(request_tokens, args.window)
+
+    if secret_files:
+        names = ", ".join(f.path for f in secret_files[:10])
+        more = " ..." if len(secret_files) > 10 else ""
+        print(
+            f"warning: excluded {len(secret_files)} secret-like file(s): {names}{more} "
+            "(use --include-secrets to override)",
+            file=sys.stderr,
+        )
+
+    if request_tokens > args.window and not args.force:
+        print(
+            f"error: packed request is ~{fmt_tokens(request_tokens)} tokens, over the {fmt_tokens(args.window)} window. "
+            "Use --exclude, --max-file-tokens, selective residency, or --force.",
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(prompt, encoding="utf-8")
+        print(
+            f"packed {len(included)} files, ~{fmt_tokens(request_tokens)} tokens ({zone.pct:.1f}% of window, {zone.name}) -> {args.out}",
+            file=sys.stderr,
+        )
+    else:
+        print(prompt)
+        print(
+            f"packed {len(included)} files, ~{fmt_tokens(request_tokens)} tokens ({zone.pct:.1f}% of window, {zone.name})",
+            file=sys.stderr,
+        )
+    return 0
+
+
+def cmd_zone(args: argparse.Namespace) -> int:
+    zone = zone_for(args.tokens, args.window)
+    print(f"Occupancy: {fmt_tokens(args.tokens)} / {fmt_tokens(args.window)} ({zone.pct:.1f}%)")
+    print(f"Zone:      {zone.name}")
+    print(f"Policy:    {zone.policy}")
+    print(f"Headroom:  {fmt_tokens(max(0, args.window - args.tokens))} tokens")
+    return 0
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    if not path.is_file():
+        print(f"error: no such file: {path}", file=sys.stderr)
+        return 2
+    text = path.read_text(encoding="utf-8", errors="replace")
+    missing, present, occupancy = check_checkpoint(text, args.window)
+
+    print(f"Checkpoint: {path}")
+    if occupancy:
+        used, window = occupancy
+        zone = zone_for(used, window)
+        print(f"Occupancy:  {fmt_tokens(used)} / {fmt_tokens(window)} ({zone.pct:.1f}%) -> {zone.name}")
+        print(f"Policy:     {zone.policy}")
+    else:
+        print("Occupancy:  not found (expected e.g. 'Occupancy: 1.8M / 4M')")
+    for req in REQUIRED_FIELDS:
+        mark = "x" if req in present else " "
+        print(f"[{mark}] {req}")
+
+    if missing:
+        print(f"FAIL: {len(missing)} required field(s) missing: {', '.join(missing)}")
+        return 1
+    print("PASS: checkpoint has every resume field.")
+    return 0
+
+
+def cmd_verify(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    if not path.is_file():
+        print(f"error: no such file: {path}", file=sys.stderr)
+        return 2
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    text = path.read_text(encoding="utf-8", errors="replace")
+    rows = check_citations(root, text)
+    bad = [r for r in rows if r["status"] != "ok"]
+    quote_rows = check_quotes(root, text) if args.quotes else []
+    quote_bad = [q for q in quote_rows if q["status"] != "ok"]
+    if args.json:
+        payload = {"total": len(rows), "ok": len(rows) - len(bad), "bad": len(bad), "rows": rows}
+        if args.quotes:
+            payload["quotes"] = {"total": len(quote_rows), "bad": len(quote_bad), "rows": quote_rows}
+        print(json.dumps(payload, indent=2))
+    else:
+        for r in bad:
+            loc = f"{r['path']}:{r['start']}" if r["start"] else r["path"]
+            print(f"[BAD] {loc} -- {r['status']}")
+        print(f"checked {len(rows)} citations: {len(rows) - len(bad)} ok, {len(bad)} bad")
+        if args.quotes:
+            for q in quote_bad:
+                print(f"[QUOTE] {q['path']}:{q['line']} (answer line {q['answer_line']}) -- not near: {q['quote']}")
+            print(f"checked {len(quote_rows)} quotes: {len(quote_rows) - len(quote_bad)} ok, {len(quote_bad)} not near")
+    return 0 if not bad and not (args.strict_quotes and quote_bad) else 1
+
+
+def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
+    """Run an explicit command and keep exit code, duration and a bounded output tail."""
+    started = time.monotonic()
+    proc = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True)
+    duration = time.monotonic() - started
+    combined = (proc.stdout or "") + (proc.stderr or "")
+    return {
+        "cmd": cmd,
+        "root": str(root),
+        "exit": proc.returncode,
+        "duration_s": round(duration, 3),
+        "tail": combined[-tail_bytes:],
+    }
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    result = run_command(root.resolve(), args.cmd, args.tail)
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "cmd.txt").write_text(args.cmd + "\n", encoding="utf-8")
+        (out / "tail.txt").write_text(result["tail"], encoding="utf-8")
+        (out / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(f"exit {result['exit']} in {result['duration_s']}s -> {out}")
+    else:
+        print(result["tail"])
+    return 0 if result["exit"] == 0 else 1
+
+
+def cmd_call(args: argparse.Namespace) -> int:
+    base = args.base_url or os.environ.get("SUBQ_BASE_URL")
+    key = os.environ.get("SUBQ_API_KEY")
+    if not base:
+        print("error: set SUBQ_BASE_URL or pass --base-url (OpenAI-compatible base, e.g. https://.../v1)", file=sys.stderr)
+        return 2
+    if not key:
+        print("error: set SUBQ_API_KEY", file=sys.stderr)
+        return 2
+    prompt_path = Path(args.prompt)
+    if not prompt_path.is_file():
+        print(f"error: no such file: {prompt_path}", file=sys.stderr)
+        return 2
+
+    url = base.rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url += "/chat/completions"
+    payload: dict[str, object] = {
+        "model": args.model or os.environ.get("SUBQ_MODEL", "subq-savant-1.4"),
+        "messages": [{"role": "user", "content": prompt_path.read_text(encoding="utf-8")}],
+    }
+    if args.max_tokens:
+        payload["max_tokens"] = args.max_tokens
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=args.timeout) as resp:
+            data = json.load(resp)
+    except urllib.error.HTTPError as exc:
+        print(exc.read().decode("utf-8", "replace"), file=sys.stderr)
+        return 2
+    except (urllib.error.URLError, TimeoutError) as exc:
+        print(f"request failed: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        print(data["choices"][0]["message"]["content"])
+    except (KeyError, IndexError, TypeError):
+        print(json.dumps(data, indent=2))
+        return 2
+    return 0
+
+
+# --------------------------------------------------------------------------- cli
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="resident", description="Whole-repo context tooling for long-context agents.")
+    p.add_argument("--version", action="version", version=f"resident {VERSION}")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    m = sub.add_parser("manifest", help="inventory a repo and plan a load order")
+    m.add_argument("root")
+    m.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    m.add_argument("--json", action="store_true")
+    m.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    m.set_defaults(func=cmd_manifest)
+
+    pk = sub.add_parser("pack", help="build one request containing the whole working set")
+    pk.add_argument("root")
+    pk.add_argument("--task", default="", help="the mission for this request")
+    pk.add_argument("--out", help="write the prompt here instead of stdout")
+    pk.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    pk.add_argument("--max-file-tokens", type=int, default=0, help="drop files above this size (0 = keep all)")
+    pk.add_argument("--max-total-tokens", type=int, default=0, help="stop loading after this budget (0 = no cap)")
+    pk.add_argument("--include-secrets", action="store_true", help="pack .env/keys/credentials too (off by default)")
+    pk.add_argument("--focus", default="", help="a path or topic to cross-check against the whole working set")
+    pk.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    pk.add_argument("--force", action="store_true", help="write even if over the window")
+    pk.set_defaults(func=cmd_pack)
+
+    mp = sub.add_parser("map", help="write a REPO_MAP.md skeleton from the manifest")
+    mp.add_argument("root")
+    mp.add_argument("--out")
+    mp.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    mp.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    mp.set_defaults(func=cmd_map)
+
+    sp = sub.add_parser("split", help="partition a repo into balanced verifier slices")
+    sp.add_argument("root")
+    sp.add_argument("--parts", type=int, default=3)
+    sp.add_argument("--out-dir")
+    sp.add_argument("--exclude", action="append", default=[], metavar="GLOB")
+    sp.set_defaults(func=cmd_split)
+
+    z = sub.add_parser("zone", help="occupancy, zone and policy")
+    z.add_argument("--tokens", type=int, required=True)
+    z.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    z.set_defaults(func=cmd_zone)
+
+    c = sub.add_parser("check", help="validate a checkpoint before resuming")
+    c.add_argument("file")
+    c.add_argument("--window", type=int, default=None, help="override the window in the occupancy line")
+    c.set_defaults(func=cmd_check)
+
+    v = sub.add_parser("verify", help="check every path:line citation in an answer or report")
+    v.add_argument("file")
+    v.add_argument("--root", default=".", help="repository the citations are relative to")
+    v.add_argument("--json", action="store_true")
+    v.add_argument("--quotes", action="store_true", help="also verify backticked quotes near their citation")
+    v.add_argument("--strict-quotes", action="store_true", help="fail on quote mismatches too (heuristic)")
+    v.set_defaults(func=cmd_verify)
+
+    r = sub.add_parser("run", help="run an explicit command and log exit, time and failure tail")
+    r.add_argument("--cmd", required=True, help="command to run (executed with the shell)")
+    r.add_argument("--root", default=".", help="working directory")
+    r.add_argument("--tail", type=int, default=2048, help="bytes of output to keep")
+    r.add_argument("--out", help="ledger directory for cmd.txt, tail.txt and result.json")
+    r.set_defaults(func=cmd_run)
+
+    call = sub.add_parser("call", help="send a packed prompt to an OpenAI-compatible SubQ endpoint")
+    call.add_argument("--prompt", required=True)
+    call.add_argument("--model", default=None)
+    call.add_argument("--base-url", default=None)
+    call.add_argument("--max-tokens", type=int, default=0)
+    call.add_argument("--timeout", type=int, default=600)
+    call.set_defaults(func=cmd_call)
+
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

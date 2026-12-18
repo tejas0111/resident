@@ -1,0 +1,26 @@
+.PHONY: test manifest demo film checkpoint-demo set-repo-url zip clean
+
+test:
+	python3 scripts/test_resident.py
+
+manifest:
+	python3 scripts/resident.py manifest . --window 4000000
+
+demo:
+	python3 demo/brand_film.py --no-tts --fps 12 --out /data/tmp/resident-brand-preview.mp4
+
+film:
+	python3 demo/brand_film.py --out /data/workspace/resident-brand-film.mp4
+
+checkpoint-demo:
+	python3 scripts/resident.py zone --tokens 2700000 --window 4000000
+	python3 scripts/resident.py check examples/checkpoint-example.md
+
+set-repo-url:
+	python3 scripts/set_repo_url.py "$(URL)"
+
+zip:
+	git archive --format=zip --prefix=resident/ -o ../resident-skill.zip HEAD
+
+clean:
+	rm -rf scripts/__pycache__ __pycache__

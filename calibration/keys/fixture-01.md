@@ -1,0 +1,6 @@
+- FACT: check_token uses an inverted expiry comparison and accepts expired tokens | taskq/auth.py
+- FACT: worker reads config.MAX_RETRY but config defines MAX_RETRIES | taskq/worker.py
+- FACT: store writes user_id but api reads userId | taskq/api.py
+- FACT: api ignores the return value of check_token | taskq/api.py
+- FACT: worker_pool uses range starting at 1 and skips the last worker | taskq/worker.py
+- FACT: README says 3 retries but config.MAX_RETRIES is 5 | taskq/config.py
