@@ -341,7 +341,7 @@ class VerifyTests(unittest.TestCase):
                 args = SimpleNamespace(file=str(answer), root=str(root), quotes=True,
                                        strict_quotes=strict, json=False, sarif=False,
                                        load_bearing=False, strict_load_bearing=False,
-                                       prompt=None, strict_prompt=False)
+                                       prompt=None, strict_prompt=False, github=False)
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
                     code = resident.cmd_verify(args)
