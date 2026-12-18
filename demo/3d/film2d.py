@@ -480,7 +480,7 @@ def scene_subq(ov: Image.Image, t: float, dur: float) -> None:
 
     e, dy = appear(t, 1.75)
     if e > 0:
-        d.text((MARGIN, 800 + dy), "MIT. Stdlib CLI. 44 tests.", font=font(40),
+        d.text((MARGIN, 800 + dy), "MIT. Stdlib CLI. 46 tests.", font=font(40),
                fill=rgba(GRAY, e))
 
 
@@ -516,7 +516,7 @@ def scene_cli(ov: Image.Image, t: float, dur: float) -> None:
 
     e, dy = appear(t, 2.65)
     if e > 0:
-        d.text((MARGIN, 920 + dy), "MIT. Stdlib only. 44 tests.", font=font(38),
+        d.text((MARGIN, 920 + dy), "MIT. Stdlib only. 46 tests.", font=font(38),
                fill=rgba(GRAY, e))
 
 

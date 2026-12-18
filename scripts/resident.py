@@ -797,6 +797,12 @@ def cmd_pack(args: argparse.Namespace) -> int:
     request_tokens = estimate_tokens(prompt)
     zone = zone_for(request_tokens, args.window)
 
+    if skipped:
+        reasons: dict[str, int] = {}
+        for _, why in skipped:
+            reasons[why] = reasons.get(why, 0) + 1
+        detail = ", ".join(f"{n} {why}" for why, n in sorted(reasons.items()))
+        print(f"warning: skipped {len(skipped)} file(s): {detail}", file=sys.stderr)
     if secret_files:
         names = ", ".join(f.path for f in secret_files[:10])
         more = " ..." if len(secret_files) > 10 else ""

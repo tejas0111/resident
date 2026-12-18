@@ -211,7 +211,11 @@ def main(argv: list[str] | None = None) -> int:
     if not root.is_dir():
         print(f"error: not a directory: {root}", file=sys.stderr)
         return 2
-    task = Path(args.task).read_text(encoding="utf-8")
+    task_path = Path(args.task)
+    if not task_path.is_file():
+        print(f"error: no such file: {task_path}", file=sys.stderr)
+        return 2
+    task = task_path.read_text(encoding="utf-8")
     files, _ = resident.collect_files(root, args.exclude)
     if not files:
         print("error: no text files found", file=sys.stderr)

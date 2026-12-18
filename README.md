@@ -26,7 +26,7 @@ The only thing Resident summarizes is its own scratch work. Source truth stays.
 
 **Proof strip:** **1,371,199 input tokens in one request** · sealed-key **14/16 strict** ·
 89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 44 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 46 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -119,7 +119,7 @@ resident/
 │   ├── run_eval.py           # build eval prompts + coverage stats
 │   ├── score_run.py          # recall scoring against a sealed key
 │   ├── seam_test.py          # what a split cannot see, measured on an answer
-│   └── test_resident.py      # stdlib unittest suite (44 cases)
+│   └── test_resident.py      # stdlib unittest suite (46 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -137,7 +137,7 @@ resident/
 3. [`examples/run-T1-fhevm/`](examples/run-T1-fhevm/) -- a recorded whole-repo run: the answer, the metadata, what it proves and what it does not.
 4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
-6. `make test` -- 44 tests, stdlib, no key, no network.
+6. `make test` -- 46 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -174,7 +174,7 @@ Every number below comes from a command in this repo. Nothing is projected.
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
 | Pre-registered run (key sealed first) | **13/14** lexical · **13/14** strict, quote-grounded | `docs/EVALUATION.md` |
-| Test suite | 44 tests | `scripts/test_resident.py` |
+| Test suite | 46 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
@@ -191,7 +191,7 @@ The full protocol -- tasks, baselines, ablations, metrics -- is in
 ## Built with SubQ Savant
 
 Resident was designed, written and dogfooded with **SubQ Savant 1.4** in OpenCode.
-Savant's 4M-token window is the reason the workflow exists: whole-repo residency,
+Savant's 4M-token window is the reason the workflow exists ([the window argument, in numbers](docs/WHY-SAVANT.md)): whole-repo residency,
 parallel verifier forks over a shared prefix, and checkpoint-free reasoning across an
 entire artifact are only practical when the window can hold it. The skill stays useful
 on smaller windows in selective mode, but its default mode is built for Savant.

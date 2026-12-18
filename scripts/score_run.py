@@ -160,6 +160,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
 
+    if not Path(args.key).is_file():
+        print(f"error: no such file: {args.key}", file=sys.stderr)
+        return 2
     facts = parse_key(Path(args.key).read_text(encoding="utf-8"))
     if not facts:
         print("error: key has no '- FACT: <claim> | <path>' lines", file=sys.stderr)
@@ -168,6 +171,11 @@ def main(argv: list[str] | None = None) -> int:
     def rows_for(path: str) -> list[dict]:
         text = Path(path).read_text(encoding="utf-8")
         return score_strict(facts, text, Path(args.root)) if args.strict_quotes else score(facts, text)
+
+    for path in ([args.answer] if args.answer else []) + list(args.compare or []):
+        if not Path(path).is_file():
+            print(f"error: no such file: {path}", file=sys.stderr)
+            return 2
 
     if args.compare:
         rows_a, rows_b = (rows_for(x) for x in args.compare)

@@ -396,6 +396,10 @@ class ScoreRunTests(unittest.TestCase):
         rows = score_run.score(facts, answer)
         self.assertEqual([r["status"] for r in rows], ["COVERED", "COVERED"])
 
+    def test_missing_key_exits_2(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(score_run.main(["--key", str(Path(td) / "nope.md"), "--answer", "x"]), 2)
+
     def test_missing_path(self):
         rows = score_run.score([("verify the ciphertext proof", "src/executor.sol")], "we verify the ciphertext proof")
         self.assertEqual(rows[0]["status"], "PATH-MISSING")
@@ -449,6 +453,11 @@ class RunEvalTests(unittest.TestCase):
         ]
         picked = run_eval.rank_chunks(chunks, "where is the token validated", k=1)
         self.assertEqual(picked[0]["path"], "src/auth.py")
+
+    def test_missing_task_file_exits_2(self):
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "a.py").write_text("x = 1\n")
+            self.assertEqual(run_eval.main(["--repo", td, "--task", str(Path(td) / "nope.md")]), 2)
 
     def test_rag_respects_budget(self):
         chunks = [{"tokens": 300}, {"tokens": 200}, {"tokens": 50}]
