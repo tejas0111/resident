@@ -120,6 +120,31 @@ def check_aiohttp() -> None:
         f"{m.group(1)} checked, {m.group(3)} bad" if m else f"exit {r.returncode}")
 
 
+def check_split() -> None:
+    """Re-score every arm of the split comparison from the published key."""
+    key = "examples/run-aiohttp-1m/key.md"
+    arms = [
+        ("whole", "examples/run-aiohttp-1m/answer.md", "15/16", "15/16"),
+        ("200k", "examples/run-aiohttp-1m/split/200k-truncation.answer.md", "9/16", "3/16"),
+        ("rag-iter", "examples/run-aiohttp-1m/split/rag-iter-200k.answer.md", "10/16", "0/16"),
+        ("rag-topk", "examples/run-aiohttp-1m/split/rag-topk.answer.md", "3/16", "0/16"),
+    ]
+    root = os.environ.get("AIOHTTP_ROOT")
+    for name, answer, want_lex, want_strict in arms:
+        r = run([PY, "scripts/score_run.py", "--key", key, "--answer", answer])
+        m = re.search(r"recall: (\d+/\d+)", r.stdout)
+        got = m.group(1) if m else "none"
+        add(got == want_lex, f"split lexical ({name})", f"{got} (expected {want_lex})")
+        if not root:
+            continue
+        r = run([PY, "scripts/score_run.py", "--key", key, "--answer", answer, "--strict-quotes", "--root", root])
+        m = re.search(r"recall: (\d+/\d+)", r.stdout)
+        got = m.group(1) if m else "none"
+        add(got == want_strict, f"split strict ({name})", f"{got} (expected {want_strict})")
+    if not root:
+        skip("split strict", "set AIOHTTP_ROOT to an aiohttp checkout")
+
+
 def check_verify() -> None:
     root = os.environ.get("FHEVM_ROOT")
     if not root:
@@ -138,6 +163,7 @@ def main() -> int:
     check_counts(n)
     check_manifest()
     check_aiohttp()
+    check_split()
     check_verify()
 
     width = max(len(name) for _, name, _ in ROWS)

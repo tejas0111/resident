@@ -192,9 +192,11 @@ started.
 | Strict quote-grounded | 13/14 |
 
 This is a pre-registered comparison, but still n=1, one repo, one key, one scorer (the
-same script). It supports "the workflow recovers most of a whole-repo fact set with
-grounded citations"; it does not establish a general advantage over baselines. A second
-scorer and repeated runs remain open.
+same script). The key and the answer of this run are not shipped in the repository, so
+the score cannot be re-checked here -- [`CLAIMS.md`](CLAIMS.md) marks it unsupported. It
+supports "the workflow recovers most of a whole-repo fact set with grounded citations";
+it does not establish a general advantage over baselines. A second scorer and repeated
+runs remain open.
 
 ## Status
 
