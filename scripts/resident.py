@@ -1152,6 +1152,72 @@ def cmd_prefix(args: argparse.Namespace) -> int:
     return 1
 
 
+FORK_ROLES = {
+    "falsify": "Try to refute every claim. For each, name the file:line that would falsify it, or say why it survives.",
+    "exhaustive": "For every 'only / every / no other / never' claim, search the whole working set for a counterexample and list what you searched.",
+    "test-gap": "For each invariant, name the test that would catch its violation, or say that none exists.",
+    "assume-wrong": "Assume the answer is wrong. Find the most likely error and the evidence for and against it.",
+    "invariant": "Check each numbered invariant against the source and give PASS, FAIL or UNVERIFIED with path:line.",
+}
+
+
+def cmd_fork(args: argparse.Namespace) -> int:
+    """N verifier prompts that share one byte-identical prefix."""
+    src = Path(args.pack)
+    if not src.is_file():
+        print(f"error: no such file: {src}", file=sys.stderr)
+        return 2
+    text = src.read_text(encoding="utf-8", errors="replace")
+    marker = "## Output contract"
+    i = text.find(marker)
+    if i < 0:
+        print(f"error: no '{marker}' section in {src}", file=sys.stderr)
+        return 2
+    prefix, contract = text[:i], text[i:]
+    names = list(FORK_ROLES)[: max(1, args.roles)]
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    for n, role in enumerate(names, 1):
+        body = prefix + f"## Your role in this fork: {role}\n\n{FORK_ROLES[role]}\n\n" + contract
+        (out / f"fork-{n:02d}-{role}.md").write_text(body, encoding="utf-8")
+    receipt = {
+        "schema": "resident-fork-v1",
+        "prefix_sha256": hashlib.sha256(prefix.encode()).hexdigest(),
+        "prefix_tokens": estimate_tokens(prefix),
+        "roles": names,
+        "forks": [f"fork-{n:02d}-{r}.md" for n, r in enumerate(names, 1)],
+    }
+    (out / "FORK.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {len(names)} forks sharing a {fmt_tokens(receipt['prefix_tokens'])}-token prefix -> {out}")
+    print(f"  prefix sha256 {receipt['prefix_sha256'][:16]}")
+    return 0
+
+
+def cmd_drift(args: argparse.Namespace) -> int:
+    """Compare a pack receipt with the live tree: what changed since the request."""
+    receipt = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
+    root = Path(args.root).resolve()
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    before = {r["path"]: r["sha256"] for r in receipt.get("files", [])}
+    after = {}
+    files, _ = collect_files(root)
+    for f in files:
+        after[f.path] = hashlib.sha256((root / f.path).read_bytes()).hexdigest()
+    added = sorted(set(after) - set(before))
+    removed = sorted(set(before) - set(after))
+    modified = sorted(p for p in set(before) & set(after) if before[p] != after[p])
+    print(f"drift: {len(modified)} modified, {len(removed)} removed, {len(added)} added")
+    for label, items in (("modified", modified), ("removed", removed), ("added", added)):
+        for p in items[:20]:
+            print(f"  {label}: {p}")
+    if not (added or removed or modified):
+        print("  none -- the tree matches the receipt")
+        return 0
+    return 1
+
+
 INV_RE = re.compile(r"^\s*-\s*(INV-\d+)\s*:\s*(.+)$", re.MULTILINE)
 VERDICT_RE = re.compile(r"^\s*(INV-\d+)\s*:\s*(PASS|FAIL|UNVERIFIED)\b(.*)$", re.MULTILINE)
 
@@ -1564,6 +1630,17 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    fk = sub.add_parser("fork", help="N verifier prompts sharing one byte-identical prefix")
+    fk.add_argument("pack", help="a packed request (Markdown)")
+    fk.add_argument("--roles", type=int, default=3)
+    fk.add_argument("--out", required=True)
+    fk.set_defaults(func=cmd_fork)
+
+    dr = sub.add_parser("drift", help="what changed since a pack receipt was written")
+    dr.add_argument("--receipt", required=True)
+    dr.add_argument("--root", required=True)
+    dr.set_defaults(func=cmd_drift)
 
     fp = sub.add_parser("fork-plan", help="split a checkpoint's invariants into independent verifier briefs")
     fp.add_argument("--checkpoint", required=True)

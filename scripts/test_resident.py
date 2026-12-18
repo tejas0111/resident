@@ -457,6 +457,48 @@ class ReportTests(unittest.TestCase):
             self.assertIn("What this did not check", page)
 
 
+class ForkAndDriftTests(unittest.TestCase):
+    def test_fork_shares_one_prefix(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            pack = Path(td) / "PACK.md"
+            pack.write_text("# Request\n\nbody line\n\n## Output contract\n\ncite path:line\n")
+            out = Path(td) / "forks"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_fork(SimpleNamespace(pack=str(pack), roles=3, out=str(out))), 0)
+            receipt = json.loads((out / "FORK.json").read_text())
+            prefix = pack.read_text().split("## Output contract")[0]
+            self.assertEqual(receipt["prefix_sha256"], __import__("hashlib").sha256(prefix.encode()).hexdigest())
+            forks = [p for p in out.glob("fork-*.md")]
+            self.assertEqual(len(forks), 3)
+            for f in forks:
+                self.assertTrue(f.read_text().startswith(prefix))
+
+    def test_drift_reports_each_change(self):
+        import contextlib
+        import io
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("a = 1\n")
+            (root / "b.py").write_text("b = 2\n")
+            receipt = Path(td) / "r.json"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                resident.cmd_pack(SimpleNamespace(root=str(root), task="q", out=None, window=4_000_000,
+                    max_file_tokens=0, max_total_tokens=0, include_secrets=False, focus="",
+                    cache_order=True, receipt=str(receipt), exclude=[], force=False))
+                self.assertEqual(resident.cmd_drift(SimpleNamespace(receipt=str(receipt), root=str(root))), 0)
+                (root / "a.py").write_text("a = 2\n")
+                (root / "b.py").unlink()
+                (root / "c.py").write_text("c = 3\n")
+                self.assertEqual(resident.cmd_drift(SimpleNamespace(receipt=str(receipt), root=str(root))), 1)
+
+
 class ForkTests(unittest.TestCase):
     def test_plan_partitions_and_merge_flags(self):
         import contextlib
