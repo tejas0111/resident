@@ -29,6 +29,7 @@ set_repo_url = _load("set_repo_url", "set_repo_url.py")
 seam_test = _load("seam_test", "seam_test.py")
 null_witness = _load("null_witness", "null_witness.py")
 resident_mcp = _load("resident_mcp", "resident_mcp.py")
+split_report = _load("split_report", "split_report.py")
 
 
 class RepoUrlTests(unittest.TestCase):
@@ -327,6 +328,29 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(code, 0)  # heuristic quote miss is advisory by default
             self.assertIn("[QUOTE]", out)
             self.assertEqual(verify(strict=True)[0], 1)  # --strict-quotes makes it fail
+
+
+class SplitReportTests(unittest.TestCase):
+    def test_page_has_every_fact_and_arm(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n")
+            (root / "b.py").write_text("y = 2\n")
+            key = Path(td) / "key.md"
+            key.write_text("- FACT: x is set | a.py\n- FACT: y is set | b.py\n")
+            arm1 = Path(td) / "arm1.md"
+            arm1.write_text("In `a.py:1` the value x is set.\n")
+            arm2 = Path(td) / "arm2.md"
+            arm2.write_text("nothing here\n")
+
+            page, summary = split_report.build_page(str(key), root, [("one", str(arm1)), ("two", str(arm2))])
+
+            self.assertEqual(summary["facts"], 2)
+            self.assertEqual(summary["arms"]["one"], 1)
+            self.assertEqual(summary["arms"]["two"], 0)
+            self.assertIn("a.py", page)
+            self.assertIn("one", page)
 
 
 class McpTests(unittest.TestCase):
