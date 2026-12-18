@@ -126,6 +126,13 @@ def check_prometheus() -> None:
     sha = meta["request"]["prompt_sha256"]
     committed = (ROOT / "examples/run-prometheus-3m/prompt.sha256").read_text(encoding="utf-8").split()[0]
     add(used >= 3_000_000 and sha == committed, "prometheus receipt", f"{used:,} input tokens, prompt {sha[:12]}")
+    facts = sum(1 for ln in (ROOT / "examples/run-prometheus-3m/key.md").read_text(encoding="utf-8").splitlines()
+                if ln.strip().startswith("- FACT:"))
+    for mode, field in (("lexical", "lexical"), ("strict", "strict_quote_grounded")):
+        recall = json.loads((ROOT / f"examples/run-prometheus-3m/score.{mode}.json").read_text(encoding="utf-8"))["recall"]
+        got = round(recall * facts)
+        claimed = int(meta["score"][field].split("/")[0])
+        add(got == claimed, f"prometheus score ({mode})", f"score file {got}/{facts}, meta {claimed}/{facts}")
 
 
 def check_split() -> None:

@@ -39,17 +39,26 @@ against the pinned checkout:
 checked 143 citations: 143 ok, 0 bad
 ```
 
+## Sealed-key score
+
+A 12-fact key was written from the repository alone, sealed by SHA-256
+(`25f7435c...393f`) and published at [`key.md`](key.md) after the run.
+
+| Mode | Recall |
+| --- | --- |
+| Lexical | **10/12 (83.3%)** |
+| Strict, quote-grounded | **10/12 (83.3%)** |
+
 ## What this proves
 
 - One request carried **3.33M provider-reported input tokens** on a real third-party
   repository -- more than any other public entry except Remand and evidence-gate.
 - The answer is citation-grounded at that scale: 143/143 line anchors resolve.
+- Against a sealed key it recovers 10 of 12 facts, in both modes.
 
 ## What it does not prove
 
-- **No sealed key.** This run is unscored: quality is shown by citation validity, not by
-  recall against an answer key.
-- n=1: one repository, one task, one run.
+- n=1: one repository, one task, one run, one agent-written key. It is not a benchmark.
 - The model may have seen prometheus during training; quote grounding against the pinned
   snapshot limits, but does not eliminate, that.
 

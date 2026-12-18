@@ -43,6 +43,12 @@
     "ok": 143,
     "bad": 0
   },
-  "sealed_key": null,
-  "note": "Provider-reported usage. The prompt is reproducible from the pinned commit plus the pack command (not committed). This run is unscored: no sealed key was written for this repository."
+  "sealed_key": "examples/run-prometheus-3m/key.md",
+  "note": "Provider-reported usage. The prompt is reproducible from the pinned commit plus the pack command (not committed). Scored against a 12-fact key sealed before scoring; n=1.",
+  "sealed_key_sha256": "25f7435c758f0189a09c707ce2e90b944ddc83e22959a5c922549280c4da393f",
+  "score": {
+    "facts": 12,
+    "lexical": "10/12",
+    "strict_quote_grounded": "10/12"
+  }
 }

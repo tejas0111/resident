@@ -29,7 +29,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
   a 4M window** (Green). A 1M model cannot accept it.
 - Near-window: [`examples/run-prometheus-3m/`](examples/run-prometheus-3m/) -- 856 files,
   provider-reported **3,330,001 input tokens** (83.3% of 4M), 143/143 citations valid,
-  **unscored** (no sealed key for that repository).
+  and **10/12** against a sealed 12-fact key.
 
 ### 2. What breaks when you split?
 
@@ -66,7 +66,7 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 7 | 53 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
 | 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | 9/10 in all three arms | not discriminating |
 | 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
-| 10 | Near-window request: 3.33M input tokens | `examples/run-prometheus-3m/meta.json`, `session.json` | `make judge` asserts it | supported (unscored) |
+| 10 | Near-window request: 3.33M input tokens, 10/12 strict | `examples/run-prometheus-3m/meta.json`, `session.json`, `key.md` | `make judge` asserts it | supported |
 
 ## What we do not claim
 

@@ -24,7 +24,7 @@ the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
-**Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · sealed-key **15/16 strict**
+**Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · 10/12 on a second sealed key · sealed-key **15/16 strict**
 (split arms: 0-3/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
 calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 53 tests · MIT
 
@@ -177,7 +177,7 @@ Every number below is traceable to an artifact or a command in this repo;
 
 | What | Result | Where |
 | --- | --- | --- |
-| Near-window single request, prometheus 2.61M packed | **3,330,001 input tokens** (provider usage, 83.3% of 4M) · 143/143 citations valid · unscored | `examples/run-prometheus-3m/` |
+| Near-window single request, prometheus 2.61M packed | **3,330,001 input tokens** (provider usage, 83.3% of 4M) · **10/12** strict sealed-key recall · 143/143 citations valid | `examples/run-prometheus-3m/` |
 | Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · split arms **0-3/16** · 89/89 and 143/143 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
