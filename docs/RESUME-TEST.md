@@ -57,3 +57,19 @@ restart p = 1.0.
 Make phase-1 output unrecoverable: a task where phase 1 *rules out* candidates (negative
 information), or a working set larger than the window so restart cannot re-read it. Then
 the metric can separate the arms instead of hitting the ceiling.
+
+## Second run: a Red-zone checkpoint against a budget wall
+
+The first test was flat because the repository was enough. This one puts the checkpoint where it should matter.
+
+- **Phase 1:** the whole prometheus working set (2.61M packed, 65.3% of 4M -- **Red**), asked to analyze and end with a structured `CHECKPOINT`. Provider-reported: 3,330,090 input tokens. The checkpoint is 3.5k characters.
+- **Phase 2:** two fresh sessions with the same 1M-token truncation of that repository and the same sealed 12-fact key:
+  - **1M alone** (control): strict **0/12**, lexical 8/12.
+  - **1M + checkpoint**: strict **2/12**, lexical 8/12.
+  - **whole 3.33M** (ceiling): strict **10/12**.
+
+**What it shows.** The checkpoint is not empty: it moved strict recall from 0 to 2 at the same budget. It is also not a substitute for the window: it recovered a fifth of the ceiling.
+
+**What it does not show.** That resume is a win. n=1 per arm, one repository, one checkpoint written in one pass, and phase 2 is still capped at 1M. The strict scores are small and noisy.
+
+**Conclusion.** A checkpoint carries some grounded state across a wipe, but it does not reconstruct a whole-repo answer. We report it as a partial bridge, not a victory.

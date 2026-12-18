@@ -13,6 +13,7 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Claim | Where it appears | Artifact / how to check | Status |
 | --- | --- | --- | --- |
 | >1M-token single request, aiohttp 1.30M | README, `examples/run-aiohttp-1m/` | provider usage in `meta.json`: **1,371,199 input tokens**; prompt sha256 and pack command; 89/89 citations verified | supported |
+| Resume at a budget wall: 1M alone 0/12 strict, 1M + checkpoint 2/12, whole 3.33M 10/12 | `docs/RESUME-TEST.md` | one prometheus run, sealed key, n=1 | partial |
 | Resume test: checkpoint / summary / restart all 9/10 (ceiling), citations 109 / 158 / 732 | `docs/RESUME-TEST.md` | three fresh sessions, sealed 10-fact key; no accuracy separation, n=1 | not discriminating |
 | Near-window single request, prometheus: 3,330,001 input tokens, 143/143 citations, 10/12 strict | README, `examples/run-prometheus-3m/` | provider usage in `meta.json`/`session.json`; prompt sha256; sealed 12-fact key published at `key.md` | supported |
 | Sealed-key recall on that run: 15/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key shipped at `examples/run-aiohttp-1m/key.md` | supported |
