@@ -42,5 +42,5 @@ $ python3 scripts/resident.py dose . --task "where does pack enforce the repo ro
 
 ## Mismatches with the README
 
-None. The README says 85 tests; the judge says 30/30 offline (three skips need the
+None. The README says 88 tests; the judge says 30/30 offline (three skips need the
 checkouts) and 40/40 with them. The skips are network-dependent, not failures.
