@@ -263,6 +263,18 @@ class VerifyTests(unittest.TestCase):
                 ["ok", "line out of range (file has 2)", "missing", "outside root"],
             )
 
+    def test_load_bearing_requires_a_unique_quote(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("UNIQUE_MARKER_XYZ = 1\n")
+            (root / "b.py").write_text("SHARED_MARKER_LONG_NAME = 2\n")
+            (root / "c.py").write_text("SHARED_MARKER_LONG_NAME = 2\n")
+            text = ("At `a.py:1`: `UNIQUE_MARKER_XYZ`.\n"
+                    "At `a.py:1`: `SHARED_MARKER_LONG_NAME`.\n")
+            rows = resident.check_load_bearing(root, text)
+            self.assertEqual([r["status"] for r in rows], ["unique", "ambiguous"])
+            self.assertEqual(rows[1]["holders"], ["b.py", "c.py"])
+
     def test_zero_and_inverted_ranges_are_bad(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -318,7 +330,8 @@ class VerifyTests(unittest.TestCase):
 
             def verify(strict: bool) -> tuple[int, str]:
                 args = SimpleNamespace(file=str(answer), root=str(root), quotes=True,
-                                       strict_quotes=strict, json=False, sarif=False)
+                                       strict_quotes=strict, json=False, sarif=False,
+                                       load_bearing=False, strict_load_bearing=False)
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
                     code = resident.cmd_verify(args)

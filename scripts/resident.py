@@ -652,6 +652,37 @@ def _fenced_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
     return blocks
 
 
+def check_load_bearing(root: Path, text: str) -> list[dict]:
+    """Is a quoted citation unique to the file it cites? Only a whole-repo view can tell.
+
+    A citation is load-bearing when the quoted evidence appears in the cited file and
+    nowhere else. If three files contain the same string, the citation does not identify
+    its source -- the answer could have come from any of them.
+    """
+    root = root.resolve()
+    files, _ = collect_files(root)
+    contents = {}
+    for f in files:
+        contents[f.path] = " ".join((root / f.path).read_text(encoding="utf-8", errors="replace").split())
+    rows: list[dict] = []
+    for answer_line, line in enumerate(text.splitlines(), 1):
+        cites = [(m.group(1), int(m.group(2))) for m in CITE_RE.finditer(line) if m.group(2)]
+        if len(cites) != 1:
+            continue
+        path, start = cites[0]
+        for quote in QUOTE_RE.findall(line):
+            q = " ".join(quote.split())
+            if len(q) < 16 or CITE_RE.fullmatch(q):
+                continue
+            holders = [p for p, body in contents.items() if q in body]
+            rows.append({
+                "answer_line": answer_line, "path": path, "line": start,
+                "quote": q[:80], "holders": holders,
+                "status": "unique" if holders == [path] else ("missing" if not holders else "ambiguous"),
+            })
+    return rows
+
+
 def check_quotes(root: Path, text: str, window: int = 15) -> list[dict]:
     """Backticked quotes -- inline, or a fenced block just below the citation -- on a
     line with exactly one citation must appear near that line.
@@ -920,6 +951,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
     bad = [r for r in rows if r["status"] != "ok"]
     quote_rows = check_quotes(root, text) if args.quotes else []
     quote_bad = [q for q in quote_rows if q["status"] != "ok"]
+    lb_rows = check_load_bearing(root, text) if args.load_bearing else []
+    lb_bad = [r for r in lb_rows if r["status"] != "unique"]
     if args.sarif:
         print(json.dumps(to_sarif(bad), indent=2))
         return 0 if not bad else 1
@@ -937,7 +970,11 @@ def cmd_verify(args: argparse.Namespace) -> int:
             for q in quote_bad:
                 print(f"[QUOTE] {q['path']}:{q['line']} (answer line {q['answer_line']}) -- not near: {q['quote']}")
             print(f"checked {len(quote_rows)} quotes: {len(quote_rows) - len(quote_bad)} ok, {len(quote_bad)} not near")
-    return 0 if not bad and not (args.strict_quotes and quote_bad) else 1
+        if args.load_bearing:
+            for r in lb_bad:
+                print(f"[{r['status'].upper()}] {r['path']}:{r['line']} -- also in {r['holders'][:4] or 'no file'}: {r['quote']}")
+            print(f"checked {len(lb_rows)} quotes for uniqueness: {len(lb_rows) - len(lb_bad)} unique, {len(lb_bad)} not")
+    return 0 if not bad and not (args.strict_quotes and quote_bad) and not (args.strict_load_bearing and lb_bad) else 1
 
 
 def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
@@ -1368,6 +1405,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--sarif", action="store_true", help="emit SARIF 2.1.0 for CI/PR annotations")
     v.add_argument("--quotes", action="store_true", help="also verify backticked quotes near their citation")
     v.add_argument("--strict-quotes", action="store_true", help="fail on quote mismatches too (heuristic)")
+    v.add_argument("--load-bearing", action="store_true", help="check that each quote is unique to the file it cites")
+    v.add_argument("--strict-load-bearing", action="store_true", help="fail when a quote is not unique")
     v.set_defaults(func=cmd_verify)
 
     r = sub.add_parser("run", help="run an explicit command and log exit, time and failure tail")

@@ -26,7 +26,7 @@ The only thing Resident summarizes is its own scratch work. Source truth stays.
 
 **Proof strip:** **3,330,001 input tokens in one request (83% of 4M)** · 10/12 on a second sealed key · sealed-key **15/16 strict**
 (split arms: 0-3/16) · 89/89 and 143/143 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
-calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 62 tests · MIT
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 63 tests · MIT
 
 **Category:** Best Agent Workflow.
 
@@ -129,7 +129,7 @@ resident/
 │   ├── split_report.py       # per-fact HTML: what each window could recover
 │   ├── resident_mcp.py       # the CLI as five MCP tools over stdio
 │   ├── judge.py              # re-checks every number that must agree
-│   └── test_resident.py      # stdlib unittest suite (62 cases)
+│   └── test_resident.py      # stdlib unittest suite (63 cases)
 ├── tasks/                    # eval task files
 ├── keys/                     # sealed answer-key format
 ├── calibration/              # two planted-defect fixtures, sealed keys, blind runs
@@ -148,7 +148,7 @@ resident/
 4. [`docs/CLAIMS.md`](docs/CLAIMS.md) -- every headline number, its artifact and its status. Start here if you are checking claims.
 5. [`docs/EVALUATION.md`](docs/EVALUATION.md) + [`calibration/`](calibration/) -- the protocol, the sealed keys, the scores, and the paired test that is not significant.
 6. [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md) -- every result that did not go our way, in one place.
-7. `make test` -- 62 tests, stdlib, no key, no network.
+7. `make test` -- 63 tests, stdlib, no key, no network.
 
 ## The CLI
 
@@ -160,7 +160,7 @@ resident/
 | `pack ROOT --task ...` | Emit one Markdown request: mission, repo map, every text file, task brief, output contract; `--focus PATH` adds a cross-check pass; `--cache-order` puts the stable set first and the mission last; `--receipt FILE` writes per-file hashes and a prefix hash |
 | `map ROOT` | Write a `REPO_MAP.md` skeleton: modules, entry points, invariant rows, risk hotspots, load order |
 | `split ROOT --parts N` | Partition a repo into token-balanced verifier slices |
-| `verify ANSWER --root ROOT` | Check every `path:line` citation in an answer against the repo: file exists, line in range; `--quotes` also checks backticked quotes near their citation; `--sarif` emits SARIF 2.1.0 for CI |
+| `verify ANSWER --root ROOT` | Check every `path:line` citation in an answer against the repo: file exists, line in range; `--quotes` also checks backticked quotes near their citation; `--sarif` emits SARIF 2.1.0 for CI; `--load-bearing` checks each quote is unique to the file it cites |
 | `init [TARGET]` | Install the skill into a project (`--harness opencode\|claude\|codex`); OpenCode also gets the three commands |
 | `prefix --receipt A --compare B` | Summarize a pack receipt, or prove two requests share a byte-identical working set |
 | `seam --answer A --root ROOT` | Per-claim split analysis: which claims a slice can never see (cross-file, exhaustive) |
@@ -201,7 +201,7 @@ Every number below is traceable to an artifact or a command in this repo;
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
-| Test suite | 62 tests | `scripts/test_resident.py` |
+| Test suite | 63 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:
 
