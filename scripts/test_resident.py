@@ -107,6 +107,20 @@ class CollectTests(unittest.TestCase):
             self.assertEqual([f.path for f in files], ["README.md", "pkg/a.py"])
             self.assertEqual(dict(skipped)["blob.bin"], "binary")
 
+    def test_symlink_outside_root_is_skipped(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            outside = Path(td) / "outside.txt"
+            outside.write_text("SECRET_OUTSIDE=1\n")
+            (root / "notes.txt").symlink_to(outside)
+            (root / "app.py").write_text("print(1)\n")
+
+            files, skipped = resident.collect_files(root)
+
+            self.assertEqual([f.path for f in files], ["app.py"])
+            self.assertEqual(dict(skipped)["notes.txt"], "symlink outside root")
+
     def test_load_order_puts_manifests_first_and_tests_last(self):
         files = [
             resident.FileInfo("src/z.py", 10, 1, 3, ".py"),
@@ -166,6 +180,22 @@ class PackTests(unittest.TestCase):
 
             prompt_all, _, _ = resident.build_pack(root, files, "q", 4_000_000, include_secrets=True)
             self.assertIn("### `.env`", prompt_all)
+
+    def test_pack_excludes_secrets_in_subdirectories(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "app.py").write_text("print(1)\n")
+            (root / "env").mkdir()
+            (root / "env" / "production.env").write_text("API_KEY=prod\n")
+            (root / "config").mkdir()
+            (root / "config" / "secrets.json").write_text('{"key": "x"}\n')
+            files, _ = resident.collect_files(root)
+
+            prompt, _, secrets = resident.build_pack(root, files, "q", 4_000_000)
+
+            self.assertNotIn("production.env", prompt)
+            self.assertNotIn("secrets.json", prompt)
+            self.assertEqual({f.path for f in secrets}, {"env/production.env", "config/secrets.json"})
 
 
     def test_pack_focus_section(self):
@@ -229,6 +259,16 @@ class VerifyTests(unittest.TestCase):
                 ["ok", "line out of range (file has 2)", "missing", "outside root"],
             )
 
+    def test_zero_and_inverted_ranges_are_bad(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("x\ny\nz\n")
+            rows = resident.check_citations(root, "`a.py:0` `a.py:3-1`")
+            self.assertEqual(
+                [r["status"] for r in rows],
+                ["line out of range (file has 3)", "line out of range (file has 3)"],
+            )
+
     def test_quote_near_citation(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -269,6 +309,12 @@ class RunCommandTests(unittest.TestCase):
             self.assertIn("ok", ok["tail"])
             bad = resident.run_command(Path(td), 'python3 -c "import sys; sys.exit(3)"', 200)
             self.assertEqual(bad["exit"], 3)
+
+    def test_tail_zero_keeps_nothing(self):
+        with tempfile.TemporaryDirectory() as td:
+            result = resident.run_command(Path(td), "seq 10", 0)
+            self.assertEqual(result["exit"], 0)
+            self.assertEqual(result["tail"], "")
 
     def test_ledger_written(self):
         from types import SimpleNamespace

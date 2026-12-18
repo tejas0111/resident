@@ -47,18 +47,28 @@ MANIFEST_NAMES = {
 SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".keystore", ".jks", ".kdbx"}
 SECRET_NAMES = {
     "id_rsa", "id_ed25519", "id_ecdsa", "credentials", "credentials.json",
-    ".netrc", ".npmrc", ".pypirc", "secrets.yaml", "secrets.yml", "service-account.json",
+    ".netrc", ".npmrc", ".pypirc", "secrets.yaml", "secrets.yml", "secrets.json",
+    "service-account.json", ".git-credentials",
 }
+SECRET_DIRS = {".ssh", ".aws", ".kube", ".docker", ".gnupg", ".azure"}
 
 
 def secret_like(rel: str) -> bool:
     """Conservative: flag things that usually hold credentials, before packing."""
-    base = rel.rsplit("/", 1)[-1]
+    parts = [p.lower() for p in rel.split("/") if p]
+    if not parts:
+        return False
+    base = parts[-1]
     if base == ".env" or (base.startswith(".env.") and base != ".env.example"):
+        return True
+    if base.endswith(".env") and base != ".env.example":
         return True
     if base in SECRET_NAMES or base.startswith("id_rsa"):
         return True
-    return Path(base).suffix.lower() in SECRET_SUFFIXES
+    if Path(base).suffix.lower() in SECRET_SUFFIXES:
+        return True
+    # A harmless filename inside a credential directory is still a credential.
+    return any(p in SECRET_DIRS for p in parts[:-1])
 
 
 ENTRY_RE = re.compile(
@@ -170,11 +180,16 @@ def collect_files(root: Path, excludes: list[str] | None = None) -> tuple[list[F
     git_files = _git_paths(root)
     paths = git_files if git_files is not None else _walk_paths(root)
     for path in paths:
-        if not path.is_file():
-            continue
         try:
             rel = path.relative_to(root).as_posix()
         except ValueError:
+            continue
+        if not path.is_file():
+            continue
+        try:
+            path.resolve().relative_to(root)
+        except (OSError, ValueError):
+            skipped.append((rel, "symlink outside root"))
             continue
         if _excluded(rel, excludes):
             continue
@@ -483,9 +498,18 @@ def build_pack(
     )
     out += ["", "## Files", ""]
 
+    root = Path(root).resolve()
     for f in included:
         try:
-            text = (root / f.path).read_text(encoding="utf-8", errors="replace")
+            target = (root / f.path).resolve()
+            target.relative_to(root)
+            text = target.read_text(encoding="utf-8", errors="replace")
+        except ValueError:
+            out.append(f"### `{f.path}`")
+            out.append("")
+            out.append("(outside root)")
+            out.append("")
+            continue
         except OSError:
             out.append(f"### `{f.path}`")
             out.append("")
@@ -586,9 +610,14 @@ def check_citations(root: Path, text: str) -> list[dict]:
             row["status"] = "missing"
             rows.append(row)
             continue
-        n = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
+        try:
+            n = len(target.read_text(encoding="utf-8", errors="replace").splitlines())
+        except OSError:
+            row["status"] = "unreadable"
+            rows.append(row)
+            continue
         row["file_lines"] = n
-        if start is not None and (start < 1 or start > n or (end is not None and end > n)):
+        if start < 1 or start > n or (end is not None and (end < start or end > n)):
             row["status"] = f"line out of range (file has {n})"
         rows.append(row)
     return rows
@@ -642,7 +671,10 @@ def check_quotes(root: Path, text: str, window: int = 15) -> list[dict]:
             continue
         if not target.is_file():
             continue
-        lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+        try:
+            lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
         span = " ".join(lines[max(0, start - 1 - window) : start + window])
         span_norm = " ".join(span.split())
 
@@ -830,6 +862,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     if missing:
         print(f"FAIL: {len(missing)} required field(s) missing: {', '.join(missing)}")
         return 1
+    if occupancy is None:
+        print("FAIL: occupancy line missing or unparseable (expected e.g. 'Occupancy: 1.8M / 4M')")
+        return 1
     print("PASS: checkpoint has every resume field.")
     return 0
 
@@ -855,7 +890,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         print(json.dumps(payload, indent=2))
     else:
         for r in bad:
-            loc = f"{r['path']}:{r['start']}" if r["start"] else r["path"]
+            loc = f"{r['path']}:{r['start']}" if r["start"] is not None else r["path"]
             print(f"[BAD] {loc} -- {r['status']}")
         print(f"checked {len(rows)} citations: {len(rows) - len(bad)} ok, {len(bad)} bad")
         if args.quotes:
@@ -868,7 +903,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
     """Run an explicit command and keep exit code, duration and a bounded output tail."""
     started = time.monotonic()
-    proc = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True)
+    proc = subprocess.run(cmd, shell=True, cwd=root, capture_output=True, text=True, errors="replace")
     duration = time.monotonic() - started
     combined = (proc.stdout or "") + (proc.stderr or "")
     return {
@@ -876,7 +911,7 @@ def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
         "root": str(root),
         "exit": proc.returncode,
         "duration_s": round(duration, 3),
-        "tail": combined[-tail_bytes:],
+        "tail": combined[-tail_bytes:] if tail_bytes > 0 else "",
     }
 
 
@@ -930,7 +965,7 @@ def cmd_call(args: argparse.Namespace) -> int:
     )
     try:
         with urllib.request.urlopen(req, timeout=args.timeout) as resp:
-            data = json.load(resp)
+            raw = resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         print(exc.read().decode("utf-8", "replace"), file=sys.stderr)
         return 2
@@ -939,10 +974,19 @@ def cmd_call(args: argparse.Namespace) -> int:
         return 2
 
     try:
-        print(data["choices"][0]["message"]["content"])
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        print(f"request failed: non-JSON response: {raw[:500]}", file=sys.stderr)
+        return 2
+    try:
+        content = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
         print(json.dumps(data, indent=2))
         return 2
+    if not isinstance(content, str):
+        print(json.dumps(data, indent=2))
+        return 2
+    print(content)
     return 0
 
 
