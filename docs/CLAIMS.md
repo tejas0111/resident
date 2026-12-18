@@ -4,15 +4,17 @@ Every headline number, the artifact behind it, and how a judge can check it.
 
 Status: **supported** = reproduced from this repo; **self-reported** = an artifact asserts
 it but it cannot be independently checked here; **unsupported** = no artifact shipped;
-**estimate** = a planning number, not a measurement.
+**estimate** = a planning number, not a measurement; **sealed-key** = scored against a key
+withheld from the repo, with the per-fact score file shipped; **not discriminating** = the
+artifact exists but the result does not separate the conditions.
 
 Rule: an unsupported row is a claim, not a result. Label it in the README or remove it.
 
 | Claim | Where it appears | Artifact / how to check | Status |
 | --- | --- | --- | --- |
 | >1M-token single request, aiohttp 1.30M | README, `examples/run-aiohttp-1m/` | provider usage in `meta.json`: **1,371,199 input tokens**; prompt sha256 and pack command; 89/89 citations verified | supported |
-| Resume test: checkpoint / summary / restart all 9/10 (ceiling), citations 109 / 158 / 732 | `docs/RESUME-TEST.md` | three fresh sessions, sealed 10-fact key; no accuracy separation, n=1 | supported, not discriminating |
-| Sealed-key recall on that run: 15/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key published after the comparison arms | sealed-key |
+| Resume test: checkpoint / summary / restart all 9/10 (ceiling), citations 109 / 158 / 732 | `docs/RESUME-TEST.md` | three fresh sessions, sealed 10-fact key; no accuracy separation, n=1 | not discriminating |
+| Sealed-key recall on that run: 15/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key withheld, per-fact scores shipped | sealed-key |
 | 781k-token repo: retrieval 1.8% · 200k window 25.6% · 4M window 100% | README, `docs/WHY-LONG-CONTEXT.md` | `run_eval.py --repo <fhevm@v0.7.0-4> --task tasks/T1.md --budget 200000` (reproduced exactly) | supported |
 | Iterative retrieval at the same 200k budget: 25.5% | README, `docs/WHY-LONG-CONTEXT.md` | same command, `rag-iter` row (reproduced 25.6%; 0.1 rounding) | supported |
 | At k=400 retrieval reaches 65.0% with a 507.5k payload | `docs/WHY-LONG-CONTEXT.md` | same command with `--k 400 --budget 4000000` (reproduced 64.9% / 507.4k) | supported |
@@ -21,7 +23,7 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | Recorded run: 156/168 files read in full | README, `examples/run-T1-fhevm/README.md` | `meta.json` only; no per-file read log. The run README says ~270k of 781k tokens were read | self-reported |
 | Recorded run: 87/87 line-anchored citations valid | README | `resident.py verify examples/run-T1-fhevm/answer.md --root <fhevm@v0.7.0-4>` (124 unique citations, 87 line-anchored) | supported |
 | Pre-registered run: 13/14 lexical · 13/14 strict | README, `docs/EVALUATION.md` | no key, answer, score or dated ordering is shipped | unsupported |
-| Test suite: 46 tests | README, `docs/JUDGING-MAP.md` | `python3 scripts/test_resident.py` | supported |
+| Test suite: 47 tests | README, `docs/JUDGING-MAP.md` | `python3 scripts/test_resident.py` | supported |
 | Demo durations: 83s workflow cut · 91.5s brand film · 61s project film | `docs/SUBMISSION.md`, `demo/README.md` | scripted durations; rendered files are not committed | estimate |
 | Token counts throughout the CLI | `docs/ARCHITECTURE.md` | `estimate_tokens` = characters / 4; planning only, never a billing number | estimate |
 | Field scores in `docs/COMPETITIVE-ANALYSIS.md` (2.75-4.00, mean 3.31) | `docs/COMPETITIVE-ANALYSIS.md` | no data file shipped | unsupported as measurement |

@@ -33,7 +33,7 @@ nothing is projected or rounded up. Replace `REPO` with the public repository UR
 
 4/ What we measured: two sealed-key calibration fixtures -- resident 6/6 and 9/9 vs rag-iter 4/6 and 7/9 (n=1, one scorer; a signal, not proof). A pre-registered run on the real repo scored 13/14 lexical and 13/14 strict quote-grounded.
 
-5/ The repo also ships the eval protocol, a stdlib CLI, 46 tests, and recorded runs. MIT. REPO
+5/ The repo also ships the eval protocol, a stdlib CLI, 47 tests, and recorded runs. MIT. REPO
 
 ## Rules for these captions
 

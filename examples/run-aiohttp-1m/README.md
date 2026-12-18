@@ -21,7 +21,8 @@ committed; the hash, the command and the pinned commit are.
 
 ## Provider-reported usage
 
-From the exported OpenCode session (`meta.json`):
+From the exported OpenCode session (`meta.json`; [`session.json`](session.json) is the
+sanitized export -- metadata only, no prompt or answer text):
 
 | Input | Output | Reasoning | Cache read | Cost |
 | --- | --- | --- | --- | --- |
