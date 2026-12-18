@@ -1,5 +1,7 @@
 # Resident
 
+> Retrieval doesn't fail because the ranker is bad. It fails because the budget is the binding constraint.
+
 **Whole-repo agent workflow for long-context coding agents.** Keep the source resident, map the invariants, checkpoint a resume contract, verify against the whole.
 
 [![Made for SubQ Savant](https://img.shields.io/badge/made%20for-SubQ%20Savant-black)](https://subq.ai)
@@ -16,8 +18,9 @@ a fresh agent resume from the contract instead of the transcript.
 Why the long window is the point: the questions it is built for quantify over the
 artifact -- "every place a token is trusted without validation", "nothing else calls
 this". On a real 781k-token repo, top-k retrieval covered 1.8%, a 200k window 25.6%, and
-the 4M window 100%. Iterative retrieval at the same 200k budget reached 25.5%: the budget
-is the binding constraint, not the ranker.
+the 4M window 100%. Iterative retrieval at the same 200k budget reached 25.5%. At k=400
+the same retriever reaches 65% -- with a 507.5k payload no 200k window can hold: to close
+the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
