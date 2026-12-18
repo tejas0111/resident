@@ -1060,6 +1060,39 @@ def cmd_prefix(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_key(args: argparse.Namespace) -> int:
+    """Commit-reveal for answer keys: seal the hash before the run, verify it after."""
+    path = Path(args.key)
+    if not path.is_file():
+        print(f"error: no such file: {path}", file=sys.stderr)
+        return 2
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    facts = sum(1 for ln in data.decode("utf-8", "replace").splitlines()
+                if re.match(r"\s*(?:[-*]\s*)?FACT:", ln, re.IGNORECASE))
+    if args.action == "seal":
+        seal = {
+            "schema": "resident-key-seal-v1",
+            "key_sha256": digest,
+            "key_bytes": len(data),
+            "key_facts": facts,
+            "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "note": "Commit this file before the run; reveal the key only after every arm is scored.",
+        }
+        out = Path(args.out or (str(path) + ".seal.json"))
+        out.write_text(json.dumps(seal, indent=2) + "\n", encoding="utf-8")
+        print(f"sealed {path}: {digest}")
+        print(f"  {facts} facts, {len(data)} bytes -> {out}")
+        print("  commit the seal before the run; do not commit the key yet")
+        return 0
+    seal = json.loads(Path(args.seal).read_text(encoding="utf-8"))
+    if seal.get("key_sha256") == digest:
+        print(f"SEAL OK: {path} matches {args.seal} ({facts} facts)")
+        return 0
+    print(f"SEAL MISMATCH: {path} is {digest}, sealed {seal.get('key_sha256')}", file=sys.stderr)
+    return 1
+
+
 def cmd_seam(args: argparse.Namespace) -> int:
     """CLI entry for the seam test: what a split cannot see."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1352,6 +1385,13 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    k = sub.add_parser("key", help="seal an answer key before a run, verify it after")
+    k.add_argument("action", choices=["seal", "verify"])
+    k.add_argument("key", help="the answer key file")
+    k.add_argument("--seal", help="the seal file to verify against")
+    k.add_argument("--out", help="where to write the seal (default: <key>.seal.json)")
+    k.set_defaults(func=cmd_key)
 
     sm = sub.add_parser("seam", help="what a split cannot see: per-claim analysis of an answer")
     sm.add_argument("--answer", required=True)

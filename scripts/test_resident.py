@@ -401,6 +401,29 @@ class ReportTests(unittest.TestCase):
             self.assertIn("What this did not check", page)
 
 
+class KeySealTests(unittest.TestCase):
+    def test_seal_and_verify(self):
+        from types import SimpleNamespace
+        import contextlib
+        import io
+
+        with tempfile.TemporaryDirectory() as td:
+            key = Path(td) / "key.md"
+            seal = Path(td) / "key.seal.json"
+            key.write_text("- FACT: a claim | a.py\n- FACT: another | b.py\n")
+            args = SimpleNamespace(action="seal", key=str(key), seal=None, out=str(seal))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_key(args), 0)
+            data = json.loads(seal.read_text())
+            self.assertEqual(data["key_facts"], 2)
+            args = SimpleNamespace(action="verify", key=str(key), seal=str(seal), out=None)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(resident.cmd_key(args), 0)
+            key.write_text("- FACT: tampered | a.py\n")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(resident.cmd_key(args), 1)
+
+
 class PrefixTests(unittest.TestCase):
     def test_cache_order_puts_the_mission_last(self):
         with tempfile.TemporaryDirectory() as td:
