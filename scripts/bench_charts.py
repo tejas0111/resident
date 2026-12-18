@@ -175,7 +175,7 @@ def smooth(points: list[tuple[float, float]], lo: float | None = None, hi: float
 def cliff(runs: list[dict], out: Path) -> None:
     pts = [r for r in runs if input_tokens(r) > 0 and succeeded(r)]
     w, h = 1000, 480
-    left, right, top, bottom = 82, 54, 118, 74
+    left, right, top, bottom = 82, 54, 118, 92
     pw, ph = w - left - right, h - top - bottom
     xmin, xmax = 40_000, 4_300_000
 
@@ -209,7 +209,8 @@ def cliff(runs: list[dict], out: Path) -> None:
     s.append(f'<text x="{left + pw / 2}" y="{top + ph + 42}" font-size="10.5" text-anchor="middle" fill="{MUTED}">provider-reported input tokens (log scale)</text>')
 
     colors = {"aiohttp-timeout": ACCENT, "prometheus-scrape": ACCENT2, "aiohttp-pool": "#2b8a3e",
-              "prometheus-tsdb": "#a61e4d", "fhevm-acl": "#6741d9"}
+              "prometheus-tsdb": "#a61e4d", "fhevm-acl": "#6741d9", "aiohttp-http": "#1864ab",
+              "fhevm-decrypt": "#c2255c", "fhevm-decrypt-ln": "#5c940d"}
     numeric = re.compile(r"^(whole|\d+[km])$")
     for sc in sorted({r["scenario"] for r in pts}):
         series = sorted([r for r in pts if r["scenario"] == sc and numeric.match(r["arm"])], key=input_tokens)
@@ -251,14 +252,16 @@ def cliff(runs: list[dict], out: Path) -> None:
         if sc == "prometheus-scrape" and arm == "whole":
             callout(x(input_tokens(r)), y(strict(r)), ["whole repo: 10/12", "3,330,001 tokens"], -170, -44, ACCENT2)
 
-    # legend
-    lx = left
+    # legend, wrapped
+    lx, ly = left, h - 40
     for sc in sorted({r["scenario"] for r in pts}):
         color = colors.get(sc, MUTED)
-        s.append(f'<circle cx="{lx + 5}" cy="{h - 24}" r="4.5" fill="{color}"/>')
-        s.append(f'<text x="{lx + 15}" y="{h - 20}" font-size="10.5" fill="{MUTED}">{esc(sc)}</text>')
-        lx += 30 + 6.3 * len(sc)
-    s.append(f'<text x="{w - 36}" y="{h - 20}" font-size="10" text-anchor="end" fill="{MUTED}">triangles: retrieval arms, not connected</text>')
+        wlab = 30 + 6.3 * len(sc)
+        if lx + wlab > w - 40:
+            lx, ly = left, ly + 16
+        s.append(f'<circle cx="{lx + 5}" cy="{ly}" r="4.5" fill="{color}"/>')
+        s.append(f'<text x="{lx + 15}" y="{ly + 4}" font-size="10.5" fill="{MUTED}">{esc(sc)}</text>')
+        lx += wlab
     s.append(close())
     out.write_text("\n".join(s))
 
