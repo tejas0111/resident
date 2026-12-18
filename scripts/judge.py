@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
-ROWS: list[tuple[bool, str, str]] = []
+ROWS: list[tuple[str, str, str]] = []  # PASS / FAIL / SKIP
 
 # Every calibration cell, with the value the README reports. A drift here is a FAIL.
 CELLS = [
@@ -41,7 +41,11 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
 
 
 def add(ok: bool, name: str, detail: str) -> None:
-    ROWS.append((ok, name, detail))
+    ROWS.append(("PASS" if ok else "FAIL", name, detail))
+
+
+def skip(name: str, detail: str) -> None:
+    ROWS.append(("SKIP", name, detail))
 
 
 def check_tests() -> int:
@@ -93,7 +97,7 @@ def check_manifest() -> None:
 def check_verify() -> None:
     root = os.environ.get("FHEVM_ROOT")
     if not root:
-        add(True, "citation verify", "skipped (set FHEVM_ROOT to a fhevm-solidity checkout)")
+        skip("citation verify", "set FHEVM_ROOT to a fhevm-solidity checkout")
         return
     r = run([PY, "scripts/resident.py", "verify", "examples/run-T1-fhevm/answer.md", "--root", root])
     m = re.search(r"checked (\d+) citations: (\d+) ok, (\d+) bad", r.stdout)
@@ -110,10 +114,12 @@ def main() -> int:
     check_verify()
 
     width = max(len(name) for _, name, _ in ROWS)
-    for ok, name, detail in ROWS:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name.ljust(width)}  {detail}")
-    failed = [r for r in ROWS if not r[0]]
-    print(f"\n{len(ROWS) - len(failed)}/{len(ROWS)} checks passed")
+    for status, name, detail in ROWS:
+        print(f"[{status}] {name.ljust(width)}  {detail}")
+    failed = [r for r in ROWS if r[0] == "FAIL"]
+    skipped = [r for r in ROWS if r[0] == "SKIP"]
+    print(f"\n{len(ROWS) - len(failed) - len(skipped)}/{len(ROWS) - len(skipped)} checks passed"
+          + (f", {len(skipped)} skipped" if skipped else ""))
     return 1 if failed else 0
 
 
