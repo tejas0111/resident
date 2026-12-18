@@ -263,6 +263,15 @@ class VerifyTests(unittest.TestCase):
                 ["ok", "line out of range (file has 2)", "missing", "outside root"],
             )
 
+    def test_admissibility_checks_the_request_not_the_repo(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "a.py").write_text("x = 1\n")
+            (root / "b.py").write_text("y = 2\n")
+            prompt = "# Request\n\n### `a.py`\n\n```python\nx = 1\n```\n"
+            rows = resident.check_admissibility(prompt, "See `a.py:1` and `b.py:1`.\n")
+            self.assertEqual([r["resident"] for r in rows], [True, False])
+
     def test_load_bearing_requires_a_unique_quote(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -331,7 +340,8 @@ class VerifyTests(unittest.TestCase):
             def verify(strict: bool) -> tuple[int, str]:
                 args = SimpleNamespace(file=str(answer), root=str(root), quotes=True,
                                        strict_quotes=strict, json=False, sarif=False,
-                                       load_bearing=False, strict_load_bearing=False)
+                                       load_bearing=False, strict_load_bearing=False,
+                                       prompt=None, strict_prompt=False)
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
                     code = resident.cmd_verify(args)

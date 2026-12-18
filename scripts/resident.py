@@ -652,6 +652,18 @@ def _fenced_blocks(lines: list[str]) -> list[tuple[int, int, str]]:
     return blocks
 
 
+def check_admissibility(prompt: str, answer: str) -> list[dict]:
+    """A citation can be valid (the line exists) and still inadmissible: the file was
+    never resident in the request the model saw. Only the packed request can tell."""
+    resident_paths = set(re.findall(r"^### `([^`]+)`", prompt, re.MULTILINE))
+    rows: list[dict] = []
+    for path, start, end in extract_citations(answer):
+        if start is None:
+            continue
+        rows.append({"path": path, "start": start, "end": end, "resident": path in resident_paths})
+    return rows
+
+
 def check_load_bearing(root: Path, text: str) -> list[dict]:
     """Is a quoted citation unique to the file it cites? Only a whole-repo view can tell.
 
@@ -953,6 +965,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
     quote_bad = [q for q in quote_rows if q["status"] != "ok"]
     lb_rows = check_load_bearing(root, text) if args.load_bearing else []
     lb_bad = [r for r in lb_rows if r["status"] != "unique"]
+    adm_rows = check_admissibility(Path(args.prompt).read_text(encoding="utf-8", errors="replace"), text) if args.prompt else []
+    adm_bad = [r for r in adm_rows if not r["resident"]]
     if args.sarif:
         print(json.dumps(to_sarif(bad), indent=2))
         return 0 if not bad else 1
@@ -974,7 +988,12 @@ def cmd_verify(args: argparse.Namespace) -> int:
             for r in lb_bad:
                 print(f"[{r['status'].upper()}] {r['path']}:{r['line']} -- also in {r['holders'][:4] or 'no file'}: {r['quote']}")
             print(f"checked {len(lb_rows)} quotes for uniqueness: {len(lb_rows) - len(lb_bad)} unique, {len(lb_bad)} not")
-    return 0 if not bad and not (args.strict_quotes and quote_bad) and not (args.strict_load_bearing and lb_bad) else 1
+        if args.prompt:
+            for r in adm_bad:
+                print(f"[INADMISSIBLE] {r['path']}:{r['start']} -- not resident in the request")
+            print(f"checked {len(adm_rows)} citations for admissibility: {len(adm_rows) - len(adm_bad)} resident, {len(adm_bad)} not")
+    return 0 if (not bad and not (args.strict_quotes and quote_bad) and not (args.strict_load_bearing and lb_bad)
+                 and not (args.strict_prompt and adm_bad)) else 1
 
 
 def run_command(root: Path, cmd: str, tail_bytes: int = 2048) -> dict:
@@ -1407,6 +1426,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--strict-quotes", action="store_true", help="fail on quote mismatches too (heuristic)")
     v.add_argument("--load-bearing", action="store_true", help="check that each quote is unique to the file it cites")
     v.add_argument("--strict-load-bearing", action="store_true", help="fail when a quote is not unique")
+    v.add_argument("--prompt", help="the packed request the answer came from: check that cited files were resident")
+    v.add_argument("--strict-prompt", action="store_true", help="fail when a citation is inadmissible")
     v.set_defaults(func=cmd_verify)
 
     r = sub.add_parser("run", help="run an explicit command and log exit, time and failure tail")
