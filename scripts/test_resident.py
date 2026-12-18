@@ -302,6 +302,24 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(rows[0]["kind"], "block")
 
 
+class ReportTests(unittest.TestCase):
+    def test_report_budgets_and_citations(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            root.mkdir()
+            (root / "a.py").write_text("x = 1\n" * 200)
+            ans = Path(td) / "ans.md"
+            ans.write_text("See `a.py:1` and `nope.py:3`.\n")
+            rep = resident.build_report(root, task="find x", answer=str(ans))
+            self.assertEqual(rep["files"], 1)
+            self.assertIn("1000000", rep["windows"])
+            self.assertIn("budget_200000", rep)
+            self.assertEqual(rep["citations"], {"total": 2, "bad": 1})
+            text = resident.render_report(rep)
+            self.assertIn("What this did not check", text)
+            self.assertIn("not a score", text)
+
+
 class PrefixTests(unittest.TestCase):
     def test_cache_order_puts_the_mission_last(self):
         with tempfile.TemporaryDirectory() as td:

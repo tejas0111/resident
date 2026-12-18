@@ -1060,6 +1060,86 @@ def cmd_prefix(args: argparse.Namespace) -> int:
     return 1
 
 
+# --------------------------------------------------------------------------- report
+
+
+def build_report(root: Path, task: str = "", answer: str = "", window: int = WINDOW_DEFAULT) -> dict:
+    """A judge-facing report card, built only from what can be checked."""
+    files, skipped = collect_files(root)
+    total = sum(f.tokens for f in files)
+    report: dict = {
+        "root": str(root.resolve()),
+        "files": len(files),
+        "skipped": [{"path": p, "why": w} for p, w in skipped],
+        "tokens_estimate": total,
+        "windows": {
+            str(w): {"pct": round(zone_for(total, w).pct, 1), "zone": zone_for(total, w).name}
+            for w in (1_000_000, 2_000_000, 4_000_000)
+        },
+    }
+    if task:
+        for budget in (200_000, 1_000_000):
+            _, included, _ = build_pack(root, files, task, window, max_total_tokens=budget)
+            seen = sum(f.tokens for f in included)
+            report[f"budget_{budget}"] = {
+                "files": len(included),
+                "tokens": seen,
+                "coverage": round(seen / total * 100, 1) if total else 0.0,
+            }
+    if answer:
+        text = Path(answer).read_text(encoding="utf-8", errors="replace")
+        rows = check_citations(root, text)
+        report["citations"] = {"total": len(rows), "bad": sum(1 for r in rows if r["status"] != "ok")}
+    return report
+
+
+def render_report(rep: dict) -> str:
+    out = [
+        f"# Resident report: `{rep['root']}`",
+        "",
+        f"- Text files: {rep['files']} ({len(rep['skipped'])} skipped)",
+        f"- Size: ~{fmt_tokens(rep['tokens_estimate'])} tokens (estimate)",
+        "",
+        "## What fits",
+        "",
+        "| Window | Occupancy | Zone |",
+        "| --- | --- | --- |",
+    ]
+    for w, z in rep["windows"].items():
+        out.append(f"| {fmt_tokens(int(w))} | {z['pct']}% | {z['zone']} |")
+    budgets = sorted(k for k in rep if k.startswith("budget_"))
+    if budgets:
+        out += ["", "## What a budget can see", "",
+                "| Budget | Files | ~Tokens | Coverage |", "| --- | --- | --- | --- |"]
+        for k in budgets:
+            b = rep[k]
+            out.append(f"| {fmt_tokens(int(k.split('_')[1]))} | {b['files']} | {fmt_tokens(b['tokens'])} | {b['coverage']}% |")
+    if "citations" in rep:
+        c = rep["citations"]
+        out += ["", "## Citations in the answer", "", f"- checked: {c['total']}", f"- bad: {c['bad']}"]
+    out += [
+        "",
+        "## What this did not check",
+        "",
+        "- Whether the answer is correct -- only whether its citations resolve.",
+        "- A retrieval baseline: the budget rows are dependency-order truncation, not an optimized agent.",
+        "- Token counts are `chars/4` estimates, never a billing number.",
+        "- This is not a score. It is an inventory.",
+    ]
+    return "\n".join(out)
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"error: not a directory: {root}", file=sys.stderr)
+        return 2
+    task = Path(args.task).read_text(encoding="utf-8") if args.task else ""
+    rep = build_report(root, task, args.answer, args.window)
+    print(json.dumps(rep, indent=2) if args.json else render_report(rep))
+    return 0
+
+
 # --------------------------------------------------------------------------- init
 
 HARNESS_PATHS = {
@@ -1217,6 +1297,14 @@ def build_parser() -> argparse.ArgumentParser:
     call.add_argument("--timeout", type=int, default=600)
     call.add_argument("--dry-run", action="store_true", help="print the model, prompt size, zone and list cost; no key needed")
     call.set_defaults(func=cmd_call)
+
+    rep = sub.add_parser("report", help="a report card for any repository (judge mode)")
+    rep.add_argument("root")
+    rep.add_argument("--task", help="also show what a 200k and 1M budget can see for this task")
+    rep.add_argument("--answer", help="also check the answer's path:line citations")
+    rep.add_argument("--window", type=int, default=WINDOW_DEFAULT)
+    rep.add_argument("--json", action="store_true")
+    rep.set_defaults(func=cmd_report)
 
     pre = sub.add_parser("prefix", help="summarize a pack receipt, or compare two prefixes")
     pre.add_argument("--receipt", required=True)
