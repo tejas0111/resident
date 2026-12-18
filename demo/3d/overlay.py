@@ -5,6 +5,8 @@ The 3D scene renders the mark only; this overlay supplies the wordmark,
 tagline and repo URL, composited during the final encode.
 """
 
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1920, 1080
@@ -30,10 +32,13 @@ d.text((x, 400), "RESIDENT", font=title, fill=CREAM)
 d.text((x + 4, 545), "whole-repo residency for", font=tag, fill=MUTED)
 d.text((x + 4, 586), "long-context agents", font=tag, fill=MUTED)
 d.text((x + 4, 660), "MIT  ·  built with SubQ Savant", font=url, fill=MUTED)
+d.text((x + 4, 700), REPO_URL, font=url, fill=MUTED)
 
 # small accent rule + kicker above the wordmark
 d.rectangle((x + 4, 360, x + 74, 364), fill=ACCENT)
 d.text((x + 4, 320), "SUBQ SAVANT / 4M CONTEXT", font=kicker, fill=MUTED)
 
-img.save("/data/workspace/resident-3d/endcard.png")
-print("wrote /data/workspace/resident-3d/endcard.png")
+out = Path(__file__).resolve().parent / "endcard.png"
+out.parent.mkdir(parents=True, exist_ok=True)
+img.save(out)
+print(f"wrote {out}")

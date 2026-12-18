@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 bash make3d.sh
-bash assemble.sh
+INTRO=/data/tmp/intro-3d.mp4 STING=/data/tmp/sting-3d.mp4 bash assemble.sh
 PICTURE=/data/workspace/resident-film-full.mp4 OUT=/data/workspace/resident-film-final.mp4 bash narrate.sh
 
 # shareable cuts

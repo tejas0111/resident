@@ -33,7 +33,7 @@ class RepoUrlTests(unittest.TestCase):
         self.assertEqual(set_repo_url.normalize("https://github.com/you/resident.git/"), "github.com/you/resident")
         self.assertEqual(set_repo_url.normalize("github.com/you/resident"), "github.com/you/resident")
 
-    def test_set_url_updates_both_renderers(self):
+    def test_set_url_updates_every_renderer(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "demo").mkdir()
@@ -417,6 +417,11 @@ class RunEvalTests(unittest.TestCase):
         ]
         picked = run_eval.rank_chunks(chunks, "where is the token validated", k=1)
         self.assertEqual(picked[0]["path"], "src/auth.py")
+
+    def test_rag_respects_budget(self):
+        chunks = [{"tokens": 300}, {"tokens": 200}, {"tokens": 50}]
+        self.assertEqual([c["tokens"] for c in run_eval.cap_budget(chunks, 400)], [300, 50])
+        self.assertEqual(len(run_eval.cap_budget(chunks, 0)), 3)
 
     def test_rag_prompt_contains_only_selected_chunks(self):
         with tempfile.TemporaryDirectory() as td:

@@ -109,8 +109,11 @@ How much of the target each condition can even see, same task, same budget
 
 | Target | Budget | resident | resident-200k | rag-topk (one shot) | rag-iter |
 | --- | --- | --- | --- | --- | --- |
-| `fixture-01` (590 tokens) | 400 | **100%** | 66.1% | 42.0% | 65.8% |
+| `fixture-01` (590 tokens) | 400 | **100%** | 66.1% | 63.9% | 63.9% |
 | `fhevm-solidity` (781k) | 200k | **100%** | 25.6% | 1.8% | 25.5% |
+
+fixture-01 numbers use `tasks/T1.md` as the task text (the original fixture task file is not
+shipped): `run_eval.py --repo calibration/fixture-01 --task tasks/T1.md --budget 400`.
 
 The iterative retriever re-ranks unseen chunks against the task plus its own previous
 picks, round after round, until the budget is spent. It ends up where the plain

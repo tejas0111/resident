@@ -157,9 +157,22 @@ def build_resident(root: Path, files: list[resident.FileInfo], task: str, window
     return prompt, included, sum(f.tokens for f in included)
 
 
-def build_rag(root: Path, files: list[resident.FileInfo], task: str, k: int):
+def cap_budget(chunks: list[dict], budget: int) -> list[dict]:
+    """Keep the ranked chunks that fit the budget; skip the ones that do not."""
+    if not budget:
+        return chunks
+    kept, used = [], 0
+    for c in chunks:
+        if used + c["tokens"] > budget:
+            continue
+        kept.append(c)
+        used += c["tokens"]
+    return kept
+
+
+def build_rag(root: Path, files: list[resident.FileInfo], task: str, k: int, budget: int = 0):
     chunks = make_chunks(root, files)
-    picked = rank_chunks(chunks, task, k)
+    picked = cap_budget(rank_chunks(chunks, task, k), budget)
     total = sum(f.tokens for f in files)
     tokens = sum(c["tokens"] for c in picked)
     stats = (
@@ -208,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     builders = {
         "resident": lambda: build_resident(root, files, task, args.window),
         "resident-200k": lambda: build_resident(root, files, task, args.budget, budget=args.budget),
-        "rag-topk": lambda: build_rag(root, files, task, args.k),
+        "rag-topk": lambda: build_rag(root, files, task, args.k, args.budget),
         "rag-iter": lambda: build_rag_iter(root, files, task, args.k, args.budget),
     }
     names = list(builders) if args.condition == "all" else [args.condition]

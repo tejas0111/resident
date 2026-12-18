@@ -2,8 +2,8 @@
 """Set the repo URL shown by the demo renderers.
 
 The final video and demo cut must point at the public repository, not the
-placeholder. This rewrites the REPO_URL constant in both renderers and fails
-loudly if either file no longer matches.
+placeholder. This rewrites the REPO_URL constant in every renderer and fails
+loudly if any file no longer matches.
 
     python3 scripts/set_repo_url.py https://github.com/you/resident
     make set-repo-url URL=https://github.com/you/resident
@@ -14,7 +14,13 @@ import re
 import sys
 from pathlib import Path
 
-TARGETS = ("demo/brand_film.py", "demo/render_demo.py", "demo/3d/overlay.py")
+TARGETS = (
+    "demo/brand_film.py",
+    "demo/render_demo.py",
+    "demo/3d/overlay.py",
+    "demo/3d/film.py",
+    "demo/3d/film2d.py",
+)
 LINE = re.compile(r'^REPO_URL = ".*"$', re.MULTILINE)
 
 

@@ -59,10 +59,12 @@ edge only if the demo shows it working; otherwise it is configuration.
 
 ## Verdict
 
-- **Best Agent Workflow:** winnable with a real 1M+ demo and one scored task. Without
-  them, a well-dressed also-ran.
-- **Grand Prize:** unlikely -- app/world entries demo better than a skill.
-- **Most Viral:** unlikely without reach; post quality alone rarely beats distribution.
+- **Best Agent Workflow:** winnable with a real 1M+ run and one scored task. Without
+  them, the workflow's case rests on design rather than evidence.
+- **Grand Prize:** a stretch -- app/world entries demo more visibly than a skill; the
+  workflow category is the target.
+- **Most Viral:** secondary -- reach is a factor; the post is worth doing well, not
+  betting the entry on.
 
 ## The winning plan (48 hours)
 

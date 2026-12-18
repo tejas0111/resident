@@ -28,6 +28,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 # ------------------------------------------------------------------ format
 
 W, H = 1920, 1080
+REPO_URL = "github.com/you/resident"
 FPS = 24
 MARGIN = 120
 FADE = 0.4                       # seconds, every scene fades in/out
@@ -614,7 +615,7 @@ def scene_end(ov: Image.Image, t: float, dur: float) -> None:
 
     e, dy = appear(t, 0.90)
     if e > 0:
-        d.text((420, 610 + dy), "github.com/you/resident", font=font(32),
+        d.text((420, 610 + dy), REPO_URL, font=font(32),
                fill=rgba(GRAY, e))
 
 

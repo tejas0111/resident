@@ -22,6 +22,7 @@ from mathutils import Vector
 
 # ---------------------------------------------------------------- brand
 
+REPO_URL = "github.com/you/resident"
 CREAM = (0.93, 0.91, 0.86)
 BLUE = (0.031, 0.204, 0.737)
 ORANGE = (0.922, 0.322, 0.118)
@@ -195,7 +196,7 @@ def build(seed: int = 7) -> None:
     url_mat.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = srgb((0.62, 0.6, 0.56))
     bpy.ops.object.text_add(location=(1.05, 0.4, 1.62))
     url = bpy.context.object
-    url.data.body = "github.com/you/resident"
+    url.data.body = REPO_URL
     url.data.font = bpy.data.fonts.load(font)
     url.data.align_x = "LEFT"
     url.data.size = 0.075

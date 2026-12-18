@@ -1,18 +1,30 @@
 # Resident
 
-**Whole-repo agent workflow for long-context models. Stop retrieving. Start residing.**
+**Whole-repo agent workflow for long-context coding agents.** Keep the source resident, map the invariants, checkpoint a resume contract, verify against the whole.
 
 [![Made for SubQ Savant](https://img.shields.io/badge/made%20for-SubQ%20Savant-black)](https://subq.ai)
 [![Contextmaxxing Competition](https://img.shields.io/badge/Contextmaxxing-2026-blue)](https://subq.ai/contextmax)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](scripts/resident.py)
 
-Resident is an agent skill (plus a small, dependency-free CLI) for coding agents with
-million-token context windows. It loads the whole working set once, keeps it resident,
-and reasons across all of it -- instead of chunking a repository, summarizing the chunks,
-and hoping the answer survived the summary.
+Most long-context entries stop at the audit: one question, one repo, one answer. Resident
+is the session around it. It loads the working set once, keeps it resident, maps the
+modules it will touch with numbered invariants, checkpoints a resume contract when the
+window gets tight, forks independent verifiers from the map instead of the diff, and lets
+a fresh agent resume from the contract instead of the transcript.
+
+Why the long window is the point: the questions it is built for quantify over the
+artifact -- "every place a token is trusted without validation", "nothing else calls
+this". On a real 781k-token repo, top-k retrieval covered 1.8%, a 200k window 25.6%, and
+the 4M window 100%. Iterative retrieval at the same 200k budget reached 25.5%: the budget
+is the binding constraint, not the ranker.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
+
+**Proof strip:** 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
+calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 87/87 line-anchored citations valid · 41 tests · MIT
+
+**Category:** Best Agent Workflow.
 
 ---
 
