@@ -5,7 +5,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 SKILL=$(cd "$HERE/../.." && pwd)
 DIR=${1:-/data/tmp/aiohttp-repro}
-OUT=${2:-$DIR/prompt.md}
+OUT=${2:-${TMPDIR:-/tmp}/resident-aiohttp-prompt.md}   # never inside the checkout: it would pack itself
 SHA=5b26919931225c9ff0f0bf33f09aa4dcaf9886d1e3a236da67bbe35e777bd6e2
 COMMIT=cd2f26dd9f9d6faed3095d5ed3220a1ae5d8d92c
 
