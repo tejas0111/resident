@@ -120,6 +120,14 @@ def check_aiohttp() -> None:
         f"{m.group(1)} checked, {m.group(3)} bad" if m else f"exit {r.returncode}")
 
 
+def check_prometheus() -> None:
+    meta = json.loads((ROOT / "examples/run-prometheus-3m/meta.json").read_text(encoding="utf-8"))
+    used = meta["usage"]["input"]
+    sha = meta["request"]["prompt_sha256"]
+    committed = (ROOT / "examples/run-prometheus-3m/prompt.sha256").read_text(encoding="utf-8").split()[0]
+    add(used >= 3_000_000 and sha == committed, "prometheus receipt", f"{used:,} input tokens, prompt {sha[:12]}")
+
+
 def check_split() -> None:
     """Re-score every arm of the split comparison from the published key."""
     key = "examples/run-aiohttp-1m/key.md"
@@ -163,6 +171,7 @@ def main() -> int:
     check_counts(n)
     check_manifest()
     check_aiohttp()
+    check_prometheus()
     check_split()
     check_verify()
 

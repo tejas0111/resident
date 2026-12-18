@@ -14,6 +14,7 @@ Rule: an unsupported row is a claim, not a result. Label it in the README or rem
 | --- | --- | --- | --- |
 | >1M-token single request, aiohttp 1.30M | README, `examples/run-aiohttp-1m/` | provider usage in `meta.json`: **1,371,199 input tokens**; prompt sha256 and pack command; 89/89 citations verified | supported |
 | Resume test: checkpoint / summary / restart all 9/10 (ceiling), citations 109 / 158 / 732 | `docs/RESUME-TEST.md` | three fresh sessions, sealed 10-fact key; no accuracy separation, n=1 | not discriminating |
+| Near-window single request, prometheus: 3,330,001 input tokens, 143/143 citations | README, `examples/run-prometheus-3m/` | provider usage in `meta.json`/`session.json`; prompt sha256; unscored | supported |
 | Sealed-key recall on that run: 15/16 lexical and strict | `examples/run-aiohttp-1m/README.md` | 16-fact key sealed by sha256 before the run; key shipped at `examples/run-aiohttp-1m/key.md` | supported |
 | Split comparison, same key: whole 15/16 strict vs 200k 3/16, rag-iter 0/16, top-k 0/16 | `docs/SPLIT-TEST.md` | four arms, one task, one key, per-fact table shipped | supported |
 | 781k-token repo: retrieval 1.8% · 200k window 25.6% · 4M window 100% | README, `docs/WHY-LONG-CONTEXT.md` | `run_eval.py --repo <fhevm@v0.7.0-4> --task tasks/T1.md --budget 200000` (reproduced exactly) | supported |

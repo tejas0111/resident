@@ -27,6 +27,9 @@ tokens** for that single request on 2026-12-18T06:27Z.
 - Reproduce the prompt: `bash examples/run-aiohttp-1m/repro.sh`.
 - Window arithmetic: the same request is **137.1% of a 1M window** (Black) and **34.3% of
   a 4M window** (Green). A 1M model cannot accept it.
+- Near-window: [`examples/run-prometheus-3m/`](examples/run-prometheus-3m/) -- 856 files,
+  provider-reported **3,330,001 input tokens** (83.3% of 4M), 143/143 citations valid,
+  **unscored** (no sealed key for that repository).
 
 ### 2. What breaks when you split?
 
@@ -63,11 +66,12 @@ tokens** for that single request on 2026-12-18T06:27Z.
 | 7 | 53 tests, `make judge` green | `scripts/` | `make test`, `make judge` | supported |
 | 8 | Resume contract preserves the work | `docs/RESUME-TEST.md` | 9/10 in all three arms | not discriminating |
 | 9 | Pre-registered run 13/14 | `docs/EVALUATION.md` | no key/answer/score shipped | unsupported |
+| 10 | Near-window request: 3.33M input tokens | `examples/run-prometheus-3m/meta.json`, `session.json` | `make judge` asserts it | supported (unscored) |
 
 ## What we do not claim
 
 - No general superiority over retrieval: the scored comparisons are n=1 on one repo.
-- No 4M-token run: the largest recorded request is 1.37M.
+- No 4M-token run: the largest recorded request is 3.33M (83% of the window).
 - No user base, no reach, no prize.
 - 100% coverage is a ceiling on correctness, not correctness.
 
