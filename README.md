@@ -24,7 +24,7 @@ the gap, retrieval has to become a long-context system itself.
 
 The only thing Resident summarizes is its own scratch work. Source truth stays.
 
-**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **14/16 strict** ·
+**Proof strip:** **1,371,199 input tokens in one request** · sealed-key **15/16 strict** ·
 89/89 citations valid · 1.8% / 25.6% / 100% coverage on a real 781k repo · rag-iter 25.5% ·
 calibration 6/6 vs 4/6 and 9/9 vs 7/9 · 46 tests · MIT
 
@@ -68,13 +68,13 @@ python3 scripts/resident.py manifest /path/to/repo --window 4000000
 # 2. Build a single-request prompt containing the whole working set
 python3 scripts/resident.py pack /path/to/repo \
   --task "Map the auth flow and list every place a token is trusted without validation." \
-  --out /data/tmp/auth-audit.md
+  --out ./auth-audit.md
 
 # 3. Check occupancy and the required zone policy at any point
 python3 scripts/resident.py zone --tokens 1800000 --window 4000000
 
 # 4. Validate a checkpoint before resuming
-python3 scripts/resident.py check CHECKPOINT.md --window 4000000
+python3 scripts/resident.py check examples/checkpoint-example.md --window 4000000
 ```
 
 Install the skill in your harness by copying this folder into the harness's skills
@@ -163,17 +163,17 @@ Tests: `python3 scripts/test_resident.py` (or `make test`).
 
 ## Measured so far
 
-Every number below comes from a command in this repo. Nothing is projected.
+Every number below is traceable to an artifact or a command in this repo;
+[`docs/CLAIMS.md`](docs/CLAIMS.md) marks the ones that are not.
 
 | What | Result | Where |
 | --- | --- | --- |
-| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **14/16** strict sealed-key recall · 89/89 citations valid | `examples/run-aiohttp-1m/` |
+| Whole-repo single request, aiohttp 1.30M | **1,371,199 input tokens** (provider usage) · **15/16** strict sealed-key recall · 89/89 citations valid | `examples/run-aiohttp-1m/` |
 | Context coverage, 781k-token repo | retrieval 1.8% · 200k window 25.6% · 4M window **100%** | `docs/WHY-LONG-CONTEXT.md` |
 | Iterative retrieval, same 200k budget | 25.5% -- iteration does not beat the budget | `docs/EVALUATION.md` |
 | Blind calibration, fixture-01 | resident **6/6** · rag-iter 4/6 | `calibration/` |
 | Blind calibration, fixture-02 | resident **9/9** · rag-iter 7/9 (strict: resident 6/9, rag-iter 4/9) | `calibration/` |
 | Recorded whole-repo run, 781k repo | 156/168 files read in full · **87/87** line citations valid | `examples/run-T1-fhevm/` |
-| Pre-registered run (key sealed first) | **13/14** lexical · **13/14** strict, quote-grounded | `docs/EVALUATION.md` |
 | Test suite | 46 tests | `scripts/test_resident.py` |
 
 What these do -- and do not -- show:

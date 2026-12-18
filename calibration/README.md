@@ -39,7 +39,7 @@ rejected by `check_token`; `config.MAX_RETRY` does not exist.
 
 ## Fixture-02
 
-A 14-file billing service with nine planted defects spread across eight files: a discount
+A 14-file billing service with nine planted defects spread across nine files: a discount
 applied twice, a hardcoded tax rate that ignores config, tax computed on the pre-discount
 subtotal, an always-true role check, an `Invoice.total_cents` that ignores tax, an API key
 mismatch, a refund that never checks payment status, README/config drift, and a test that

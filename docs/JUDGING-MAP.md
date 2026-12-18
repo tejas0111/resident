@@ -13,7 +13,7 @@ harness surface.
 | Criterion | What the judges ask | Where we answer | Evidence in this repo | Open |
 | --- | --- | --- | --- | --- |
 | **Use of long context** | Does it depend on Savant seeing a large context in one request, in a way a short-context model with retrieval couldn't match? | [`WHY-LONG-CONTEXT.md`](WHY-LONG-CONTEXT.md), `SKILL.md` contract, `pack` | Real 781k-token repo: retrieval sees 1.8%, a 200k window 25.6%, Resident 100%; iterative retrieval at the same budget reaches 25.5% | A scored end-to-end task run on a real repo |
-| **Technical execution** | Does it work, is it well built? | CLI, tests, CI, demo renderers | 46 passing tests, deterministic output, secret-aware packing, two sealed-key calibration fixtures (resident 6/6 and 9/9 vs rag-iter 4/6 and 7/9), every command except `call` and `run` is read-only | An automated model-run eval |
+| **Technical execution** | Does it work, is it well built? | CLI, tests, demo renderers | 46 passing tests, deterministic output, secret-aware packing, two sealed-key calibration fixtures (resident 6/6 and 9/9 vs rag-iter 4/6 and 7/9), every command except `call` and `run` is read-only | An automated model-run eval |
 | **Usefulness** | Would people actually use it? | Portable skill + OpenCode commands | Install in two commands; `/resident-map`, `/resident-checkpoint`, `/resident-verify` | No external users yet |
 | **Originality** | Is it new? | Checkpoint resume-contract, zone policy, verifier forks, residency framing | [`../references/checkpointing.md`](../references/checkpointing.md), [`../references/roles.md`](../references/roles.md) | The whole-repo idea is crowded |
 
@@ -26,9 +26,9 @@ harness surface.
 
 ## Where it could lose
 
-- No live long-context run with a visible Savant answer (the strongest competitor
-  entries have one).
-- No measured task-success number on a real repository.
+- One scored run, not a repeated comparison: a >1M single request is shipped
+  (`examples/run-aiohttp-1m/`, 15/16 strict), but it is n=1.
+- No measured task-success number against a baseline on the same repository.
 - The idea space is crowded: several entries also pin whole repositories.
 
 The fixes are in [`COMPETITIVE-ANALYSIS.md`](COMPETITIVE-ANALYSIS.md): a recorded

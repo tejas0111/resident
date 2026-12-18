@@ -31,7 +31,7 @@ instead of guessing.
 - **Not a scored benchmark.** No sealed answer key, one run, one repository.
 - **Limited by the snapshot.** The working tree used for the run had `lib/FHE.sol`,
   `lib/FheType.sol` and `lib/Impl.sol` deleted (they are tracked in the tag), so the run
-  saw 168 text files / ~781.4k tokens and `node_modules/` was absent. The answer's
+  saw 168 text files / ~781.3k tokens and `node_modules/` was absent. The answer's
   "not in the snapshot" statements refer to that working tree. A fresh clone of the tag
   has 171 text files / ~865.6k tokens; on it the same coverage command gives resident
   100%, 200k 23.1%, top-k 1.6%, rag-iter 23.1% (k=400: 57.0% at a 493.2k payload). Both

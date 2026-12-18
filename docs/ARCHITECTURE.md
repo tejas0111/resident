@@ -89,6 +89,6 @@ those two, which is why the tests are fast and the output is deterministic.
 ## Limits
 
 - Token counts are estimates (~4 chars/token). Good for planning, not for billing.
-- No built-in retrieval baseline. The eval protocol describes one; implementing it is
-  future work.
+- The retrieval baselines (`rag-topk`, `rag-iter`) are lexical and deterministic; they
+  ship in `run_eval.py`, and they are not a production RAG agent.
 - `call` needs a real endpoint and key; without them the rest of the CLI still works.

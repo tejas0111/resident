@@ -41,8 +41,8 @@ python3 demo/brand_film.py \
   --stills-dir /data/workspace/brand-film-stills
 ```
 
-Set the URL with `make set-repo-url URL=https://github.com/you/resident` (it rewrites
-`REPO_URL` in both renderers) before the final cut.
+Set the URL with `make set-repo-url URL=https://github.com/tejas0111/resident` (it rewrites
+`REPO_URL` in every renderer) before the final cut.
 
 ## Workflow cut
 

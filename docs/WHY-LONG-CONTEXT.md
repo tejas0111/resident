@@ -79,8 +79,9 @@ Two things worth noticing. The question asks about *every* module; retrieval ret
 *one* file. And even a 200k window, which feels large, sees a quarter of this mid-sized
 repo.
 
-Retrieval is not stuck at 1.8% -- that is just one setting. At `k = 400` the same
-lexical retriever reaches **65.0%** coverage. But the retrieved payload is then
+Retrieval is not stuck at 1.8% -- that is just one setting. At `k = 400` (with a 4M
+budget, so the payload is not capped) the same lexical retriever reaches **65.0%**
+coverage. But the retrieved payload is then
 **507.5k tokens**, which no longer fits a 200k window: to close the gap, retrieval has
 to become a long-context system itself. The last third is exactly where the cross-file
 answer lives, and it is the part that still requires the whole artifact.

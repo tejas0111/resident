@@ -396,6 +396,10 @@ class ScoreRunTests(unittest.TestCase):
         rows = score_run.score(facts, answer)
         self.assertEqual([r["status"] for r in rows], ["COVERED", "COVERED"])
 
+    def test_key_fact_with_pipe_uses_last_separator(self):
+        facts = score_run.parse_key("- FACT: the default is `total: float | None = 5 * 60` | aiohttp/client_reqrep.py\n")
+        self.assertEqual(facts[0][1], "aiohttp/client_reqrep.py")
+
     def test_missing_key_exits_2(self):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(score_run.main(["--key", str(Path(td) / "nope.md"), "--answer", "x"]), 2)

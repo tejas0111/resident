@@ -46,8 +46,8 @@ SHA-256 (`06412a8e...d9630e`). The answer recovers:
 
 | Mode | Recall |
 | --- | --- |
-| Lexical | **14/16 (87.5%)** |
-| Strict, quote-grounded | **14/16 (87.5%)** |
+| Lexical | **15/16 (87.5%)** |
+| Strict, quote-grounded | **15/16 (87.5%)** |
 
 The key is published only after the comparison arms (200k truncation, iterative
 retrieval, top-k) are scored against the same key, so no later arm can see it.
@@ -57,7 +57,7 @@ retrieval, top-k) are scored against the same key, so no later arm can see it.
 - One request carried **1.37M provider-reported input tokens** -- more than a third of a
   4M window, from a 1.30M-token repository, with no chunking.
 - The answer is citation-grounded: 89/89 line anchors resolve.
-- Against a key sealed before the run, it recovers 14 of 16 facts, strict.
+- Against a key sealed before the run, it recovers 15 of 16 facts, strict.
 
 ## What it does not prove
 

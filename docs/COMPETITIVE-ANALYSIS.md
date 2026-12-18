@@ -35,8 +35,8 @@ that set; our own estimate of 4.25 is an author's score and should be discounted
 
 | Criterion | Evidence for | Evidence against |
 | --- | --- | --- |
-| Use of long context | Whole-repo residency is the design; coverage measured on a real 781k repo (1.8% / 25.6% / 100%) | One recorded run on 781k, not scored; ~270k tokens read, not the full window |
-| Technical execution | Tested stdlib CLI, deterministic output, secret-aware packing, CI, reproducible demo | The skill's value is not empirically validated; no model-run eval |
+| Use of long context | Whole-repo residency is the design; coverage measured on a real 781k repo (1.8% / 25.6% / 100%); a >1M single request with provider usage (1,371,199 tokens) | The scored >1M run is n=1 (15/16 strict); the 781k run read ~270k tokens and is unscored |
+| Technical execution | Tested stdlib CLI, deterministic output, secret-aware packing, reproducible demo | The skill's value is not empirically validated; no model-run eval |
 | Usefulness | Portable skill + OpenCode commands + CLI; works on any harness | No users, no hosted demo, requires the user to bring a key |
 | Originality | Checkpoint resume-contract, zone policy, verifier forks, residency framing | The "pin the whole repo" idea is in the air |
 
@@ -89,7 +89,7 @@ edge only if the demo shows it working; otherwise it is configuration.
 
 ## How we lose
 
-- No demo of actual model output -- a CLI animation is not a long-context proof.
-- No number, so "works" stays an assertion.
+- No recorded session -- the demo is an animation, and a judge cannot watch the workflow being used.
+- One scored run is not a baseline comparison; the split table is still pending.
 - The post is a feature list without a hook.
 - We ship after Friday 11:59 p.m. PT.

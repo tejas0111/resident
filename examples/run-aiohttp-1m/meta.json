@@ -30,8 +30,8 @@
   "sealed_key_sha256": "06412a8ef4b24a52f9cea658f532034a6a10763a0edccd0692f0a2c7b8d9630e",
   "score": {
     "facts": 16,
-    "lexical": "14/16",
-    "strict_quote_grounded": "14/16"
+    "lexical": "15/16",
+    "strict_quote_grounded": "15/16"
   },
   "citations": {
     "checked": 89,

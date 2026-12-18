@@ -37,7 +37,7 @@ STOPWORDS = {
     "by", "or", "as", "an", "be", "if", "we", "our", "it", "same", "must",
 }
 
-FACT_RE = re.compile(r"\s*(?:[-*]\s*)?FACT:\s*(.+?)\s*\|\s*(.+?)\s*$", re.IGNORECASE)
+FACT_RE = re.compile(r"\s*(?:[-*]\s*)?FACT:\s*(.+)\s*\|\s*(.+?)\s*$", re.IGNORECASE)
 
 
 def content_terms(text: str) -> set[str]:
@@ -49,7 +49,7 @@ def parse_key(text: str) -> list[tuple[str, str]]:
     for line in text.splitlines():
         m = FACT_RE.match(line)
         if m:
-            facts.append((m.group(1), m.group(2)))
+            facts.append((m.group(1).strip(), m.group(2).strip()))
     return facts
 
 

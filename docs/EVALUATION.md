@@ -138,8 +138,8 @@ Lexical is an **upper bound**: it counts a finding even when the answer itself l
 an inference about a file outside its prompt. Strict is a **lower bound**: it drops
 correct findings that lack an inline verbatim quote. True recall sits between them.
 
-Across both modes and both fixtures, the budgeted retrieval condition loses **two facts**
--- the two `taskq/api.py` defects on fixture-01, two hidden-file defects on fixture-02.
+In lexical mode the budgeted retrieval condition loses two facts per fixture. In strict
+mode it loses one on fixture-01 (4/6 vs 5/6) and five on fixture-02 (4/9 vs 6/9).
 
 n=1 per cell, two small synthetic fixtures: this shows the pipeline can measure a gap,
 not that Resident is generally better.
