@@ -46,12 +46,12 @@ resident-200k --budget B`, then one request per arm):
 | 100k | 122,511 | 8/16 | **0/16** |
 | 200k | 236,434 | 9/16 | **3/16** |
 | 400k | 427,386 | 13/16 | **13/16** |
-| 700k | pending | -- | -- |
+| 700k | 739,092 | 15/16 | **15/16** |
 | 1M | 1,064,394 | 15/16 | **15/16** |
 | 1.37M (whole) | 1,371,199 | 15/16 | **15/16** |
 
-Strict recall rises 0 -> 3 -> 13 -> 15, and the knee is between 200k and 400k. The task
-saturates at 1M: this measures the threshold for this task and key, not that 4M is
+Strict recall rises 0 -> 3 -> 13 -> 15 -> 15 -> 15; the knee is between 200k and 400k and
+the task saturates around 700k. That last point matters: this measures the threshold for this task and key, not that 4M is
 required for it. The 1.37M request still cannot fit a 1M window -- that is arithmetic (see
 [`WHY-SAVANT.md`](WHY-SAVANT.md)) -- but its answer does not need every token.
 

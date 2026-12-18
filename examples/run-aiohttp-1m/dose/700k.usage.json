@@ -1,0 +1,9 @@
+{
+  "input": 739092,
+  "output": 4485,
+  "reasoning": 119199,
+  "cache": {
+    "read": 11648,
+    "write": 0
+  }
+}
