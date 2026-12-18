@@ -28,6 +28,7 @@ score_run = _load("score_run", "score_run.py")
 set_repo_url = _load("set_repo_url", "set_repo_url.py")
 seam_test = _load("seam_test", "seam_test.py")
 null_witness = _load("null_witness", "null_witness.py")
+resident_mcp = _load("resident_mcp", "resident_mcp.py")
 
 
 class RepoUrlTests(unittest.TestCase):
@@ -326,6 +327,27 @@ class VerifyTests(unittest.TestCase):
             self.assertEqual(code, 0)  # heuristic quote miss is advisory by default
             self.assertIn("[QUOTE]", out)
             self.assertEqual(verify(strict=True)[0], 1)  # --strict-quotes makes it fail
+
+
+class McpTests(unittest.TestCase):
+    def test_protocol_and_tools(self):
+        init = resident_mcp.handle({"jsonrpc": "2.0", "id": 0, "method": "initialize"})
+        self.assertEqual(init["result"]["serverInfo"]["name"], "resident")
+        self.assertIsNone(resident_mcp.handle({"method": "notifications/initialized"}))
+        listed = resident_mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        self.assertEqual([t["name"] for t in listed["result"]["tools"]],
+                         ["manifest", "pack", "verify", "check", "report"])
+
+    def test_manifest_tool_call(self):
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "a.py").write_text("x = 1\n")
+            resp = resident_mcp.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                                        "params": {"name": "manifest", "arguments": {"root": td}}})
+            self.assertFalse(resp["result"]["isError"])
+            self.assertIn("# Resident manifest", resp["result"]["content"][0]["text"])
+            bad = resident_mcp.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                                       "params": {"name": "nope", "arguments": {}}})
+            self.assertTrue(bad["result"]["isError"])
 
 
 class NullWitnessTests(unittest.TestCase):
