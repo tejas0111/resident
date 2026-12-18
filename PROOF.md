@@ -80,6 +80,8 @@ tokens** for that single request on 2026-12-18T06:27Z.
 - No user base, no reach, no prize.
 - 100% coverage is a ceiling on correctness, not correctness.
 
+Every negative result and correction is listed in [`docs/NEGATIVE-RESULTS.md`](docs/NEGATIVE-RESULTS.md).
+
 ## Falsifiers
 
 - `bash examples/run-aiohttp-1m/repro.sh` printing a different hash.
